@@ -1,0 +1,16 @@
+\begin{circuitikz}[x=1cm,y=1cm,line width=0.6pt]
+  \ctikzset{bipoles/length=0.9cm}
+  \draw (0,0) to[sinusoidal voltage source,l_=$\pm V_0$] (0,2.4);
+  \draw (0,2.4) to[C] (2.4,2.4) to[C] (5.6,2.4);
+  \draw (0,0) -- (2.4,0);
+  \draw (2.4,0) -- (4.0,0) to[C] (5.6,0) -- (5.6,0);
+  \draw (2.4,0) to[D] (2.4,2.4);
+  \draw (2.4,2.4) to[D] (5.6,0);
+  \draw (5.6,0) to[D] (5.6,2.4);
+  \draw (5.6,2.4) to[D] (8.8,0);
+  \draw (5.6,0) to[C] (8.8,0);
+  \draw (2.4,0) node[ground]{};
+  \draw[-{Stealth},bkred,line width=1pt] (8.8,0)--(10,0) node[note,right,text=bkink]{$+4V_0$};
+  \fill (2.4,0) circle (1.5pt) (2.4,2.4) circle (1.5pt) (5.6,0) circle (1.5pt) (5.6,2.4) circle (1.5pt) (8.8,0) circle (1.5pt);
+  \node[note,below=4pt] at (5.6,0) {$2V_0$};
+\end{circuitikz}

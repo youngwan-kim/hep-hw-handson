@@ -1,0 +1,8 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},bx/.style={draw=bkdark,fill=bkblue!8,minimum height=0.8cm,minimum width=1.9cm,align=center}]
+  \fill[bkblue!30] (0,0) rectangle (3.4,0.6); \draw[line width=1.4pt] (-0.1,-0.1) rectangle (3.5,0.7); \node at (1.7,0.3) {scintillator}; \node[below,align=center] at (1.7,-0.15) {reflector, then black wrapping};
+  \fill[bkorange!70] (3.5,0) rectangle (3.6,0.6); \draw[fill=black!8] (3.6,-0.05) rectangle (5.4,0.65); \node at (4.5,0.3) {PMT}; \node[above,align=center] at (3.55,0.95) {optical grease}; \draw (3.55,0.95)--(3.55,0.65);
+  \draw[fill=black!20] (5.4,0) rectangle (6.1,0.6); \node[below] at (5.75,-0.05) {base};
+  \node[bx] (hv) at (5.75,-1.7) {HV supply}; \draw[->] (hv)--(5.75,-0.45);
+  \node[bx] (d) at (9,0.3) {discriminator}; \node[bx] (s) at (11.8,0.3) {scaler}; \draw[->] (6.1,0.3)--(d) node[midway,above] {\SI{50}{\ohm} cable}; \draw[->] (d)--(s);
+  \node[bx] (o) at (9,-1.5) {scope, \SI{1}{\mega\ohm}}; \draw[->] (7.4,0.3)|-(o); \fill (7.4,0.3) circle (1.6pt);
+\end{tikzpicture}

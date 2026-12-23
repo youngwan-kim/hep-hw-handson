@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=1cm,blk/.style={draw=bkink,line width=0.7pt,fill=bkblue!8,minimum width=1.75cm,minimum height=0.9cm,align=center,font=\footnotesize}]
+  \foreach \n/\x/\t in {a/0/sensor,b/2.35/preamplifier,c/4.7/shaper,d/7.05/discriminator\\or ADC,e/9.4/buffer,f/11.75/link} \node[blk] (\n) at (\x,0) {\t};
+  \foreach \u/\v in {a/b,b/c,c/d,d/e,e/f} \draw[-{Stealth[length=4pt]},line width=0.7pt] (\u)--(\v);
+  \begin{scope}[yshift=-1.75cm,line width=1pt]
+    \draw[bkred] (-0.7,0)--(-0.4,0)--(-0.35,0.8)--(-0.15,0)--(0.7,0);
+    \draw[bkred] (1.65,0)--(1.95,0)--(2.1,0.75) .. controls (2.6,0.72) .. (3.05,0.6);
+    \draw[bkred] (4.0,0)--(4.2,0) .. controls (4.5,1.1) and (4.75,0.9) .. (5.0,0.3) .. controls (5.1,0.05) .. (5.45,0);
+    \draw[bkblue] (6.35,0)--(6.65,0)--(6.65,0.7)--(7.2,0.7)--(7.2,0)--(7.75,0);
+    \foreach \k in {0,...,4} \draw[bkblue,line width=0.6pt] (8.65+0.3*\k,0.1) rectangle +(0.3,0.45);
+    \draw[bkblue,line width=0.7pt] (11.0,0)--(11.0,0.55)--(11.2,0.55)--(11.2,0)--(11.5,0)--(11.5,0.55)--(11.9,0.55)--(11.9,0)--(12.1,0)--(12.1,0.55)--(12.3,0.55)--(12.3,0)--(12.5,0);
+  \end{scope}
+  \foreach \x/\t in {0/current,2.35/charge,4.7/pulse,7.05/hit or number,9.4/wait for trigger,11.75/bits} \node[note] at (\x,-2.15) {\t};
+\end{tikzpicture}

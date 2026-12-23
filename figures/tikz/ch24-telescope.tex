@@ -1,0 +1,12 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},bx/.style={draw=bkdark,fill=bkblue!8,minimum height=0.7cm,align=center}]
+  \fill[bkblue!45] (0,2.6) rectangle (3.2,2.8); \fill[bkorange!70] (-0.5,1.3) rectangle (3.7,1.5); \fill[bkblue!45] (0,0) rectangle (3.2,0.2);
+  \node[left] at (-0.5,2.7) {A}; \node[left] at (-0.5,1.4) {test detector}; \node[left] at (-0.5,0.1) {B};
+  \draw[bkred,thick,->] (1.2,3.5)--(2.0,-0.6) node[below] {muon};
+  \draw[bkred,densely dashed,->] (2.9,3.5)--(4.5,1.9) node[right=1pt,align=left] {not triggered:\\misses B};
+  \node[bx] (da) at (7.6,2.7) {discr.\ A}; \node[bx] (dt) at (7.6,1.4) {discr.\ T}; \node[bx] (db) at (7.6,0.1) {discr.\ B};
+  \draw[->] (3.2,2.7)--(da); \draw[->] (3.7,1.4)--(dt); \draw[->] (3.2,0.1)--(db);
+  \node[bx,minimum height=1.0cm] (d) at (10.3,0.4) {A and B}; \node[bx,minimum height=1.0cm] (t) at (10.3,2.2) {A and B\\and T};
+  \draw (da.east)--(8.85,2.7) (db.east)--(9.1,0.1); \draw[->] (8.85,2.7)--(8.85,2.5)--(t.west|-0,2.5); \draw[->] (8.85,2.5)--(8.85,0.65)--(d.west|-0,0.65);
+  \draw[->] (9.1,0.1)--(d.west|-0,0.1); \draw[->] (9.1,0.1)--(9.1,1.9)--(t.west|-0,1.9); \draw[->] (dt.east)--(8.6,1.4)--(8.6,2.2)--(t.west|-0,2.2);
+  \node[bx] (nt) at (12.9,2.2) {count $k$}; \node[bx] (nd) at (12.9,0.4) {count $n$}; \draw[->] (t)--(nt); \draw[->] (d)--(nd); \node at (12.9,1.3) {$\varepsilon=k/n$};
+\end{tikzpicture}

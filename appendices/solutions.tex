@@ -1,0 +1,411 @@
+% !TEX root = ../main.tex
+\chapter{Solutions to the exercises}
+\label{app:solutions}
+
+\section*{\Cref{ch:overview}: From collision to ntuple}
+
+\solution{ex:o-sagitta} The sagitta falls as $1/p_\mathrm{T}$, so it reaches \SI{0.1}{\mm} at $50\times3.45/0.1\approx\SI{1.7}{\TeV}$. A mistake of \SI{25}{\micro\metre} is then
+\SI{25}{\percent} of the momentum. The radius is the better choice, since the sagitta grows as $L^2$ but only as $B$.
+
+\solution{ex:o-rate} (a) $10^3/(4\times10^7)=\num{2.5e-5}$, or one crossing in \num{40000}. (b) \SI{1}{\giga\byte\per\second}, or \SI{86}{\tera\byte} per day. (c) \SI{40}{\tera\byte\per\second}, about
+3.5~exabytes per day.
+
+\solution{ex:o-words} (a) Scale. (b) Acceptance. (c) Efficiency. (d) Resolution. (e) Purity. In practice they mix: a raised threshold (c) also removes small contributions to clusters and shifts the scale.
+
+\section*{\Cref{ch:matter}: Particles in matter}
+
+\solution{ex:muonthreshold} From \cref{tab:materials}, PbWO$_4$ gives $1.229\times8.30=\SI{10.2}{\MeV\per\cm}$ and copper
+$1.403\times8.96=\SI{12.6}{\MeV\per\cm}$. The loss is $23\times10.2+100\times12.6\approx\SI{235}{\MeV}+\SI{1257}{\MeV}
+\approx\SI{1.5}{\GeV}$. The true value is higher, because a muon of a few GeV is already on the relativistic rise, and
+because it loses energy faster again if it slows down below the minimum.
+
+\solution{ex:lowhighz} The beam pipe should disturb particles as little as possible. Scattering and conversions
+depend on $x/X_0$, and beryllium has a very long $X_0$ (\SI{35}{\cm}) while being stiff enough to hold a
+vacuum with thin walls. An ECAL must contain showers in a short depth, so it needs a short $X_0$, which means high $Z$.
+Interaction lengths behave differently: \SI{17.6}{\cm} in lead and \SI{16.8}{\cm} in iron, practically equal. The
+depth of an HCAL is set by \lamI, so lead would save no space, although its $X_0$ is three times shorter.
+
+\solution{ex:layers} (a) One layer gives
+$\theta_0=13.6\times10^{-3}\sqrt{0.02}\,[1+0.038\ln0.02]=\SI{1.64}{\milli\radian}$, and ten in quadrature give
+$\sqrt{10}\times1.64=\SI{5.2}{\milli\radian}$. (b) The total thickness is $x/X_0=0.2$, which gives
+$13.6\times10^{-3}\sqrt{0.2}\,[1+0.038\ln0.2]=\SI{5.7}{\milli\radian}$. The second is right, because the
+logarithm describes how the Gaussian core widens as more scatters accumulate, and it has to see the full thickness.
+Adding layers in quadrature gives a result that is too small, here by about \SI{10}{\percent}.
+
+\solution{ex:conversions} One photon survives with probability $e^{-\frac79\times0.4}=0.73$. Both survive in
+$0.73^2=\SI{54}{\percent}$ of events. With \SI{0.2}{\Xzero} this becomes $e^{-2\times\frac79\times0.2}=\SI{73}{\percent}$.
+
+\solution{ex:depth} The difference is $\ln(\SI{1}{\TeV}/\SI{1}{\GeV})=\ln1000=\SI{6.9}{\Xzero}$, or
+$6.9\times0.89=\SI{6.1}{\cm}$. A factor of 1000 in energy needs only a few centimetres more depth. In a magnetic spectrometer, by contrast, the momentum resolution gets worse in proportion to $p$, as \cref{ch:tracking} will show.
+
+\solution{ex:thin} Typical output of the toy:
+\begin{center}\small
+\begin{tabular}{@{}S[table-format=4.0]S[table-format=3.0]S[table-format=1.2]S[table-format=3.0]S[table-format=1.2]@{}}
+  \toprule
+  {Thickness [\si{\micro\metre}]} & {$\Delta_p$ [keV]} & {$\Delta_p$ per \si{\micro\metre} [keV]} & {FWHM [keV]} & {FWHM$/\Delta_p$}\\
+  \midrule
+  100 & 27 & 0.27 & 8 & 0.30\\
+  300 & 85 & 0.28 & 22 & 0.26\\
+  1000 & 302 & 0.30 & 70 & 0.23\\
+  \bottomrule
+\end{tabular}
+\end{center}
+(a) The loss per micrometre falls slowly as the sensor gets thinner, as the $\ln\xi$ term predicts. (b) The relative width
+grows. In reality it grows faster than the toy shows, because the toy ignores atomic binding. (c) A
+\SI{100}{\micro\metre} sensor gives only about \num{7400} pairs instead of \num{23000}. The electronics needs a
+lower threshold and lower noise to stay efficient. In return, a thin sensor adds less material, collects its charge
+faster and is easier to operate after radiation damage (\cref{ch:silicon,ch:operation}).
+
+\section*{\Cref{ch:signals}: How a signal forms}
+
+\solution{ex:s-induce} From \cref{eq:ch03-plates}, the electron gives $\num{1.6e-19}\times\num{8e4}/\num{3e-4}=\SI{43}{\pico\ampere}$ and the hole \SI{21}{\pico\ampere}. Each crosses half the sensor and induces half an
+elementary charge, the electron in half the time. If the pair is created next to the electrode that collects the electron, the electron induces nothing and the hole crosses everything and induces the full charge. The total is always one elementary charge.
+
+\solution{ex:s-gas} You need a signal of \num{20000} electrons from 100, so the gain is 200. Real detectors use \num{e4} or more, because the charge fluctuates strongly and fast electronics sees only part of the signal.
+
+\solution{ex:s-occ} (a) About 3200 at $4\sigma_n$ and 29 at $5\sigma_n$. (b) At $4\sigma_n$ there is one noise hit for every three real ones, which burdens the readout and the track finding. At $5\sigma_n$ noise is negligible. (c) Real noise is not purely Gaussian. Some channels are damaged, thresholds
+vary between channels, and pickup affects many at once. Noisy channels are found and masked.
+
+\solution{ex:s-fano} By \cref{eq:ch03-fano}, the FWHM is \SI{1.64}{\keV} for silicon and \SI{1.48}{\keV} for germanium. The gain is small. Germanium is chosen mainly because its high $Z$ and large size absorb the photon fully. Its small band gap causes a large thermal current, so it must be cooled with liquid nitrogen.
+
+\solution{ex:s-toy} Close to 2000~electrons. At 1900 the efficiency at the \num{e-4} noise point is still \SI{99.2}{\percent}, and at 2000 it has fallen to \SI{98.5}{\percent}.
+
+\section*{\Cref{ch:gas}: Gaseous detectors}
+
+\solution{ex:g-eff} (a) The average is 2.5~clusters, so at most $1-e^{-2.5}=\SI{92}{\percent}$. (b) Two gaps: $1-e^{-5}=\SI{99.3}{\percent}$. (c) Only part of each gap is useful, so the effective number of clusters is lower and more gaps are needed. Real RPC gases are also denser than argon and give more clusters.
+
+\solution{ex:g-gain} $e^{10}=\num{22000}$. With $\alpha$ higher by \SI{5}{\percent}, the gain grows by $e^{0.5}=1.65$. The gap must therefore be very uniform. Two effects partly cancel, however: at fixed voltage, a smaller gap has a higher field and so a larger $\alpha$, but a shorter path $x$.
+
+\solution{ex:g-tpc} \SI{2.5}{\mm}, far larger than the resolution. Tracks that cross the central cathode appear in both halves and no longer meet there. Adjusting the velocity until they do gives the correction. Comparing with an outside tracker also works, and lasers can produce straight reference tracks.
+
+\solution{ex:g-choice} (a) RPCs: cheap, large and fast. (b) GEMs or Micromegas: they withstand the rate. (c) A TPC: very little material, many points per track for pattern recognition, and \dEdx.
+
+\solution{ex:g-toy} Near the wire, a higher threshold makes the error larger, because the clock must wait for electrons from more distant clusters. The effect is much worse at \SI{1}{\bar}, where clusters are far apart. Electronic noise or a low gas gain would force a high threshold.
+
+\section*{\Cref{ch:silicon}: Silicon detectors}
+
+\solution{ex:si-vfd} (a) One quarter: \SI{18}{\volt}. (b) From \cref{eq:ch05-vfd}, \SI{1370}{\volt} for \SI{300}{\micro\metre} and \SI{340}{\volt} for \SI{150}{\micro\metre}. (c) From \cref{eq:ch05-width}, \SI{200}{\micro\metre}. Thin sensors are clearly better after heavy irradiation.
+
+\solution{ex:si-under} It works if the junction is on the strip side, because the depleted region then grows from the strips. Otherwise an undepleted layer lies between the charge and the strips, which short-circuits them and spreads the signal. Detectors that may end their life partly depleted are built with the junction at the strips.
+
+\solution{ex:si-ghost} Five particles give $5\times5=25$ crossings, so 20 ghosts. Strips need $2\times1000$ channels, pixels \num{e6}. This is why large areas use strips and only the innermost layers use pixels.
+
+\solution{ex:si-time} The measured time of a pile-up track is spread by $\sqrt{180^2+30^2}=\SI{182}{\pico\second}$. The fraction within $\pm\SI{60}{\pico\second}$ is \SI{26}{\percent}. Two hundred collisions behave like about fifty, close to the conditions of LHC Run~2 and 3.
+
+\solution{ex:si-toy} About \SI{0.7}{\micro\metre}, compared with \SI{3.5}{\micro\metre} before. With a noise of 100 and a threshold of 4000 it is \SI{2.9}{\micro\metre}, and at 8000 \SI{8.4}{\micro\metre}. The threshold matters more: small shares of charge fall below it and are lost, which biases the position. Low noise is valuable mainly because it
+allows a low threshold.
+
+\section*{\Cref{ch:scint}: Scintillators and photodetectors}
+
+\solution{ex:l-birks} The fraction lost is $k_\mathrm{B}s/(1+k_\mathrm{B}s)$ with $s=\dd E/\dd x$. (a) \SI{2.5}{\percent}. (b) \SI{56}{\percent}. Ignoring it would make the energy of slow protons too low by half, and so bias the neutrino energy downwards. The bias would depend on how many protons the nucleus emits.
+
+\solution{ex:l-pmt} The charge is \SI{1.6}{\pico\coulomb}, the current \SI{0.32}{\milli\ampere}, and the voltage across \SI{50}{\ohm} is \SI{16}{\milli\volt}. This is easily visible.
+
+\solution{ex:l-dark} (a) $9\times50=\SI{450}{\kilo\hertz}$. (b) Crosstalk lifts about \SI{10}{\percent} of the pulses to two cells, so \SI{45}{\kilo\hertz}. (c) Three halvings give a factor of 8: 56 and \SI{5.6}{\kilo\hertz}.
+
+\solution{ex:l-choose} (a) Plastic with a PMT: cheap, fast and quiet, and there is no field. (b) Lead tungstate or LSO, for compactness and speed, with a silicon detector (an APD or SiPM) that works in the field. (c) NaI(Tl) with a PMT: much light at a well-matched wavelength. LaBr$_3$ would be better still, and more expensive.
+
+\solution{ex:l-toy} For this simple model the ratio is close to $(1+p)/(1-p)$: 1.35 for $p=0.15$. The method of empty events does not depend on the gain, the electronic noise or the details of crosstalk. It fails when the light is so bright that almost no event is empty. A mean of 1 to 3 is ideal.
+
+\section*{\Cref{ch:pid}: Cherenkov light, timing and particle identification}
+
+\solution{ex:i-tof} About \SI{2.2}{\GeV}, close to the \SI{2.4}{\GeV} of the ALICE example. By \cref{eq:ch07-tof}, the reach goes as $\sqrt{L/\sigma_t}$, so path and timing count equally. Here the better clock just makes up for the shorter path.
+
+\solution{ex:i-water} The threshold is $\gamma=1/\sqrt{1-1/n^2}=1.52$. The total energies are \SI{0.78}{\MeV}, \SI{160}{\MeV} and \SI{1.42}{\GeV}. A proton needs \SI{485}{\MeV} of kinetic energy, more than most protons from neutrino interactions have, so it is usually invisible.
+
+\solution{ex:i-veto} (a) $e^{-4}=\SI{1.8}{\percent}$. (b) $20\times0.018=0.37$ pions for each kaon, so \SI{27}{\percent}. (c) We need $20e^{-\mu}=0.01/0.99$, which gives $\mu=7.6$.
+
+\solution{ex:i-mass} It goes down, because the pion mass gives too small an energy for the same momentum. The shift depends on the momenta, so misidentified decays form a broad, shifted peak. A tighter mass window removes some of them, and so changes how much particle identification is needed.
+
+\solution{ex:i-toy} It separates from the kaon threshold at \SI{2.0}{\GeV} up to \SI{8.8}{\GeV}. This fills the gap between quartz (up to about \SI{4}{\GeV}) and gas (from \SI{9.3}{\GeV}).
+
+\section*{\Cref{ch:tracking}: Tracking and vertexing}
+
+\solution{ex:t-design} (a) At \SI{2}{\GeV} scattering dominates. By \cref{eq:ch08-ms}, half the material gains $\sqrt2$ (from 0.54 to \SI{0.38}{\percent} in the toy), and double the field gains 2 (to \SI{0.27}{\percent}). (b) The muons have \SI{1.5}{\TeV}, and only hit precision counts. Double the field gains 2 (from 17.5 to \SI{8.8}{\percent}), and less material gains nothing. In both cases the field improves the resolution more. In (a) it has a disadvantage, however: softer tracks curl up
+before they reach the outer layers, and thinner layers would also save hadrons and photons.
+
+\solution{ex:t-charge} The error grows in proportion: $0.117\times p_\mathrm{T}/\SI{1}{\TeV}=1/3$ at \SI{2.9}{\TeV}. The charge is wrong if the curvature fluctuates by more than three standard deviations, with a probability of \SI{0.13}{\percent}. Electrons have the problem much earlier, because they radiate, the photon converts, and the track of the wrong electron of the pair may be followed.
+
+\solution{ex:t-ip} $a=10\times\sqrt{30^2+160^2}/130=\SI{12.5}{\micro\metre}$ and $b=\SI{30}{\mm}\times0.0136\times\sqrt{0.018}=\SI{55}{\micro\metre\,\GeV}$. So $\sigma(d_0)=\SI{56}{\micro\metre}$ at \SI{1}{\GeV} and \SI{14}{\micro\metre} at \SI{10}{\GeV}. The track with \SI{100}{\micro\metre} is displaced by 1.8 standard deviations in the first case, which means little, and by 7 in the second.
+
+\solution{ex:t-weak} (a) All tracks shift with the detector, so the residuals do not change. This is harmless, as only distances inside the detector matter, provided that the beam position is measured with the same tracks. (b) All lengths along the beam, and with them the polar angles and the longitudinal momenta, are slightly wrong. The masses of known particles show it when they are plotted against $\eta$, for example $Z\to\mu\mu$ or $J/\psi\to\mu\mu$.
+
+\solution{ex:t-toy} Without the fourth pixel layer, almost nothing happens: $\sigma(d_0)$ goes from 12.6 to \SI{12.7}{\micro\metre}, and $\sigma(p_\mathrm{T})$ stays at \SI{0.6}{\percent}. (The gain of the fourth layer lies elsewhere, in finding tracks.) A beam pipe twice as thick costs only \SI{0.1}{\micro\metre} at \SI{10}{\GeV} and \SI{2}{\micro\metre} at \SI{1}{\GeV}, because most of the scattering happens in the first layer itself.
+
+\section*{\Cref{ch:calo}: Calorimetry}
+
+\solution{ex:c-terms} The curves cross near \SI{30}{\GeV}. At \SI{10}{\GeV} the tracker is better (\SI{0.6}{\percent} against \SI{1.5}{\percent}), and at \SI{100}{\GeV} the ECAL is (\SI{0.4}{\percent} against \SI{1.3}{\percent}). A combination with weights is best everywhere. If the electron radiates, the track measures only what is left of its momentum, while the ECAL collects electron and photons together. The weight then moves to the ECAL.
+
+\solution{ex:c-fit} With $(\sigma/E)^2=a^2/E+c^2$, the first and last point give $a^2(1/10-1/160)=11.02-1.61$, so $a=\SI{10}{\percent}$ and $c=\SI{1.0}{\percent}$. At \SI{40}{\GeV} this predicts $1.58\oplus1.0=\SI{1.87}{\percent}$, as measured. It is a sampling calorimeter.
+
+\solution{ex:c-linear} The fraction $f_\mathrm{em}$ is 0.34 and 0.56, so the response is 0.67 and 0.78. The \SI{10}{\GeV} pion is reported as $10\times0.67/0.78=\SI{8.6}{\GeV}$, and the jet of ten as \SI{86}{\GeV}. The energy of a jet thus depends on how it is shared among its particles.
+
+\solution{ex:c-depth} (a) $e^{-7}=\SI{0.09}{\percent}$. (b) $e^{-5}-e^{-7}=\SI{0.6}{\percent}$. (c) The second. It is six times more frequent, and these showers leak most of their energy. Jets contain many hadrons, so a few per cent of jets have one of them.
+
+\solution{ex:c-toy} The sampling ECAL makes almost no difference: at \SI{100}{\GeV} the resolution goes from 3.7 to \SI{3.8}{\percent}. A better hadron calorimeter halves it, to \SI{1.9}{\percent}. In this ideal picture, the small neutral hadron part dominates the resolution. In a real detector, confusion would hide much of the gain.
+
+\section*{\Cref{ch:muons}: Magnets and muon systems}
+
+\solution{ex:m-energy} $\frac{4^2}{2\mu_0}\times\pi\times3^2\times12.5=\SI{2.25}{\giga\joule}$, compared with \SI{2.6}{\giga\joule}. The lorry has \SI{15}{\mega\joule}, so this is about 150 lorries. The estimate leaves out the field inside the coil itself, around its ends and in the iron.
+
+\solution{ex:m-min} (a) The track is a circle through the beam, and its diameter must be at least \SI{3}{\metre}: $p_\mathrm{T}>0.3\times3.8\times1.5=\SI{1.7}{\GeV}$. (b) The energy loss. (c) The energy loss limits the total momentum $p$. In the endcaps $p$ is much larger than $p_\mathrm{T}$.
+
+\solution{ex:m-iron} $0.0136\sqrt{100/1.76}/(0.3\times1.8\times1)=\SI{19}{\percent}$. It improves as $1/\sqrt L$, so three metres give \SI{11}{\percent}. The gain is small, the weight and cost of everything outside grow fast, and the tracker does far better anyway.
+
+\solution{ex:m-fake} 1940 real muons and 1000 fakes: the purity is \SI{66}{\percent}. A clean sample of pions is needed, for example from $K^0_\mathrm{S}\to\pi^+\pi^-$ decays. The identity of the pions is known there from the mass.
+
+\section*{\Cref{ch:electronics}: Front-end electronics}
+
+\solution{ex:e-csa} Here $AC_\mathrm{f}=\SI{100}{\pico\farad}$. The pixel gives \SI{99.7}{\percent}, the strip only \SI{83}{\percent}.
+
+\solution{ex:e-cable} The thermal noise is proportional to the capacitance, which grows from 20 to \SI{120}{\pico\farad}. The noise becomes 4800~electrons. The signal of \num{23000} is then less than five times the noise, instead of 29 times.
+
+\solution{ex:e-opt} Setting the derivative to zero gives $k_1I=k_3C^2/(g_\mathrm{m}\tau^2)$, and from this the formula. A current 100 times larger makes the best time 10 times shorter. At the best point, $\mathrm{ENC}^2=2C\sqrt{k_1k_3I/g_\mathrm{m}}$, so the noise grows as $I^{1/4}$, here by a factor of 3.2.
+
+\solution{ex:e-adc} We need $\Delta^2/12<(1.05^2-1)\times1000^2$, so $\Delta<\num{1100}$ electrons. This gives 210 steps, or 8~bits.
+
+\solution{ex:e-toy} With $n=2$ the peaking time must be below about \SI{9}{\nano\second}, and with $n=4$ about \SI{14}{\nano\second} is enough. The more symmetric pulse returns to zero sooner, so it can be slower for the same overlap.
+
+\section*{\Cref{ch:trigger}: Trigger and data acquisition}
+
+\solution{ex:r-dead} (a) By \cref{eq:ch12-dead}: \SI{83}{\hertz} and \SI{333}{\hertz}. (b) $1/\tau=\SI{500}{\hertz}$. (c) The rate during the spill counts. An average of \SI{100}{\hertz} means \SI{600}{\hertz} during the spill, of which 273 are recorded, or only \SI{45}{\hertz} on average.
+
+\solution{ex:r-lat} (a) 500~cells. (b) $\num{5e8}\times\num{12.5e-6}=6250$ hits, with a fluctuation of about 80 if the hits are independent. In reality they come in groups from the same collisions, so the fluctuation is larger, and the buffer needs a margin.
+
+\solution{ex:r-presc} (a) 2000. (b) Use several lines with rising thresholds and falling prescales. In each range of $p_\mathrm{T}$, take only the line with the smallest prescale that is fully efficient there, and weight its events. The statistical error jumps at each border: it is large just above a threshold with a strong prescale.
+
+\solution{ex:r-ortho} All events in the sample fired the trigger, so the efficiency is \SI{100}{\percent} by construction. A better sample is $W\to\mu\nu$ with jets, collected by a muon trigger. The muon trigger must not depend on the missing energy, and the events must resemble the signal in their jets.
+
+\solution{ex:r-toy} The threshold must rise to about \SI{41.7}{\GeV}. The \SI{95}{\percent} point moves from 60 to \SI{62}{\GeV}, while with the better resolution it is at \SI{48}{\GeV}. At equal rate, the better resolution is worth about \SI{14}{\GeV} of usable range.
+
+\section*{\Cref{ch:operation}: Running a real detector}
+
+\solution{ex:x-leak} (a) \SI{86}{\milli\ampere}. (b) The volume is \SI{3.2}{\cm\cubed}, so $\Phi=0.0855/(\num{4e-17}\times3.2)=\num{6.7e14}\,n_\mathrm{eq}/\si{\cm\squared}$. (c) The sensor must be fully depleted, as only the depleted volume contributes. The temperature of the sensor itself must also be known, not just that of the coolant.
+
+\solution{ex:x-pu} (a) The area is $\pi\times0.3^2=0.28$, so $0.5\times0.28\times56=\SI{7.9}{\GeV}$. (b) No, the limit is \SI{3}{\GeV}. Without correction, nearly all such muons would be lost. (c) About \SI{4}{\GeV} remain, still above the limit, so a further subtraction is needed. (d) Vertices are missed or merged, and they say nothing about out-of-time pile-up. The density $\rho$ measures the energy that is actually there.
+
+\solution{ex:x-detective} (a) A part of the calorimeter or tracker lost its supply or cooling in the middle of the year. (b) The crystals lose transparency and recover, and the correction is incomplete. (c) Full buffers at the highest luminosity. (d) Jets made by pile-up, whose rate is wrong in the simulation.
+
+\solution{ex:x-toy} About \SI{0.9}{\percent} for the first calorimeter and \SI{0.8}{\percent} for the better one. The two are so close because the natural width of the $Z$ makes up most of the peak. For a narrow particle such as the Higgs boson, the demands are much higher.
+
+\section*{\Cref{ch:experiments}: Four experiments, four designs}
+
+\solution{ex:x-sagitta} (a) $s=0.3BL^2/(8p_\mathrm{T})$ gives \SI{1.7}{\milli\metre} in \SI{3.8}{\tesla} and \SI{0.9}{\milli\metre} in \SI{2}{\tesla}. (b) The two measurements are independent. If they disagree, the muon may come from a decay in flight, or have lost much energy in the calorimeter, or the alignment is wrong. The toroids also work at large $|\eta|$, where the tracker becomes
+poor, and at high momentum, where their long lever arm helps.
+
+\solution{ex:x-boost} (a) $E_\mathrm{cm}=2\sqrt{E_1E_2}=2\sqrt{28}=\SI{10.58}{\GeV}$, and two $B$ mesons need \SI{10.56}{\GeV}. Only \SI{20}{\MeV} is left over, not enough for a pion. (b) $(7-4)/10.58=0.28$. (c) $\beta\gamma=0.33/5.28=0.06$, so only \SI{28}{\micro\metre}, less than the vertex resolution.
+
+\solution{ex:x-rate} LHCb has \SI{130}{\kilo\byte} per crossing. CMS has \SI{0.18}{\tera\byte} per second, twenty times less flow with events twelve times larger. Reading CMS at every crossing would mean $1.6\,\mathrm{MB}\times\SI{40}{\mega\hertz}=\SI{64}{\tera\byte}$ per second. The links needed inside the tracker would bring too much power and material.
+
+\solution{ex:x-threshold} (a) 0.58, 121, 159, 563 and \SI{1070}{\MeV}. (b) The water detector sees one sharp ring from the muon. The proton is below threshold, and the event looks as if the muon were alone. In argon, both tracks are seen, with a thick short one for the proton, so the neutrino energy can be measured as a sum.
+
+\solution{ex:x-fiducial} (a) $(1.3/1.5)^3=\SI{65}{\percent}$. (b) With mean free paths of 5.9 and \SI{8.3}{\cm}, to \SI{18}{\percent} and \SI{30}{\percent}. A depth of \SI{10}{\cm} alone is not enough, so double scatters and larger energy deposits must also be rejected. (c) There is more target, and a smaller fraction of it is lost to the outer layer.
+
+\solution{ex:x-design} Where: in a long vacuum tube in which the kaons decay. What: one pion, nothing else. Tell apart: pion from muon, and no photon at all. Rate: with an acceptance of \SI{10}{\percent}, 100 signal events need \num{e13} kaon decays, so the detectors must be fast, with precise time. Imitation: $\mu^+\nu$ if the muon is taken for a pion, and $\pi^+\pi^0$ if both photons are lost. Known
+before: the kaon momentum, which must be measured for each kaon. This leads to a thin pixel tracker in the beam, a light tracker in vacuum, a Cherenkov detector and muon counters for identity, and photon vetoes on all sides. NA62 has all of these~\cite{NA62}.
+
+\section*{\Cref{ch:before}: Before you switch on}
+
+\solution{ex:b-dose} (a) At \SI{1}{\cm} the rate is $10^4$ times higher, \SI{300}{\micro\sievert\per\hour}, so five minutes give \SI{25}{\micro\sievert}. (b) At \SI{15}{\cm} it is $0.03/0.15^2=\SI{1.3}{\micro\sievert\per\hour}$, and the dose is
+\SI{0.11}{\micro\sievert}, 225 times less. The body receives $0.03\times4\times8=\SI{1}{\micro\sievert}$, less than half of the natural background in the same time.
+
+\solution{ex:b-oxygen} The room exchanges \SI{80}{\metre\cubed\per\hour}, and the nitrogen adds \SI{1.2}{\metre\cubed\per\hour}. The oxygen level is $21\times80/81.2=\SI{20.7}{\percent}$, which is safe. Without ventilation the level falls as
+$21\,e^{-Qt/V}$. After 60~hours it is $21\,e^{-1.8}=\SI{3.5}{\percent}$. Anyone who enters on Monday is in mortal danger. The limit of \SI{19.5}{\percent} is passed after only $2\tfrac12$ hours, so you need an alarm, and a valve that closes when the ventilation stops.
+
+\solution{ex:b-strap} (a) At most $230/10^6=\SI{0.23}{\milli\ampere}$, below the \SI{1}{\milli\ampere} that can be felt. (b) $RC=\SI{0.1}{\milli\second}$, so it is immediate for a person. (c) Without it you would be connected directly to earth, and touching a live part could kill you. A fast discharge would also be
+\emph{exactly} the spark that you want to avoid.
+
+\solution{ex:b-plan} (a) Each point has $12\times3600\times0.5/8=2700$ tracks. The errors are \SI{0.9}{\percent} at \SI{60}{\percent} and \SI{0.3}{\percent} at \SI{98}{\percent}. (b) Take short points first to see where the curve bends, then put most of the time near the bend. (c) In mixed order, and
+repeat the first point at the end, so that a drift in temperature or pressure does not look like an effect of the voltage.
+
+\solution{ex:b-log} Who and when; which module; what was measured and why; the settings (voltage, threshold, temperature); what was changed between the two measurements; what ``works'' means, as a number; what did not work before; where the file is and how to read it. The most important of these is what was changed, since without it nobody can
+repeat the success.
+
+\solution{ex:b-source} (a) Leave it where it is, do not touch it with bare hands, and keep others away. Note the place and time, and call the radiation protection service. Do not use it, carry it around or throw it away. (b) An unregistered source is a breach of the licence whatever its activity. It may be an alpha or soft beta emitter that the meter barely sees, it may be leaking, and somewhere a register lists a source as missing.
+
+\section*{\Cref{ch:craft}: Hand skills and clean work}
+
+\solution{ex:c-flux} (a) $\SI{3.3}{\volt}/\SI{20}{\giga\ohm}=\SI{0.17}{\nano\ampere}$. (b) A sixth of the sensor leakage: it adds shot noise and shifts the baseline, and unlike the sensor current it does not follow the bias. (c) Flux residues take up water, and their resistance falls with humidity.
+
+\solution{ex:c-tdr} (a) The signal travels $0.66\times\SI{0.30}{\metre\per\nano\second}=\SI{0.20}{\metre\per\nano\second}$. The reflection went there and back, so the fault is $13\times0.20/2=\SI{1.3}{\metre}$ away. (b) An upright reflection means a higher impedance, towards an open. With $\rho=0.2$, \cref{eq:ch18-rho} gives \SI{75}{\ohm}: a partly broken shield or a loose pin, not a complete break.
+
+\solution{ex:c-bonds} (a) $(1-10^{-4})^{2560}=e^{-0.256}=0.77$. (b) On average 0.26 bad bonds per module, about 1000 dead channels in total. (c) Inspection and electrical tests of every module before installation are worth the time: each bad bond found at the bench can still be repaired.
+
+\solution{ex:c-glue} (a) $\Delta T=Pt/(kA)$ with $A=\SI{4e-4}{\metre\squared}$: \SI{1.25}{\kelvin} for \SI{100}{\micro\metre} and \SI{0.25}{\kelvin} for \SI{20}{\micro\metre}. (b) Both improve by the same factor of five; together they give \SI{0.05}{\kelvin}. (c) The rest of the area carries the heat, so the average drop rises by a third, and the chip runs hotter above the bubble.
+
+\solution{ex:c-iso} (a) \num{21000} per cubic metre: ISO~6, not ISO~5. (b) With people working, \num{68000}: ISO~7. People are the main source of particles; the class must hold during work, not only in an empty room.
+
+\solution{ex:c-dark} (a) Find the leak: with the lights on, move a torch along every seam and feedthrough and watch the rate. (b) The difference of \SI{5}{\kilo\hertz} may be statistics or temperature. Alternate lights on and off several times, with long enough counts. If a difference remains, compare it with what matters, for example the rate of the signals you will measure.
+
+\section*{\Cref{ch:power}: Powering a detector}
+
+\solution{ex:p-trip} Probably not. The charging current is $C\,\dd V/\dd t=\SI{22}{\nano\farad}\times\SI{100}{\volt\per\second}=\SI{2.2}{\micro\ampere}$,
+above the limit. At \SI{20}{\volt\per\second} it is \SI{0.44}{\micro\ampere}, below it. With \SI{100}{\nano\ampere} for the detector, \SI{900}{\nano\ampere} is left
+for charging, so the fastest ramp is $\SI{900}{\nano\ampere}/\SI{22}{\nano\farad}=\SI{41}{\volt\per\second}$. In practice choose half of that.
+
+\solution{ex:p-energy} (a) $\frac12CV^2=\SI{5.5}{\milli\joule}$. (b) $C=2E/V^2=\SI{0.5}{\micro\farad}$. (c) The time constant is
+$RC=\SI{0.11}{\second}$, and the time is $RC\ln(1000/50)=3.0\times\SI{0.11}{\second}=\SI{0.33}{\second}$.
+
+\solution{ex:p-temp} No. \Cref{eq:ch17-temp} gives a factor of 1.82 between 20 and \SI{27}{\celsius}, so a healthy sensor would draw
+$1.82\times80=\SI{146}{\nano\ampere}$. The measurement agrees.
+
+\solution{ex:p-irr} The volume is $4\times4\times0.015=\SI{0.24}{\cm\cubed}$, so $\Delta I=\num{4e-17}\times\num{e15}\times0.24=\SI{9.6}{\milli\ampere}$ at
+\SI{20}{\celsius}, and \SI{0.17}{\milli\ampere} at \SI{-20}{\celsius}. The resistor drops \SI{96}{\volt} when warm and \SI{1.7}{\volt} when cold. At \SI{500}{\volt}
+the warm sensor would also dissipate almost \SI{5}{\watt}, which invites thermal runaway.
+
+\solution{ex:p-diag} (a) The channel is at its current limit. Compare $I_\mathrm{mon}$ with $I_\mathrm{set}$, then ramp down and look for a fault or a limit that is set
+too low. (b) Nothing is connected. The \SI{20}{\nano\ampere} is the display offset, and the missing charging current proves it. Check the cable and the interlock.
+(c) Light is reaching the sensor. Close or cover the box, and check the cable feedthroughs.
+
+\solution{ex:p-toy} With 100 tracks, the error on each efficiency is about three times larger, and so is the spread of the knee. Over many seeds
+the knee spreads by about \SI{27}{\volt}, compared with \SI{8}{\volt} for 1000 tracks. Both are well inside the \SI{120}{\volt} margin. To improve the scan, put more points on the steep part of the curve, which fixes the slope and midpoint, and
+one or two well up on the plateau. Points where the efficiency is nearly zero add little.
+
+\section*{\Cref{ch:pulses}: Cables, pulses and the oscilloscope}
+
+\solution{ex:s-echo} (a) The echo runs twice between the fault and the open end at the detector, so the fault is $60/(2\times5)=\SI{6}{\metre}$ from the detector. (b) The open end reflects with $+1$, so the fault reflects with $\rho=-0.2$. From \cref{eq:ch18-rho}, the impedance there
+is $50\times0.8/1.2=\SI{33}{\ohm}$. The rest of the cable is \SI{50}{\ohm}, so a leak of \SI{100}{\ohm} to the shield is in parallel with it. The next echo would be \SI{-4}{\milli\volt} after \SI{120}{\ns}, easily overlooked.
+
+\solution{ex:s-split} Two inputs of \SI{50}{\ohm} in parallel are \SI{25}{\ohm}. The pulse has $2\times25/(25+50)=2/3$ of its height, so the threshold acts as if it were \SI{50}{\percent} higher, and there is an inverted echo. Correct: pass by the scope at \SI{1}{\mega\ohm} and terminate in the discriminator, or use an active fan-out.
+
+\solution{ex:s-rise} The scope contributes $0.35/0.35=\SI{1.0}{\ns}$. The pulse has $\sqrt{1.8^2-1.0^2}=\SI{1.5}{\ns}$. With \SI{100}{\mega\hertz}, the scope alone has \SI{3.5}{\ns}, and the total would be \SI{3.8}{\ns}. A small error in this number changes the result completely, so it is not good enough.
+
+\solution{ex:s-probe} (a) $2.2\times10^4\times11\times10^{-12}=\SI{0.24}{\micro\second}$. (b) \SI{2.2}{\micro\second}. In quadrature, the first shows \SI{0.39}{\micro\second} instead of 0.3, which is usable with a correction. The second shows \SI{2.2}{\micro\second}, which is only the probe. Use an active probe with
+about \SI{1}{\pico\farad} for a good measurement.
+
+\solution{ex:s-time} (a) The cables differ by $5\times5=\SI{25}{\ns}$. Add it to the counter with the \emph{short} cable, which is too early. (b) The difference has a jitter of $\sqrt2=\SI{1.4}{\ns}$, and four standard deviations are \SI{5.7}{\ns}. The width must be at least $5.7+3=\SI{8.7}{\ns}$. (c) $25+8.7=\SI{34}{\ns}$, which
+raises the accidental rate four times.
+
+\solution{ex:s-len} The echoes come so close together that they pile up. The trace climbs in steps to several times the height of the pulse and stays there. The charge cannot leave through \SI{1}{\mega\ohm}, so it sits on the capacitance of the cable, at $V=Q/C$. In reality it drains with a time constant of $RC$. For \SI{0.4}{\metre} of cable and
+the scope, some \SI{50}{\pico\farad} together, this is \SI{50}{\micro\second}. Even a short cable therefore turns a fast pulse into a slow step, which is sometimes done on purpose to measure a charge.
+
+\solution{ex:s-alias} (a) Every frequency $k\times\SI{250}{\mega\hertz}\pm\SI{20}{\mega\hertz}$: 20, 230, 270, 480, 520, 730, 770 and \SI{980}{\mega\hertz}. (b) At \SI{200}{MS/s} a line at \SI{30}{\mega\hertz} comes from $k\times200\pm30$. Both lists contain 230 and \SI{770}{\mega\hertz}. The analogue bandwidth of most digitizers makes \SI{230}{\mega\hertz} the likely answer; a third sampling rate decides.
+
+\solution{ex:s-samp} (a) The error must be below $10/3=\SI{3.3}{\pico\second}$ for a \SI{1}{\ns} edge, which needs about three samples on the edge. For a rise of \SI{3}{\ns} this is one sample per nanosecond: \SI{1}{GS/s}. (b) The toy gives \SI{8}{\pico\second} at \SI{1}{\ns} spacing and \SI{14}{\pico\second} at \SI{1.2}{\ns}. (c) The jitter, $\sigma_n/(\dd S/\dd t)$, is often tens of picoseconds for such a slow edge, so the interpolation error adds little in quadrature.
+
+\section*{\Cref{ch:instruments}: Bench instruments and automation}
+
+\solution{ex:i-load} (a) $10/(10+5)=0.67$: the meter shows a third too little. (b) $\num{10000}/\num{10005}$, or \SI{0.05}{\percent} too little. (c) Read the output with the high-impedance setting, then again with a known resistor $R$ across it. From the two readings, $R_\mathrm{out}=R\,(V_\mathrm{open}/V_\mathrm{loaded}-1)$.
+
+\solution{ex:i-acc} On \SI{10}{\volt}: $\SI{175}{\micro\volt}+\SI{50}{\micro\volt}=\SI{225}{\micro\volt}$, or \SI{0.0045}{\percent}. On \SI{100}{\volt}: $\SI{175}{\micro\volt}+\SI{500}{\micro\volt}=\SI{675}{\micro\volt}$, three times as much. On the larger range the term of the range dominates.
+
+\solution{ex:i-scan} (a) 41 points, each with \SI{5}{\second} of waiting and $10\times\SI{0.2}{\second}=\SI{2}{\second}$ of reading: \SI{287}{\second}, nearly five minutes. (b) A cycle lasts \SI{16.7}{\milli\second}, so the readings take \SI{1.67}{\second} per point and the scan \SI{273}{\second}. (c) Only a whole number of cycles averages the mains hum to zero.
+
+\solution{ex:i-inj} (a) $Q=\num{23000}\times\SI{1.6e-19}{\coulomb}=\SI{3.7}{\femto\coulomb}$, so \SI{3.7}{\milli\volt}. (b) \SI{20}{\decibel}, a factor of ten, with the generator at \SI{37}{\milli\volt}. (c) Twice the charge, about \num{46000} electrons. (d) Inject the same pulses into the board while it also sees a line of known charge, such as the \SI{59.5}{\keV} gamma of $^{241}$Am in silicon, which gives $\num{59500}/3.6\approx\num{16500}$ electrons (\cref{ch:sources}). Or measure the capacitor with an LCR meter before it is mounted.
+
+\solution{ex:i-safe} A jump to the full voltage can damage the sensor and trips the supply: ramp in steps. Data written only at the end are lost in a crash: write and flush each line. A limit set only in the code does not hold if the script fails: set the compliance in the instrument. A fourth: without a \textit{finally} block the voltage stays on after an error.
+
+\solution{ex:i-cv} For \SI{100}{\mm\squared} with \SI{3}{\pico\farad}: kink at \SI{72.8}{\volt}, thickness \SI{276}{\micro\metre}, \SI{8}{\percent} low. For \SI{25}{\mm\squared} with \SI{1}{\pico\farad}: kink at \SI{72.5}{\volt}, thickness \SI{269}{\micro\metre}, \SI{10}{\percent} low. The error depends on the ratio of stray to sensor capacitance, here 0.09 and 0.11, so a large diode and short cables help about equally.
+
+\section*{\Cref{ch:noise}: Grounding, shielding and noise}
+
+\solution{ex:n-freq} (a) A ground loop closed by the charger of the laptop. Use battery operation, or one common socket. (b) A switching supply running at \SI{132}{\kilo\hertz}, with its harmonics. Replace it by a linear supply for a test. (c) The second harmonic of the clock. Stop the clock if the chip
+allows it, or compare with a longer distance to the clock line. (d) A mobile phone. Put it in flight mode.
+
+\solution{ex:n-loop} (a) The area is \SI{0.2}{\metre\squared}, so $V=2\pi\times50\times2\times10^{-6}\times0.2=\SI{0.13}{\milli\volt}$. (b) The area is 25~times smaller, and so is the voltage, \SI{5}{\micro\volt}. (c) No. Thin foil hardly weakens a magnetic field at \SI{50}{\hertz}.
+
+\solution{ex:n-cm} The independent part is $\sqrt{40^2-4^2}=\SI{39.8}{\MeV}$. The sum of 100~cells has $\sqrt{100\times39.8^2+100^2\times4^2}=\SI{564}{\MeV}$, compared with \SI{400}{\MeV} without common noise. In a single cell the common part changes the noise by only \SI{0.5}{\percent}, and you would never notice it.
+
+\solution{ex:n-strip} Half the noise means that the amplifier sees almost no capacitance: the eight strips are not connected, probably because the bonds of one group have lifted. The channel with 5000 may have a shorted or scratched strip with a large leakage current, or a damaged input. Look first at the row of bonds near the eight channels.
+
+\solution{ex:n-return} The current flows through the HV cable to the supply and back by its shield and the ground of the laboratory to the amplifier. The loop covers metres. Magnetic pickup grows with its area, the cable acts as an antenna, and the shared ground adds its own voltages. A capacitor beside the sensor closes the loop for fast signals within
+centimetres.
+
+\solution{ex:n-toy} With the mean, the trouble begins at once. Ten channels of 128 already shift all others by $-1.6$ counts, since $20\times10/128=1.6$. The median moves by only 0.2 counts for ten channels and 1.2 for 40. It fails when nearly half of the channels have a signal: at $k=70$ the signal almost vanishes, and the \emph{empty} channels sit at $-17$. The
+noise stays at 2 in all cases, so looking at the noise alone does not reveal the problem.
+
+\solution{ex:n-shape} (a) $850^2=A/25+25B$ and $700^2=A/100+100B$, with $\tau$ in nanoseconds, give $A=\num{1.6e7}$ and $B=3300$. The minimum lies at $\tau=\sqrt{A/B}=\SI{70}{\ns}$, with ENC$=\sqrt{2\sqrt{AB}}=680$ electrons. (b) With $4B$ the best shaping time halves to \SI{35}{\ns}, and the noise rises by $4^{1/4}=1.41$, to 960 electrons. Irradiated detectors therefore need faster shaping.
+
+\section*{\Cref{ch:bringup}: Bringing up a readout}
+
+\solution{ex:u-level} (a) Step 5. The logic works, the analogue part does not: threshold far too high, analogue supply, or the timing of the injection. (b) Step 3, the sampling point of the link (or the same for the command line). (c) The chip is good and the sensor is seen elsewhere, so the bump bonds of this square are missing. The noise in
+step 6 should be lower there. (d) Step 8, the latency.
+
+\solution{ex:u-ber} (a) $n=640\times10^6\times3600=\num{2.3e12}$, so the rate is below \num{1.3e-12}. (b) In \SI{e8}{\second} there are \num{6.4e16} bits, and up to \num{83000} errors. This is one every twenty minutes, for a single link.
+
+\solution{ex:u-thr} (a) $\sqrt{90^2+60^2}=\num{108}$, and $4.75\times108=514$ electrons. (b) $26\,000\times10^{-6}=0.026$. (c) If the charge is shared equally, each pixel has 3000~electrons, six times the threshold. It is safe, and there is room for a higher threshold to allow for noise that is not Gaussian.
+
+\solution{ex:u-scan} (a) $64\times50\times100=\num{320000}$ injections, or \SI{32}{\second}. (b) $90/\sqrt{100\times90/50}=\num{6.7}$ electrons. The toy finds 5.2. (c) Use one large charge instead of 50. This analogue scan takes \SI{0.6}{\second}.
+
+\solution{ex:u-lat} (a) The signals arrive near the border between two clock cells. Change the phase by a few nanoseconds until one cell has nearly everything. (b) It works, and it is sometimes done for safety, but it doubles the data and the noise hits, and hits from the next bunch crossing are read as well.
+
+\solution{ex:u-toy} The error of the threshold is 12, 5 and 2~electrons for 20, 100 and 500 injections, falling as $1/\sqrt n$. Compared with a spread of 36, even 20 injections are enough, since $\sqrt{36^2+12^2}=38$.
+
+\solution{ex:u-config} (a) The chips started with their default settings, and the tuned trims and thresholds were not reloaded. Noisy pixels and a lower efficiency both follow from an untuned threshold. (b) A read-back of the registers after the restart, a short reference scan compared with the last one, and the configuration checksum in the run table. (c) Partly. If the default settings are known, the data can be analysed with masks and corrections for them, but the efficiency of each pixel must then be measured anew. Usually the runs are marked bad and repeated.
+
+\section*{\Cref{ch:services}: Services and slow control}
+
+\solution{ex:v-purge} (a) One volume change takes 4~hours, and $\ln(\num{210000}/100)=7.6$ are needed: 31~hours. (b) In equilibrium, the oxygen that enters equals the oxygen that leaves: $0.21\,q=\num{400e-6}\times\SI{5}{\litre\per\hour}$, so $q=\SI{9.5}{\milli\litre\per\hour}$ of air. (c) It falls to 200~ppm.
+
+\solution{ex:v-leak} (a) The pressure falls at first by $25/3.04=\SI{8.2}{\milli\bar\per\hour}$. In a volume of \SI{3}{\litre} this is $3\times8.2/1013=\SI{0.024}{\litre}$ per hour. (b) The limit is \SI{0.025}{\litre\per\hour}. They agree. (c) Warming by \SI{2}{\celsius} adds about \SI{7}{\milli\bar}, and the leak removes
+$25\,(1-e^{-1/3.04})=\SI{7}{\milli\bar}$ in this hour. The pressure seems constant, and a leaky chamber passes the test.
+
+\solution{ex:v-dew} (a) About \SI{1.6}{\percent}. (b) No, the error is larger than the limit. Use an instrument that measures the dew point directly.
+
+\solution{ex:v-lock} For example: the water stops (flow switch; switch off module \emph{and} Peltier element), the hot side overheats (temperature sensor there; the same action), the Peltier supply fails (module temperature; switch off the module), dry gas stops (dew point; ramp down HV, warm up), the lid is opened (switch; HV off), a sensor
+cable breaks (must count as too hot). A sensor on the module alone reacts late when the water stops, and misses the moisture, the lid and, if it is badly mounted, everything.
+
+\solution{ex:v-alarm} (a) A warning: somebody must order a new one this week. (b) Only a record, unless it goes on rising. (c) An alarm with automatic switch-off, because the module heats up within minutes.
+
+\solution{ex:v-pt} (a) $\SI{0.8}{\ohm}/\SI{0.385}{\ohm\per\kelvin}=\SI{2.1}{\kelvin}$ too warm. (b) $I^2R=(\SI{5}{\milli\ampere})^2\times\SI{100}{\ohm}=\SI{2.5}{\milli\watt}$, which raises the sensor by \SI{1}{\kelvin}. (c) Four wires remove the lead error. A current of \SI{1}{\milli\ampere} reduces the self-heating 25 times, to \SI{0.04}{\kelvin}, and better thermal contact reduces it further.
+
+\solution{ex:v-rh} (a) The water vapour pressure is $0.40\times23.4=\SI{9.4}{\hecto\pascal}$. At \SI{10}{\celsius} this is $9.4/12.3=\SI{76}{\percent}$. (b) The dew point is about \SI{6}{\celsius} (\cref{fig:ch22-dew}), in both places. It describes the air itself, while the relative humidity also depends on the temperature of the sensor.
+
+\section*{\Cref{ch:sources}: Calibration sources}
+
+\solution{ex:src-age} (a) Strontium: $37\times2^{-16/28.8}=\SI{25}{\mega\becquerel}$. Iron: $370\times2^{-10/2.76}=\SI{30}{\mega\becquerel}$, a twelfth of the original. (b) Two electrons per decay of the pair: \num{5.0e7} per second. (c) $0.28\times\SI{30}{\mega\becquerel}$, about \num{8e6} X-rays per second, in all directions.
+
+\solution{ex:src-geo} (a) The simple formula is \SI{6}{\percent} too high at \SI{2}{\cm} and \SI{4}{\percent} at \SI{2.5}{\cm}; the limit of \SI{5}{\percent} lies at about \SI{2.3}{\cm}. (b) About two and a half times the side. Closer, use the exact solid angle.
+
+\solution{ex:src-compton} $^{137}$Cs: $\varepsilon=1.295$, $E_\mathrm{C}=\SI{477}{\keV}$. $^{60}$Co: 963 and \SI{1118}{\keV}. The ratios $410/477=0.860$ and $960/1118=0.859$ agree, so the response is linear through zero within the precision of the edges.
+
+\solution{ex:src-pmt} (a) $N_\mathrm{pe}=(2.4/0.6)^2=16$, and the gain is $\SI{2.4e-12}{\coulomb}/(16\times\SI{1.6e-19}{\coulomb})=\num{9.4e5}$. (b) The measured variance is 1.2 times that of the photon statistics, so $N_\mathrm{pe}=1.2\times16=19$ and the gain is \num{7.8e5}.
+
+\solution{ex:src-inject} (a) $\num{16500}/1500=11.0$ electrons per unit. (b) At $1640/11.0=149$ units. (c) An offset in the amplitude scale, such as a baseline not fully subtracted, or a non-linear amplifier, which a calibration with one point at high charge cannot see. A third line, or injection scans at several amplitudes, decides.
+
+\solution{ex:src-sr} The electrons now need \SI{1.2}{\MeV}. Only \SI{17}{\percent} of them trigger, against \SI{39}{\percent}, but their mean energy rises from 1.1 to \SI{1.5}{\MeV}, and all are above \SI{1}{\MeV}. They are closer to minimum ionising and scatter less in the sensor. In return you lose more than half of the rate, and there is more scattering in the added material behind the sensor, which matters only if the trigger also defines the position.
+
+\section*{\Cref{ch:setups}: Test setups}
+
+\solution{ex:t-acc} (a) $2\times30\times10^{-9}\times5000\times8000=\SI{2.4}{\hertz}$, two thirds of all triggers. The setup has to be changed. (b) $3\tau^2R_1R_2R_3=\SI{5.4e-4}{\hertz}$. No. (c) \SI{0.24}{\hertz} of muons miss C, and C fires by chance within the window with a probability of $2\tau R_3=\num{3e-4}$. This gives
+\SI{7e-5}{\hertz}, also negligible.
+
+\solution{ex:t-time} $n=\varepsilon(1-\varepsilon)/0.01^2=475$ muons, or 14~minutes. For \SI{50}{\percent}, 2500 muons and 76~minutes. Moving the paddles from 50 to \SI{30}{\cm} doubles the rate (\cref{fig:ch24-acc}), but the tracks have larger angles.
+
+\solution{ex:t-corr} 100 triggers are false and contain $100\times0.03=3$ noise hits. Real muons: $(1740-3)/1900=0.914$. Without noise: $(0.914-0.03)/(1-0.03)=\SI{91.2}{\percent}$. The uncorrected value is \SI{87}{\percent}.
+
+\solution{ex:t-res} The track error at \SI{2}{\GeV} is 2.5~times that at \SI{5}{\GeV}. So $16.5^2-9.0^2=(2.5^2-1)\,\sigma_\mathrm{t}^2$, which gives $\sigma_\mathrm{t}=\SI{6.0}{\micro\metre}$ at \SI{5}{\GeV}. Then $\sigma_\mathrm{det}=\sqrt{9.0^2-6.0^2}=\SI{6.7}{\micro\metre}$.
+
+\solution{ex:t-dose} The number of spills is $\num{2e15}\times1.5/\num{7e11}=4286$. At three in \SI{35}{\second} this takes \num{50000} seconds, or 14~hours. At \SI{6}{\milli\metre}, half of the FWHM, the sample receives \SI{50}{\percent} of the fluence at the centre, which is why each sample needs its own dosimetry.
+
+\solution{ex:t-tele} At \SI{1}{\GeV} the closest spacing of \SI{20}{\milli\metre} gives \SI{3.6}{\micro\metre}. The error doubles at about \SI{53}{\milli\metre}. Planes ten times as thick give only \SI{3.9}{\micro\metre}. The two planes next to the device determine the track there almost alone, so their distance matters more than the thickness of the planes.
+
+\section*{\Cref{ch:benchdata}: From bench data to a result}
+
+\solution{ex:d-window} (a) The baseline error is $1.5/\sqrt{20}=\SI{0.34}{\milli\volt}$. The sample noise adds $1.5\sqrt{L/\si{\ns}}$ and the baseline adds $0.34\,L/\si{\ns}$, both in \si{\milli\volt\ns}. For 10, 30 and \SI{100}{\ns}: 4.7 and 3.4, together 5.8; 8.2 and 10.1, together 13.0; 15 and 34, together \SI{37}{\milli\volt\ns}. (b) They are equal when $L$ equals the length of the baseline window, here \SI{20}{\ns}. (c) The ratio of baseline to sample term is $\sqrt{L/N_\mathrm{b}}$ for $N_\mathrm{b}$ baseline samples. The total stays within \SI{10}{\percent} of the sample term if this ratio is below 0.46, so $N_\mathrm{b}>100/0.21\approx480$ samples. Records are rarely that long, so keep the signal window short instead.
+
+\solution{ex:d-jitter} (a) The slope is about $0.8\times\SI{60}{\milli\volt}/\SI{500}{\pico\second}=\SI{0.096}{\milli\volt\per\pico\second}$, so the jitter is $2/0.096\approx\SI{21}{\pico\second}$. (b) Only 2.5 samples lie on the edge, fewer than the three of the rule of thumb. Sample faster, or fit a known pulse shape to the samples. (c) The difference of two equal and independent times has $\sqrt2$ times the spread of one: $50/\sqrt2=\SI{35}{\pico\second}$.
+
+\solution{ex:d-chi2} (a) Too low. Bins that fluctuated down get a small error and pull the model towards them; bins that fluctuated up get a large error and little weight. (b) Worse. With 40 bins there are only 3 events per bin on average; more bins mean fewer events per bin and a larger bias. Fewer bins help, but lose shape information. (c) The $\chi^2$ value says how well the shape fits. A biased fit can have a perfectly good $\chi^2$, and Neyman's $\chi^2$ is itself biased low. Use the Poisson likelihood of \cref{eq:ch25-poisson}.
+
+\solution{ex:d-eff} (a) $\sqrt{0.99\times0.01/100}=0.010$, so $0.99\pm0.01$. (b) The efficiency cannot exceed 1, and the binomial distribution is skewed close to it. Clopper--Pearson gives 0.967 to 0.998, so the interval extends further downwards. (c) No. The one-sided \SI{95}{\percent} lower limit is 0.953, below the specification. If all tracks are seen, $0.98^n<0.05$ needs $n\geq149$, close to the rule of three, $3/0.02=150$.
+
+\solution{ex:d-syst} (a) Multiply by $2^{(20-T)/8}$: \SI{362}{}, \SI{357}{} and \SI{365}{\nano\ampere}. (b) The full range shrinks from \SI{57}{\nano\ampere}, or \SI{14}{\percent}, to \SI{8}{\nano\ampere}, or \SI{2}{\percent}. (c) Humidity, which raises the surface current (\cref{fig:ch15-log}); the time since the ramp, since the current settles slowly; light reaching the sensor; and the offset of the current meter.
+
+\solution{ex:d-toy} (a) With \SI{4}{\milli\volt} noise, a threshold of \SI{10}{\milli\volt} is only 2.5 standard deviations. Each sample exceeds it with a probability of \SI{0.6}{\percent}, and the code searches from the first sample, so in about a quarter of all events a noise spike before the pulse is taken as the time. The constant-fraction time of small pulses suffers in the same way. Fixes: search for the crossing only in the signal window, after the baseline window, and set the threshold at five or more standard deviations of the noise. (b) The MPV moves by about \num{20} electrons, less than \SI{0.1}{\percent}. The fit is stable against this choice. A shift this small need not be quoted, but the check belongs in the logbook.
+
+\section*{\Cref{ch:guides}: Five bench guides}
+
+\solution{ex:g-silicon} No current at all is as suspicious as too much, since even a good sensor draws some nanoamperes. Either the bias does not reach the sensor (cable, filter, missing bias bond), or the output of the supply is off or its range is wrong, or its current display is too coarse. The constant noise speaks for the first. Check from the
+supply outwards: voltage at the end of the cable with a suitable meter, then after the filter, and finally the bond under the microscope. Ramp down before each change.
+
+\solution{ex:g-pmt} Geometry: \SI{20}{\percent} of the triggers do not cross the plate; use smaller trigger counters. Accidentals in the trigger; measure them with a delay. The third: poor coupling or old scintillator, so that some muons give no photoelectron. Scan the position, and look at the height spectrum, which then has no valley between noise and signal.
+
+\solution{ex:g-sipm} (a) The line has a slope of \SI{4.85}{\milli\volt\per\volt} and reaches zero at \SI{24.9}{\volt}. (b) The breakdown voltage rises by \SI{0.11}{\volt}. The overvoltage was \SI{3.1}{\volt}, so the gain falls by \SI{3.5}{\percent}.
+
+\solution{ex:g-gas} Ohm's law gives \SI{638}{\micro\ampere} at \SI{3000}{\volt}, as measured, and \SI{957}{\micro\ampere} at \SI{4500}{\volt}. The measured value is \SI{5.5}{\percent} higher and fails. Some additional current begins between the two voltages. Go back to \SI{3000}{\volt}, take small steps to find where it begins, and check whether it falls with time or
+with drier gas. If it stays, open the chamber and look for the foil.
+
+\solution{ex:g-time} (a) $\sigma_1^2=\frac12(45^2+52^2-50^2)$, so $\sigma_1=\SI{33}{\pico\second}$; likewise $\sigma_2=\SI{30}{\pico\second}$ and $\sigma_3=\SI{40}{\pico\second}$. (b) $45/\sqrt2=\SI{32}{\pico\second}$, about \SI{1.5}{\pico\second} too good for device 1 and too poor for device 2. The assumption that both are equal hides their difference. (c) Statistical errors of the fitted widths that are large compared with the differences, or a correlation between two devices, such as a shared supply or ground, which makes their difference too narrow.
+
+\solution{ex:g-own} There is no single answer. Compare with \cref{sec:ch26-common}: has every step an expected value, and does each danger appear \emph{before} the step in which it occurs?

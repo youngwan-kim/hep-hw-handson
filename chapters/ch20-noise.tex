@@ -1,0 +1,333 @@
+% !TEX root = ../main.tex
+\chapter{Grounding, shielding and noise}
+\label{ch:noise}
+
+Sooner or later every setup is noisy. The detector and the amplifier work on their own, but together they show a wave that should not be there. It is tempting to
+wrap things in aluminium foil and to add ground wires until the noise goes away, but without knowing the cause you will probably see it again a week later.
+
+External noise is a current or a field that has a source and enters by some path. This chapter describes the possible
+paths, shows how to block each, and gives a method for finding the one that matters in your setup.
+
+% =====================================================================
+\section{Intrinsic noise and pickup}
+\label{sec:ch20-two}
+
+In \cref{sec:ch11-noise} we met the noise that a detector and its amplifier make themselves. It is random, it has no frequency of its own, and each channel fluctuates alone. It can be calculated, and no
+shield will reduce it.
+
+Noise can also come from outside, and is then called \emph{pickup} or interference. It has a source, such as a pump, a power converter, a clock or a lamp. It usually has a fixed frequency or rhythm, and it often hits many channels at once. If you find the path, it can often be removed
+completely.
+
+The first step is therefore to calculate the noise that \emph{should} be there. If the measured value agrees with \cref{eq:ch11-enc}, there is no need to look for pickup, but if it is twice as large, it is worth searching for the source.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/noise_spectrum}
+  \caption{One noisy signal shown in two ways. The trace looks hopeless, but the spectrum separates three causes at once. Made with \toy{noise\_spectrum.py}.}
+  \label{fig:ch20-spectrum}
+\end{figure}
+
+The best tool for telling them apart is the \emph{spectrum} (\cref{fig:ch20-spectrum}). Almost every digital scope can compute it, under the name FFT. Random noise is a flat or smooth floor. Pickup is a set of sharp lines, and the frequency of a line often tells you its source
+(\cref{tab:ch20-freq}).
+
+\begin{table}[ht]
+  \centering
+  \caption{Common frequencies and their likely sources. Where the mains runs at \SI{60}{\hertz}, use 60, 120 and \SI{180}{\hertz}.}
+  \label{tab:ch20-freq}
+  \small
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{9.6cm}@{}}
+    \toprule
+    Frequency & Likely source \\
+    \midrule
+    1--\SI{100}{\hertz}, irregular & vibration, pumps, people walking, cables that swing \\
+    \SI{50}{\hertz} and \SI{150}{\hertz} & mains current in a ground loop or near a transformer \\
+    \SI{100}{\hertz} & rectified mains: lamps, simple power supplies \\
+    \SI{20}{\kilo\hertz}--\SI{2}{\mega\hertz} & switching power supplies, HV supplies, motor drives; many harmonics \\
+    \SI{1}{\mega\hertz}--\SI{1}{\giga\hertz}, very sharp & clocks of digital electronics, for example \SI{40}{\mega\hertz}, and their multiples \\
+    88--\SI{108}{\mega\hertz} & FM radio \\
+    0.7--\SI{6}{\giga\hertz}, in bursts & mobile phones, wireless networks \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Measuring noise properly}
+\label{sec:ch20-measure}
+
+``The noise is 4 ADC counts'' does not yet say whether it is good. A noise number becomes useful in electrons, compared with the signal and with \cref{eq:ch11-enc}. The following rules give a number that can be compared from day to day and from setup to setup.
+
+\begin{enumerate}
+  \item \textbf{Convert to electrons.} Divide the width of the pedestal by the gain in ADC counts per electron. The gain comes from a calibration with known charge: an X-ray line, a MIP peak, or a calibrated injection (\cref{ch:sources}). For a binary chip, the width of the S-curve gives the noise directly in units of the injected charge (\cref{sec:ch21-threshold}).
+  \item \textbf{Measure without signal.} Use random triggers, or the samples before the pulse. A source in place adds pulses to the pedestal and widens it.
+  \item \textbf{Remove slow drifts first.} Over a long run the pedestal moves with temperature. A width computed over hours includes this movement. Compute pedestals in blocks of some minutes, subtract them, and then compute the width.
+  \item \textbf{Quote the noise before and after common-mode subtraction} (\cref{sec:ch20-cm}). The difference is the common-mode part. If it is large, look for its source.
+  \item \textbf{Look at the distribution over channels,} not only its mean. A map of the noise per channel shows edge channels, a damaged region or a pattern from the readout, which the mean hides.
+\end{enumerate}
+
+\begin{example}{noise in electrons}
+A strip module reads out with an ADC. The MIP peak of $^{90}$Sr electrons sits at 95 counts above the pedestal. For \SI{300}{\micro\metre} of silicon this is about \num{23000} electrons (\cref{ch:benchdata}), so one count is 242 electrons. The pedestal width is 3.6 counts, or 870 electrons. After common-mode subtraction it is 3.1 counts, or 750 electrons. The signal-to-noise ratio is $\num{23000}/750=31$.
+
+The ADC step of 242 electrons adds $242/\sqrt{12}=70$ electrons of rounding noise. In quadrature this changes 750 by only 3 electrons. If the gain were ten times lower, with one count for 2400 electrons, the rounding alone would be 700 electrons, almost as much as the noise of the detector and amplifier.
+\end{example}
+
+\paragraph{Which term dominates?} \Cref{eq:ch11-enc} has terms that grow with the shaping time (leakage current) and terms that fall with it (capacitance and the input transistor). If the electronics allows it, measure the noise at two or three shaping times. Noise that rises with longer shaping points to the leakage current, and therefore to temperature or radiation damage. Noise that rises with shorter shaping points to the capacitance at the input. \Cref{fig:ch11-noise} shows both cases.
+
+% =====================================================================
+\section{How noise enters}
+\label{sec:ch20-ways}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.92\textwidth}{!}{\input{figures/tikz/ch20-coupling}}
+  \caption{The four ways by which a disturbance (red) reaches a signal (blue).}
+  \label{fig:ch20-coupling}
+\end{figure}
+
+\paragraph{A shared conductor.}
+
+No wire has zero resistance, and for fast signals no wire has zero inductance, which is about \SI{1}{\nano\henry} per millimetre \rot. If an amplifier and a digital chip share a piece of ground wire, the current of the chip produces a voltage across it, which the amplifier takes for a signal.
+
+This voltage can be surprisingly large. A digital chip changes its current by \SI{10}{\milli\ampere} in \SI{1}{\ns}. Across \SI{1}{\cm} of wire, with \SI{10}{\nano\henry}, this gives $L\,\dd I/\dd t=\SI{100}{\milli\volt}$. Such a wire is not a ground in any useful sense.
+
+\textbf{Remedy:} separate return paths for sensitive and noisy currents, joined at one point only. Use planes instead of wires. Put capacitors next to each chip, so that fast currents stay local.
+
+\paragraph{Electric fields.}
+
+Any two conductors form a small capacitor. A voltage step $\Delta V$ on one pushes a charge $C\,\Delta V$ onto the other. A detector front end is very sensitive to this, since its signals \emph{are} small charges.
+
+\begin{example}{a femtofarad is enough}
+A digital line switching by \SI{5}{\volt} passes near an amplifier input. Suppose that the stray capacitance is only \SI{1}{\femto\farad}. The charge is \SI{5}{\femto\coulomb}, more than the \SI{3.7}{\femto\coulomb} of a MIP in \SI{300}{\micro\metre} of silicon.
+
+A hand at some distance has far more than a femtofarad to the input. For this reason an open input reacts to your hand, and moving a cable changes the noise.
+\end{example}
+
+\textbf{Remedy:} a conducting screen between the two, connected to the reference of the amplifier. The field lines then end on the screen. Even thin foil works. An aluminium layer of only \SI{0.1}{\micro\metre} on plastic weakens a radio wave by about \SI{55}{\decibel}, a factor of more than 500~\cite{Radeka}.
+
+\paragraph{Magnetic fields.}
+
+A changing field induces a voltage in any loop, equal to the loop area times $\dd B/\dd t$. Transformers and motors are the usual sources. A field of \SI{1}{\micro\tesla} at \SI{50}{\hertz} in a loop of \SI{1}{\metre\squared} gives
+$2\pi\times50\times10^{-6}\times1=\SI{0.3}{\milli\volt}$.
+
+Foil does not help much here, because a slowly changing magnetic field passes through a thin sheet of copper or aluminium.
+
+\textbf{Remedy:} make the loop small. Let signal and return run side by side, or twist them, so that neighbouring loops cancel~\cite{KeithleyLow}. Move away from the source, since the field of a transformer falls quickly with distance. As a last resort, use a magnetic
+shield such as the one around a photomultiplier.
+
+\paragraph{Radio waves.}
+
+A cable whose length is near a quarter of the wavelength is an antenna. One metre fits \SI{75}{\mega\hertz}. A shield with a hole leaks too, and the leakage depends on the \emph{longest} side of the hole. A slot of \SI{10}{\cm} leaves a shielding of only about \SI{40}{\decibel} at
+\SI{10}{\mega\hertz}, and less at higher frequencies~\cite{Radeka}. Long thin gaps between a box and its lid are therefore a common fault.
+
+\textbf{Remedy:} a closed metal box. Screw down the lid on all sides, with bare metal on bare metal, since paint and oxide insulate. Every cable entering the box can bring noise with it, so connect its shield to the wall of the box \emph{where it enters}, all around and not by a thin wire.
+
+% =====================================================================
+\section{Grounding}
+\label{sec:ch20-ground}
+
+The word ``ground'' is used for different things, which are easily confused.
+\begin{itemize}
+  \item \textbf{Safety earth.} The green and yellow wire. It carries the current if a live wire touches a metal case, so that the fuse blows. It protects people.
+  \item \textbf{Signal reference.} The conductor relative to which the amplifier measures its input.
+  \item \textbf{Return path.} The conductor by which a current goes back to its source. \emph{Every} current has one, whether you planned it or not.
+\end{itemize}
+
+\begin{stopbox}{never remove the safety earth}
+A well-known trick against hum is to cut or cover the earth contact of a mains plug. It often works, and it can kill. The case of the instrument may then carry the mains voltage, and the next person to touch it becomes the earth connection. Break the loop on the
+\emph{signal} side, with the methods below.
+\end{stopbox}
+
+\subsection{Ground loops}
+
+Two instruments in different corners are both connected to earth. The earth voltages at the two sockets differ a little, because other machines send currents through the building wires. If you now connect the instruments with a coaxial cable, its shield joins the two points, and a current flows through it
+(\cref{fig:ch20-loop}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.78\textwidth}{!}{\input{figures/tikz/ch20-loop}}
+  \caption{A ground loop. The current in the shield produces a voltage along it, which is added to the signal.}
+  \label{fig:ch20-loop}
+\end{figure}
+
+The shield has a resistance $r_\mathrm{s}$. A loop current $I$ makes a voltage $I\,r_\mathrm{s}$ between its ends. This voltage is in series with the signal, and in a cable terminated at both ends half of it appears at the receiver~\cite{Radeka}.
+
+\begin{example}{hum in a cable}
+The shield of RG-58 has \SI{14}{\milli\ohm\per\metre}~\cite{RG58}. Ten metres carry a loop current of \SI{100}{\milli\ampere}. The voltage is $0.1\times0.14=\SI{14}{\milli\volt}$, and \SI{7}{\milli\volt} of it reach the receiver. If your discriminator threshold is \SI{30}{\milli\volt}, it now moves by a
+quarter, fifty times per second.
+\end{example}
+
+The hum can be reduced by lowering either the current or the resistance.
+\begin{itemize}
+  \item \textbf{One earth point.} Decide where the system is earthed, usually at the detector. Use floating supplies for everything else (\cref{fig:ch17-float}).
+  \item \textbf{One socket.} For a small setup, plug everything into a single power strip. This simple step removes most loops.
+  \item \textbf{Break the copper.} An optical fibre carries no current. Transformers and differential receivers also help.
+  \item \textbf{Choke the loop.} Wind the complete cable several times through a ferrite ring. Signal and return cancel in the ferrite, but the loop current sees a large inductance. This works for fast noise, not for \SI{50}{\hertz}.
+  \item \textbf{Thicker shield.} Double-shielded cable lowers $r_\mathrm{s}$.
+\end{itemize}
+
+\Cref{fig:ch20-star} combines these ideas. The rules of large experiments are the same: every subsystem is electrically isolated, connected to the safety network at one defined point, and has no other connection to its neighbours~\cite{Radeka}.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.85\textwidth}{!}{\input{figures/tikz/ch20-star}}
+  \caption{A good plan for a small setup. Detector and amplifier share one short reference inside a closed box. Supplies float, data leave by fibre, and each cable is filtered where it enters.}
+  \label{fig:ch20-star}
+\end{figure}
+
+\paragraph{Follow the return current.}
+
+The most useful method in this chapter is to draw, for each signal, the complete loop from the detector to the amplifier \emph{and back}, and to ask where the return current flows. It takes the path of lowest
+impedance, which for fast signals is the one that encloses the smallest area.
+
+Such a drawing makes typical faults easy to see. Suppose the detector is mounted on one board and the amplifier on another, and the only ground connection between them goes through the power supply, two metres away. The signal still arrives, for the current finds its way back, but the loop now covers the whole table and picks up noise from everything in
+the room. A short copper strip between the boards solves the problem.
+
+% =====================================================================
+\section{Common-mode noise}
+\label{sec:ch20-cm}
+
+In a chip with 128 channels, a disturbance of the supply or of the reference moves all channels up and down together. This is \emph{common-mode} noise. It can be measured, and to a large part removed.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/common_mode}
+  \caption{Simulated chip with its own noise of 2~counts and common noise of 5~counts. Left: in this event all channels are shifted upwards. Right: after subtracting the median of each event, the noise falls from 5.4 to 2~counts. Made with
+  \toy{common\_mode.py}.}
+  \label{fig:ch20-cm}
+\end{figure}
+
+To remove it, first subtract the pedestal of each channel. Then, for each event, take the median of all channels of the chip and subtract it. Few channels have a signal, and the median ignores them. \Cref{fig:ch20-cm} shows the result.
+
+The method has limits. If a large fraction of the channels has a signal, the median is wrong, and if the disturbance differs along the chip, a single number cannot describe it. It also needs the analogue values, so it fails if the chip sends out only hits above threshold. In such a chip the common mode can lift
+\emph{all} channels above threshold together.
+
+Common-mode noise matters even more when channels are added. Independent noise of $N$ channels adds as $\sqrt N$, common noise as $N$:
+\begin{equation}
+  \sigma_\mathrm{sum}^2 = N\sigma^2 + N^2\sigma_\mathrm{c}^2 .
+  \label{eq:ch20-cm}
+\end{equation}
+In the example of the figure, the sum of 128 channels has a noise of 640 instead of 23. A small common part, invisible in each cell, can spoil the energy sum of a calorimeter.
+
+% =====================================================================
+\section{Finding the source}
+\label{sec:ch20-hunt}
+
+Work systematically, so that each step rules out a good part of the possible causes.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.74\textwidth}{!}{\input{figures/tikz/ch20-hunt}}
+  \caption{Questions that narrow down the source. Each takes only a few minutes to answer.}
+  \label{fig:ch20-hunt}
+\end{figure}
+
+\begin{procedure}{finding the source of noise}
+\begin{steps}
+  \item \textbf{Put a number on it.} Measure the noise with a fixed method and note it. Without a number you will not know whether a change helped.
+        \expectnote{the calculated value of \cref{eq:ch11-enc}, within about \SI{20}{\percent} \rot.}
+  \item \textbf{Trigger at random} and record a few thousand events. Make a histogram for one channel.
+        \expectnote{a Gaussian.}
+        \otherwise{two peaks or a flat top mean a periodic disturbance; long tails mean discharges or sparks.}
+  \item \textbf{Look at the spectrum} and at \cref{tab:ch20-freq}.
+  \item \textbf{Look at the correlation.} Plot channel~10 against channel~11, event by event.
+        \expectnote{a round cloud.}
+        \otherwise{a tilted ellipse means common-mode noise.}
+  \item \textbf{Divide the system} with the questions of \cref{fig:ch20-hunt}. Ramp down and switch off before you disconnect anything.
+  \item \textbf{Switch off the neighbours}, one by one: lamps, pumps, the crane, the laptop charger, the other experiment. Watch the number.
+  \item \textbf{Touch the geometry.} Move the cables, shorten them, close the lid, add one thick strap between detector and amplifier ground.
+        \expectnote{no change in a good setup.}
+        \otherwise{you have found the sensitive place. Do not stop at ``it is better if I hold the cable'', but find out why.}
+  \item \textbf{Change only one thing, and undo it.} If the noise does not return, it was not the cause.
+  \item \textbf{Make the repair permanent.} Replace foil and tape by a proper part, and measure again after a week.
+  \item \textbf{Record it}, with a photograph, for the next time.
+\end{steps}
+\end{procedure}
+
+\paragraph{When the readout disturbs itself.}
+
+In modern modules the disturbance often comes from the module itself. Data links, clocks and converters sit a few millimetres from the most sensitive amplifiers. You recognise it by noise that depends on \emph{activity}. Compare the noise at a low and at a high trigger rate, with the links on and off, or with a trigger at different times after the last readout. In
+one pixel chip of CMS, such cross-talk decided how low the threshold could be set, until a better programming sequence was found~\cite{CMSPixel}.
+
+\paragraph{Movement and time.}
+
+Movement and slow drifts are easily forgotten. A cable that is bent or that vibrates produces charge by friction between its layers. For currents below a nanoampere this can dominate~\cite{KeithleyLow}, so fix the cables to the table. Temperature changes slowly move pedestals, which looks like noise if you take data for hours. Measure the
+pedestals again from time to time.
+
+\begin{benchbox}{a small antenna}
+A 10$\times$ probe with its ground clip connected to its own tip forms a loop. Move it around your setup while watching the scope. It shows where magnetic noise is strong, for example beside a power converter. A short piece of open wire on the tip does the same for electric fields.
+\end{benchbox}
+
+\begin{analysisbox}{noise in recorded data}
+Noise also leaves traces in recorded data, such as missing transverse momentum that points at one calorimeter sector, jets with all their energy in a single channel, or a chip with 100~hits in an otherwise empty event. Experiments remove such events with noise filters. If your selection looks for rare events with
+large missing energy, it will also select electronic noise very efficiently. Apply the filters, and look at some event displays.
+\end{analysisbox}
+
+% =====================================================================
+\section{When something goes wrong}
+
+Start from the symptom in \cref{tab:ch20-trouble}, and test one cause at a time.
+
+\begin{table}[H]
+  \centering
+  \caption{Noise by symptom.}
+  \label{tab:ch20-trouble}
+  \begin{troubletable}
+    Slow wave at \SI{50}{\hertz} & Ground loop & Unplug everything but one supply; use one socket \\\addlinespace
+    Saw-tooth or spikes at some \SI{100}{\kilo\hertz} & Switching supply & Replace it by a linear supply or battery for a test \\\addlinespace
+    Noise changes when you touch the box & Box not connected to the reference, or lid open & Measure the resistance from box to reference: well below \SI{1}{\ohm} \\\addlinespace
+    Worse when HV is on & Ripple or discharges & See \cref{tab:ch17-trouble}; add a filter stage \\\addlinespace
+    All channels of one chip jump together & Common mode from the supply or reference & Plot the sum of all channels; check the LV and its capacitors \\\addlinespace
+    One channel noisy & Bad bond, scratch, damaged input & Compare neighbours; inspect; mask it \\\addlinespace
+    One channel with too \emph{little} noise & Not connected to the sensor & Lower capacitance, lower noise: check the bond \\\addlinespace
+    Noise at the edge channels & Open guard ring, pickup at the edge & Check the connection of the guard ring \\\addlinespace
+    Noise follows the trigger rate & Readout disturbs the front end & Vary the rate; look at the time since the last readout \\\addlinespace
+    Noise grows with the length of the run & Pedestals drift with temperature & Pedestals in blocks; log the temperature \\\addlinespace
+    Noise the same on every channel and small & The ADC step, not the detector & Compare the step$/\sqrt{12}$ with the noise; raise the gain \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Calculate the noise that should be there, and look for pickup only if you measure more.
+  \item Quote noise in electrons, without signal, after removing drifts, before and after common-mode subtraction.
+  \item Random noise is a smooth floor in the spectrum. Pickup is a line, and its frequency points to the source.
+  \item Noise enters through shared wires, electric fields, magnetic loops or radio waves. Each has its own remedy.
+  \item Draw the return path of every current. Keep loops small.
+  \item Use a single earth point, and never remove the safety earth.
+  \item Common-mode noise adds with the number of channels, and the median removes most of it.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:n-freq}{Fingerprints}
+Name a likely source and a first test for each: (a) a line at \SI{50}{\hertz} that vanishes when the laptop runs on battery; (b) lines at 132, 264 and \SI{396}{\kilo\hertz}; (c) a line at \SI{80}{\mega\hertz} on a board with a \SI{40}{\mega\hertz} clock; (d) bursts every few minutes
+near your pocket.
+\end{exercise}
+
+\begin{exercise}{ex:n-loop}{A loop of cable}
+A signal wire and its return are \SI{5}{\cm} apart over \SI{4}{\metre}. (a) What voltage does a field of \SI{2}{\micro\tesla} at \SI{50}{\hertz} induce? (b) The wires are then taped together, \SI{2}{\mm} apart. (c) Would wrapping them in aluminium foil have done the same?
+\end{exercise}
+
+\begin{exercise}{ex:n-cm}{Towers of cells}
+A calorimeter cell has a noise of \SI{40}{\MeV}, of which \SI{4}{\MeV} are common to all cells. Compute the noise of a single cell and of a sum of 100 cells, with and without the common part. Would you notice the common part by looking at single cells?
+\end{exercise}
+
+\begin{exercise}{ex:n-strip}{Too quiet}
+In a strip module, most channels have a noise of 900~electrons. Eight neighbouring channels have 450, and one has 5000. Explain both groups. Where would you look with the microscope?
+\end{exercise}
+
+\begin{exercise}{ex:n-return}{Where does it flow back}
+A sensor is biased through a long HV cable, with no capacitor near the sensor (\cref{fig:ch17-bias}). Draw the path of the fast signal current. Which of the four couplings of \cref{fig:ch20-coupling} become worse, and why does a capacitor of \SI{10}{\nano\farad} help?
+\end{exercise}
+
+\begin{exercise}{ex:n-toy}{When the median fails (toy)}
+In \toy{common\_mode.py}, add a signal of 20~counts to the first $k$ channels in every event. Find how large $k$ may become before the corrected noise or the pedestal-subtracted signal is visibly wrong. Compare the median with the mean.
+\end{exercise}
+
+\begin{exercise}{ex:n-shape}{Two shaping times}
+A strip channel has \num{850} electrons of noise at a shaping time of \SI{25}{\ns} and 700 at \SI{100}{\ns}. Assume ENC$^2=A/\tau+B\tau$. (a) Find $A$ and $B$, the best shaping time and the noise there. (b) After irradiation the leakage current is four times larger, which multiplies $B$ by four. Repeat (a).
+\end{exercise}
+

@@ -1,0 +1,8 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},bx/.style={draw=bkdark,fill=bkblue!8,minimum height=0.8cm,align=center}]
+  \draw[thick] (0,0) node[left] {\SI{24}{\volt}} --(0.8,0);
+  \foreach \x/\t in {0.8/{cooling\\flows},3.1/{temperature\\below limit},5.4/{dew point\\low enough},7.7/{lid\\closed}} {
+    \draw[thick] (\x,0)--(\x+0.6,0); \fill (\x+0.6,0) circle (1.6pt); \draw[thick,bkblue] (\x+0.6,0)--(\x+1.35,0.06); \fill (\x+1.35,0) circle (1.6pt); \draw[thick] (\x+1.35,0)--(\x+2.3,0);
+    \node[align=center] at (\x+1,-0.75) {\t};}
+  \node[bx,draw=bkorange,fill=bkorange!15] (hv) at (11.2,0) {enable\\HV and LV}; \draw[->,thick] (10.0,0)--(hv);
+  \node at (4.9,0.85) {every contact must be closed; a broken wire also opens the chain};
+\end{tikzpicture}

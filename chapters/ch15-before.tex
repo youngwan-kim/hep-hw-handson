@@ -1,0 +1,304 @@
+% !TEX root = ../main.tex
+\chapter{Before you switch on}
+\label{ch:before}
+
+Most accidents in a detector laboratory, to people and to sensors, happen in the first minutes of something new: a cable is plugged in
+without thinking, a module is lifted with a bare hand, or a source is left on the table by someone who did not know better.
+
+This chapter covers what you should know before you start: the main hazards, how to hold a sensor without
+damaging it, how to read a datasheet, how to plan a measurement, and how to keep a record. The rest of Part~VI assumes it.
+
+\begin{stopbox}{this chapter does not replace training}
+Your laboratory has its own rules, and they come first. Find out who is responsible for safety in your room, which courses you need, where the emergency
+stop and the exits are, and whom to call. Do this on the first day. If a procedure in this book disagrees with your local rules, follow the local rules.
+\end{stopbox}
+
+% =====================================================================
+\section{Hazards in the lab}
+\label{sec:ch15-hazards}
+
+\paragraph{Electricity.}
+
+Injury comes from the current through the body. At mains frequency a current of \SI{1}{\milli\ampere} can be felt, at 6 to
+\SI{22}{\milli\ampere} the hand can no longer let go, and fibrillation of the heart has been found from about
+\SI{70}{\milli\ampere}~\cite{LBNLsafety}. The resistance of the body varies widely, and wet skin lowers it, so there is no voltage that is safe in all cases, only limits set by rules.
+
+The care needed depends on the kind of source.
+\begin{itemize}
+  \item \textbf{Mains.} It can deliver far more than a deadly current. Opening any box connected to it is work for qualified people. Pull
+        the plug first, always.
+  \item \textbf{High-voltage supplies} for detectors are often limited to a few milliamperes or less. The danger lies in the involuntary jerk after a shock and in the
+        energy stored in capacitors (\cref{ch:power}).
+  \item \textbf{Low-voltage supplies} cannot give you a shock at \SI{5}{\volt}, but at \SI{50}{\ampere} they can melt a ring on
+        your finger. Take off metal jewellery when you work on them.
+\end{itemize}
+
+\paragraph{Radiation.}
+
+Laboratory sources are weak, but they cannot be switched off. The quantity that matters is the \emph{effective dose}, in
+sievert. Nature gives each of us about \SI{2.4}{\milli\sievert} per year on average. The limit in Europe is \SI{20}{\milli\sievert} per year for radiation workers and typically
+\SI{1}{\milli\sievert} for the public~\cite{PDG2024}. The working rule is stricter than the limit: keep every dose \emph{as low as reasonably achievable}.
+
+A dose can be reduced in three ways.
+\begin{itemize}
+  \item \textbf{Time.} Half the time gives half the dose. Prepare everything before you take out the source.
+  \item \textbf{Distance.} For a small source, the dose falls as $1/r^2$ (\cref{fig:ch15-dose}), which makes this the most effective of the three. Use tweezers, never fingers.
+  \item \textbf{Shielding.} Choose it by type (\cref{ch:matter}). Paper stops alphas, a few millimetres of plastic stop most betas, and gammas need lead. Lead is a poor first layer
+        for betas, because it turns part of their energy into bremsstrahlung.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.66\textwidth}{!}{\input{figures/tikz/ch15-dose}}
+  \caption{The same rays spread over an area that grows as $r^2$. Moving your hand from \SI{1}{\cm} to \SI{10}{\cm} reduces the dose a hundred times.}
+  \label{fig:ch15-dose}
+\end{figure}
+
+\begin{example}{how dangerous is a laboratory source?}
+A $^{137}$Cs source of \SI{400}{\kilo\becquerel} emits \num{3.4e5} photons of \SI{0.66}{\MeV} per second. The formula of the PDG~\cite{PDG2024} gives
+\SI{0.03}{\micro\sievert\per\hour} at \SI{1}{\metre}. This is a ninth of the natural background, which is \SI{0.27}{\micro\sievert\per\hour}. Working
+next to it is harmless.
+
+At \SI{1}{\cm} the rate is ten thousand times higher, \SI{300}{\micro\sievert\per\hour}. Someone who carries it in a pocket for a working day receives more than
+\SI{2}{\milli\sievert} at that spot, about as much as the natural background gives in a year.
+\end{example}
+
+A \emph{sealed} source irradiates you from outside, and walking away ends it. An \emph{open} or broken source can be swallowed or
+inhaled, and then it irradiates you from inside. For this reason, never touch the active window of a source, never eat in the room, and report any damaged source at once. Sign sources out and
+in, because a missing source is a serious incident even if it is weak.
+
+\paragraph{Sources and their paperwork.} Radioactive sources are licensed, and the licence belongs to your institute, not to you. Each source is in a register with its number, activity, date and place of storage. A few duties follow from this.
+\begin{itemize}
+  \item \textbf{Sign out and back in.} The register must say at any time where every source is.
+  \item \textbf{Leak tests.} Sealed sources are tested at regular intervals by wiping them, or their container, with a moist swab and counting the activity on it. The radiation protection service does this, and the licence sets the limit above which a source counts as leaking.
+  \item \textbf{Storage} is locked and shielded, and labelled with the radiation symbol.
+  \item \textbf{Transport} outside the building, for example to a test beam, follows the rules for dangerous goods. It is arranged by the radiation protection service, weeks ahead. Never carry a source in your luggage.
+  \item \textbf{Disposal} is also through the service. A source that is too weak for your measurement is still a radioactive source.
+\end{itemize}
+How to choose and use a source for a measurement is the subject of \cref{ch:sources}.
+
+At a beam, the area is locked, and an \emph{interlock} stops the beam if a door opens. Never try to defeat one.
+
+\paragraph{Lasers.}
+
+Lasers are used to imitate a particle in a sensor (\cref{sec:ch23-light}). Their danger is given by their class~\cite{SLAClaser}. Class~1 is safe in normal use. Class~2 is visible, up to
+\SI{1}{\milli\watt}, and you will blink in time. Class~3R goes up to five times the limit of class~1 or~2. Class~3B, below \SI{500}{\milli\watt}, injures the eye
+directly or after a mirror-like reflection. With class~4, even light scattered from a wall can be harmful.
+
+The lasers most useful for silicon are infrared, at \SI{1064}{\nano\metre}. You cannot see the beam, so you will \emph{not} blink, yet the eye still focuses it on the retina. Enclose the beam
+in a box with an interlock on the lid. A well-made enclosure makes the complete setup class~1, and then nobody in the room needs goggles. If the box must be opened with the laser on, use goggles made
+for that wavelength. Remove watches and rings, and keep the beam below eye level.
+
+\paragraph{Gases.}
+
+The gases used for detectors and cooling are dangerous in several ways, and you cannot rely on smell to warn you.
+\begin{itemize}
+  \item \textbf{Fire.} Isobutane burns in air at concentrations between 1.6 and \SI{8.4}{\percent}~\cite{OSHAiso}. Whether a mixture with argon is officially flammable depends on its
+        composition, so ask. If it is, you need gas alarms, an exhaust line to the outside and no sparks.
+  \item \textbf{Suffocation.} Argon, nitrogen, CO$_2$ and SF$_6$ are not poisonous in the usual sense, but they push out the oxygen. Heavy gases collect in pits and
+        cellars.
+  \item \textbf{Pressure.} A full cylinder holds gas at up to about \SI{200}{\bar}. If the valve breaks off, the escaping gas drives the cylinder like a rocket. Chain it to a wall, and put the cap on before moving it.
+\end{itemize}
+
+\paragraph{Cold.}
+
+Liquid nitrogen and liquid argon burn the skin, but the greater danger is again suffocation. The liquid expands by a factor of 600 to 800 when it evaporates, and nobody should be in air with less than
+\SI{19.5}{\percent} oxygen~\cite{WaterlooCryo}. One breath of almost pure nitrogen can make you faint without warning, and the second person to die is often the one who rushed in to help.
+
+\begin{example}{a spilled dewar}
+Ten litres of liquid nitrogen are spilled in a closed room of \SI{30}{\metre\cubed}. They become about \SI{7}{\metre\cubed} of gas. If it mixes while air escapes, the oxygen falls from 21 to
+$21\times e^{-7/30}=\SI{16.6}{\percent}$. Near the floor it will be lower.
+
+The limit of \SI{19.5}{\percent} is already reached at \SI{2.2}{\metre\cubed} of gas, or about 3~litres of liquid. The rules are therefore to have an oxygen
+alarm and ventilation, never to ride in a closed lift with a dewar, and never to work alone.
+\end{example}
+
+\paragraph{Magnets.} Near large magnets, iron tools, gas cylinders and even a chair can be pulled in and fly, and a pacemaker can fail. Empty your pockets, respect the marked limits, and remember that some magnets are never off (\cref{ch:muons}).
+
+\begin{benchbox}{the two-minute check}
+Before you switch anything on, ask yourself the following. What energy is stored here, as voltage, pressure, heat, radiation or light? What happens if a cable
+falls off or the power fails? How do I stop it at once? Who knows that I am here? If you cannot answer one of them, you are not ready.
+\end{benchbox}
+
+% =====================================================================
+\section{Handling sensors and electronics}
+\label{sec:ch15-esd}
+
+\paragraph{Static electricity.}
+
+Walking on a carpet charges your body. In dry air its voltage can reach \SI{35}{\kilo\volt}, and even at high humidity \SI{1.5}{\kilo\volt}~\cite{ESDA1}. You feel a spark only
+above a few kilovolts. A modern chip can be damaged far below that, and the usual programmes protect devices that fail at \SI{100}{\volt}~\cite{ESDA1}. \emph{You can therefore destroy a chip without noticing.} It may also be
+only weakened, pass your test, and fail in the detector a year later.
+
+The energy is small but concentrated. A body of \SI{100}{\pico\farad} at \SI{3}{\kilo\volt} stores \SI{0.45}{\milli\joule}. Released in a hundred nanoseconds into
+a structure of micrometres, this is enough to melt it.
+
+To prevent this, everything is kept at the same potential, so that no spark can jump (\cref{fig:ch15-esd}). You wear a wrist strap, the module lies on a conductive mat, and both
+are connected to one point. The resistor of \SI{1}{\mega\ohm} in the strap protects \emph{you}: if you touch a live part, it limits the current. For the same reason, a strap
+must not be worn when working with exposed circuits of \SI{250}{\volt} or more~\cite{ESDA3}.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.78\textwidth}{!}{\input{figures/tikz/ch15-esd}}
+  \caption{A bench protected from static charge. Person, mat and module share one potential. The resistors make charge flow away slowly, without a spark.}
+  \label{fig:ch15-esd}
+\end{figure}
+
+\begin{procedure}{handling a sensor or module}
+\begin{steps}
+  \item \textbf{Check the bench.} Remove plastic bags, foam cups and paper. They are insulators and stay charged, whatever you connect to earth.
+  \item \textbf{Put on the strap and test it.} Use a strap tester if there is one.
+        \expectnote{the tester shows ``good''.}
+        \otherwise{the strap may be too loose, or the cord broken inside. Replace it.}
+  \item \textbf{Put on gloves} without powder. Skin leaves salt and grease, which conduct at high voltage.
+  \item \textbf{Place the closed box on the mat} before you open it. This brings it to your potential.
+  \item \textbf{Look before you lift.} Find the wire bonds, the sensor edge and the place where the carrier may be held.
+  \item \textbf{Lift by the carrier or the circuit board}, never by the sensor. Do not touch bonds. They are thinner than a hair and have no strength.
+  \item \textbf{Inspect} under a microscope and take photographs.
+        \expectnote{clean edges, all bonds standing, no scratches or residue.}
+        \otherwise{note the position and ask. Do not try to clean it.}
+  \item \textbf{Put on the protective cover} whenever you are not working on it.
+\end{steps}
+\end{procedure}
+
+\paragraph{Connecting things.}
+
+More modules die at the connector than from radiation \rot. Connect and disconnect with all power off and discharged. Connect ground before signals if the order is yours to choose. Look at
+both halves of a small connector before you push. If it needs force, it is probably the wrong way round. Support cables, so that their weight never pulls on the module.
+
+Modules are also lost to a screwdriver dropped on a live board, and to condensation on a cold sensor that was taken out too early (\cref{ch:services}).
+
+% =====================================================================
+\section{Datasheets and planning}
+\label{sec:ch15-datasheet}
+
+A datasheet is long, and only a few lines decide whether your device survives. Read them in the order of \cref{tab:ch15-sheet}.
+
+\begin{table}[ht]
+  \centering
+  \caption{The lines of a datasheet that matter first. The example values are for an invented silicon photomultiplier.}
+  \label{tab:ch15-sheet}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+    \toprule
+    Line & Example & How to use it \\
+    \midrule
+    Absolute maximum ratings & forward current \SI{20}{\milli\ampere}; storage $-40$ to \SI{85}{\celsius} & Never exceed, not even briefly. Set the limits of your supply below these. \\\addlinespace
+    Recommended operation & \SI{2.5}{\volt} to \SI{6}{\volt} above breakdown & This is where the other numbers are valid. \\\addlinespace
+    Test conditions & \SI{21}{\celsius}, overvoltage \SI{2.5}{\volt} & Compare values only if they were measured under the same conditions. \\\addlinespace
+    Typical, minimum, maximum & breakdown 24.2, 24.5, \SI{24.7}{\volt} & A typical value is not guaranteed. Design with minimum and maximum. \\\addlinespace
+    Pin drawing & pin 1 marked by a dot & Check whether it shows the top or the bottom view. Many devices were burnt by a mirrored drawing. \\\addlinespace
+    Graphs & gain against voltage & Often the best part. They show how quickly things change. \\\addlinespace
+    Revision & Rev.~9, 2023 & Use the version of your device, and keep a copy. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+If two lines seem to contradict each other, or if an important number is missing, ask the producer or a colleague who has used the part. Asking takes an hour, while replacing a sensor can take months.
+
+% =====================================================================
+\paragraph{Planning a measurement.}
+
+In an analysis, one estimates the expected result before opening the data. The same habit works in the laboratory.
+
+\begin{enumerate}
+  \item \textbf{What is the question?} ``Characterise the sensor'' is too vague. Ask, for example, ``At which voltage does the efficiency reach \SI{98}{\percent}?''
+  \item \textbf{What do I expect?} Write down a number before you measure. If the result differs, you know at once that something needs an explanation. Without the number, it is easy to
+        accept a wrong result.
+  \item \textbf{How much data do I need?} Work back from the precision.
+  \item \textbf{What else changes?} Temperature, humidity, time since switching on, position of the source. Either fix it or record it.
+  \item \textbf{How will I notice a mistake?} Include a point whose answer you know, and return to the first point at the end.
+\end{enumerate}
+
+\begin{example}{how long will it take?}
+You want the efficiency of a detector, expected to be about \SI{95}{\percent}, to $\pm\SI{0.5}{\percent}$. The error for $n$ tracks is $\sqrt{\varepsilon(1-\varepsilon)/n}$, so
+$n=0.95\times0.05/0.005^2=1900$. A small cosmic telescope delivers one muon every two seconds (\cref{ch:setups}), so a point takes about one hour. A scan of ten voltages takes a night. A
+test beam with \SI{1}{\kilo\hertz} needs two seconds per point.
+
+Make this estimate \emph{first}, because it decides whether a small telescope is enough or whether you need beam time.
+\end{example}
+
+Change one thing at a time, and change it back to see whether the effect goes away. If it does not go away, it was not caused by what you changed. Take the points in mixed order, because in a scan from low to high a slow drift looks just
+like a dependence on voltage.
+
+% =====================================================================
+\section{The logbook}
+\label{sec:ch15-log}
+
+In six months you may need to know why the file of 14~March looks odd, and then only your logbook can tell you.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tcolorbox}[enhanced,sharp corners,width=0.93\textwidth,colback=white,colframe=bkmuted,boxrule=0.5pt,left=8pt,right=8pt,top=6pt,bottom=6pt,fontupper=\small]
+  \textbf{2026-03-14, 10:20. IV curve, sensor W7-3. AB, CD}\smallskip\\
+  \textbf{Aim:} compare with factory curve before bonding. \textbf{Expected:} about \SI{80}{\nano\ampere} at \SI{300}{\volt}, \SI{20}{\celsius}.\\
+  \textbf{Setup:} supply 2, channel 0, cable B4, filter box 1, dark box closed since 09:50. Photo 0314a.\\
+  \textbf{Conditions:} \SI{21.4}{\celsius}, \SI{31}{\percent} humidity. Limit \SI{2}{\micro\ampere}.\\
+  \textbf{10:31} file iv\_0314\_01. \SI{140}{\nano\ampere} at \SI{300}{\volt}. Higher than expected even after temperature correction (\SI{124}{\nano\ampere}).\\
+  \textbf{10:50} flushed with nitrogen for 15 min, \SI{6}{\percent} humidity. File iv\_0314\_02: \SI{93}{\nano\ampere}.\\
+  \textbf{Conclusion:} surface current from humidity. Sensor is fine. Always dry first.\\
+  \textbf{Open:} supply offset not measured today.
+  \end{tcolorbox}
+  \caption{A useful logbook entry. It gives the aim, the expectation, the conditions, the file names, and also what was \emph{not} done.}
+  \label{fig:ch15-log}
+\end{figure}
+
+\Cref{fig:ch15-log} shows a good entry. A few habits help you to write such entries.
+\begin{itemize}
+  \item Write \textbf{while} you work. By the evening you will have forgotten details.
+  \item Write what you \textbf{saw}, and separately what you \textbf{think}, since your interpretation may change later.
+  \item Record \textbf{failures}. They save the most time for the next person.
+  \item Never delete. Strike out, and add a correction with the date.
+  \item Take \textbf{photographs} of the setup, the switches and the screen. They often answer questions that you did not think of at the time.
+  \item Put the conditions in the \textbf{data file} too: voltage, temperature, configuration, software version.
+\end{itemize}
+
+\begin{analysisbox}{the logbook of an experiment}
+Large experiments work the same way. The shift crew writes an electronic logbook, and the conditions database stores the settings (\cref{ch:operation}). If one run looks odd in
+your analysis, look it up by date and time. An entry such as ``sector 4 tripped, recovered 03:12'' may explain what you see.
+\end{analysisbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Ask which energy is stored, and how you would stop it at once.
+  \item For radiation, reduce the time, increase the distance and choose the right shield. Distance is the most effective.
+  \item Inert gases and cryogenic liquids kill by displacing oxygen, without any warning.
+  \item Static charge damages chips at voltages you cannot feel. Keep person, mat and module at one potential.
+  \item Stay well below the absolute maximum ratings, and design with the guaranteed values, not the typical ones.
+  \item Write down the expected result before you measure, and everything else while you measure.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:b-dose}{Tweezers}
+A source gives \SI{0.03}{\micro\sievert\per\hour} at \SI{1}{\metre}. You mount it in five minutes, (a) holding it at \SI{1}{\cm} from your fingers, (b) with tweezers of \SI{15}{\cm}. Compare the doses to the fingers. What is the
+dose to the body at \SI{50}{\cm} in a working day of eight hours next to the setup?
+\end{exercise}
+
+\begin{exercise}{ex:b-oxygen}{Flushing a cold box}
+A cold box is flushed with \SI{20}{\litre\per\minute} of nitrogen in a room of \SI{40}{\metre\cubed} with two air changes per hour. Find the oxygen level after a long time. (Assume perfect mixing: the exhaust carries
+out the same total flow that comes in.) What changes if the ventilation fails for a weekend?
+\end{exercise}
+
+\begin{exercise}{ex:b-strap}{The resistor in the strap}
+(a) What current flows through you and the strap of \SI{1}{\mega\ohm} if you touch \SI{230}{\volt}? Compare with the thresholds in the text. (b) How quickly does the strap discharge a body of \SI{100}{\pico\farad}? (c) Why not
+leave out the resistor, as the discharge would be even faster?
+\end{exercise}
+
+\begin{exercise}{ex:b-plan}{Planning a scan}
+You have a telescope with \SI{0.5}{\hertz} and one night of 12~hours. You want to measure the efficiency at 8~voltages, between \SI{60}{\percent} and \SI{98}{\percent}. (a) What error do you get at each end if
+you divide the time equally? (b) The aim is to find the voltage at which the plateau begins. How would you divide the time better? (c) In which order would you take the points?
+\end{exercise}
+
+\begin{exercise}{ex:b-log}{An unhelpful entry}
+``Measured the module again, now it works. Data in test2\_new\_final.'' List at least six things that are missing.
+\end{exercise}
+
+\begin{exercise}{ex:b-source}{A source in a drawer}
+While tidying a laboratory you find a small disk with a radiation symbol and no readable label in a drawer. (a) What do you do, and what do you not do? (b) Why is it a problem even if a dose-rate meter shows almost nothing?
+\end{exercise}
+

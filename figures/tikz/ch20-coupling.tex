@@ -1,0 +1,31 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},bx/.style={draw=bkdark,fill=bkblue!8,minimum width=1.2cm,minimum height=0.6cm},nz/.style={draw=bkred,fill=bkred!10,minimum width=1.2cm,minimum height=0.6cm}]
+  % 1 shared conductor
+  \begin{scope}
+    \node at (2,1.9) {\textbf{1. shared conductor}};
+    \node[bx] (a) at (0.8,0.9) {amplifier}; \node[nz] (m) at (3.2,0.9) {digital};
+    \draw[thick] (a.south)--(0.8,-0.2) (m.south)--(3.2,-0.2)--(0.8,-0.2);
+    \draw[thick] (0.8,-0.2)--(0.8,-0.45); \draw[thick,fill=white] (0.68,-0.45) rectangle (0.92,-1.0); \draw[thick] (0.8,-1.0)--(0.8,-1.3) (0.55,-1.3)--(1.05,-1.3);
+    \draw[->,bkred] (3.0,-0.05)--(1.4,-0.05); \node[right] at (1.0,-0.72) {wire resistance and}; \node[right] at (1.0,-1.05) {inductance};
+  \end{scope}
+  % 2 electric
+  \begin{scope}[shift={(6.4,0)}]
+    \node at (2,1.9) {\textbf{2. electric field}};
+    \draw[bkred,line width=1.4pt] (0.2,1.1)--(3.8,1.1) node[right] {\SI{5}{\volt} steps}; \draw[bkblue,line width=1.4pt] (0.2,-0.3)--(3.8,-0.3) node[right] {input};
+    \draw (2,1.1)--(2,0.52) (1.65,0.52)--(2.35,0.52) (1.65,0.3)--(2.35,0.3) (2,0.3)--(2,-0.3); \node[right] at (2.4,0.41) {stray capacitance};
+    \node at (2,-0.95) {strength: $\dd V/\dd t$, small distance};
+  \end{scope}
+  % 3 magnetic
+  \begin{scope}[shift={(0,-4.3)}]
+    \node at (2,1.9) {\textbf{3. magnetic field}};
+    \draw[bkblue,line width=1.2pt,fill=bkblue!8] (0.6,-0.7) rectangle (3.4,0.6);
+    \foreach \x in {1.1,1.7,2.3,2.9} {\draw[bkred] (\x,0) circle (2.6pt); \fill[bkred] (\x,0) circle (0.8pt);}
+    \node at (2,1.0) {changing field through a loop}; \node at (2,-1.15) {strength: area $\times\,\dd B/\dd t$};
+  \end{scope}
+  % 4 radio
+  \begin{scope}[shift={(6.4,-4.3)}]
+    \node at (2,1.9) {\textbf{4. radio waves}};
+    \foreach \r in {0.35,0.65,0.95} \draw[bkred] (0.4,0.2) ++(-40:\r) arc (-40:40:\r); \fill[bkred] (0.4,0.2) circle (1.5pt);
+    \draw[bkblue,line width=1.2pt] (2.6,-0.6)--(2.6,0.95); \node[right] at (2.7,0.2) {cable as antenna};
+    \node at (2,-1.15) {strength: cable length near $\lambda/4$};
+  \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},bx/.style={draw=bkdark,fill=bkblue!8,minimum height=0.85cm,align=center}]
+  \draw[fill=bkblue!8,rounded corners=4pt] (-0.4,-1.1) rectangle (0.4,0.9); \node[rotate=90] at (0,-0.1) {Ar}; 
+  \draw[fill=bkorange!20,rounded corners=4pt] (-0.4,-3.5) rectangle (0.4,-1.5); \node[rotate=90] at (0,-2.5) {CO$_2$};
+  \node[bx] (r1) at (2,0.3) {pressure\\reducer}; \node[bx] (r2) at (2,-2.1) {pressure\\reducer};
+  \node[bx] (f1) at (4.4,0.3) {flow\\control}; \node[bx] (f2) at (4.4,-2.1) {flow\\control};
+  \node[bx] (m) at (6.4,-0.9) {mixer}; \node[bx,minimum width=2.2cm,minimum height=1.2cm] (c) at (10.1,-0.9) {chamber};
+  \node[bx] (s) at (8.2,0.9) {safety\\bubbler}; \node[bx] (a) at (12.5,-0.9) {O$_2$, H$_2$O\\sensor}; \node[bx] (b) at (12.5,-2.9) {exit\\bubbler};
+  \draw[->] (0.4,0.3)--(r1); \draw[->] (0.4,-2.1)--(r2); \draw[->] (r1)--(f1); \draw[->] (r2)--(f2); \draw[->] (f1.east)-|(m.north); \draw[->] (f2.east)-|(m.south);
+  \draw[->] (m)--(c); \draw[->] (8.2,-0.9)--(s); \draw[->] (c)--(a); \draw[->] (a)--(b); \draw[->] (b.west)--(10.3,-2.9) node[left] {exhaust, outside};
+\end{tikzpicture}

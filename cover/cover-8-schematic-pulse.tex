@@ -1,0 +1,42 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{cover-style}
+% The front end: reverse-biased diode, charge amplifier, CR-RC shaper, with one pulse above
+\begin{document}
+\begin{tikzpicture}[
+  declare function={pulse(\t)=(max(\t,0)/3)^3*exp(3-max(\t,0));}, % smooth start, peak 1 at t=3
+  gap/.style={fill=navy},
+  pics/cap/.style={code={\fill[gap] (-1.6,-2) rectangle (1.6,2);\draw[wire] (-1.6,-6)--(-1.6,6) (1.6,-6)--(1.6,6);}},
+  pics/res/.style={code={\fill[gap] (-8,-2) rectangle (8,2);
+     \draw[wire] (-8,0)--(-6.67,3)--(-4,-3)--(-1.33,3)--(1.33,-3)--(4,3)--(6.67,-3)--(8,0);}},
+  pics/gnd/.style={code={\draw[wire] (-5,0)--(5,0) (-3.2,-2)--(3.2,-2) (-1.4,-4)--(1.4,-4);}}]
+\coverpage\covertitle
+\def\y{84}
+% bias (positive, at the top), resistor, diode with its cathode at the top
+\draw[wire] (46,\y) -- (46,172);
+\filldraw[wire,fill=navy] (46,173.5) circle (1.5);
+\pic[rotate=90] at (46,153) {res};
+\filldraw[wire,fill=navy] (37,109) -- (55,109) -- (46,125) -- cycle;
+\draw[wire] (37,125) -- (55,125);
+% amplifier and feedback
+\draw[wire] (46,\y) -- (80,\y) (110,\y) -- (212,\y);
+\draw[wire] (80,\y-17) -- (80,\y+17) -- (110,\y) -- cycle;
+\draw[wire] (68,\y) -- (68,\y+44) -- (122,\y+44) -- (122,\y) (68,\y+28) -- (122,\y+28);
+\pic at (95,\y+28) {cap};
+\pic at (95,\y+44) {res};
+% shaper: series C, R to ground, series R, C to ground
+\pic at (134,\y) {cap};
+\draw[wire] (146,\y) -- (146,\y-32);
+\pic[rotate=90] at (146,\y-16) {res};
+\pic at (146,\y-32) {gnd};
+\pic at (163,\y) {res};
+\draw[wire] (181,\y) -- (181,\y-32);
+\pic[rotate=90] at (181,\y-16) {cap};
+\pic at (181,\y-32) {gnd};
+\foreach \p in {(68,\y),(68,\y+28),(122,\y+28),(122,\y),(146,\y),(181,\y)} \fill[ink] \p circle (1.1);
+% one pulse, aligned with the circuit: it spans the two shaper nodes (x=146 to 181),
+% its baseline is level with the feedback capacitor and its peak with the resistor
+\draw[signal] plot[domain=0:35,samples=200] ({146+\x},{\y+28+16*pulse((\x-4)/2.3)});
+% the particle
+\draw[track] ($(46,116)-1.2*(46,32)$) -- ($(46,116)+3.8*(46,32)$);
+\end{tikzpicture}
+\end{document}

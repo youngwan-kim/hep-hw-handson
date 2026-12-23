@@ -1,0 +1,9 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]}]
+  \fill[bkred] (0,0) circle (3pt);
+  \node[bkred,below=4pt] at (0,0) {source};
+  \foreach \a in {-14,-7,0,7,14} \draw[bkred!60,line width=0.5pt] (\a:0.25)--(\a:8.6);
+  \draw[thick] (2.4,-0.6)--(2.4,0.6) (4.8,-1.2)--(4.8,1.2) (7.2,-1.8)--(7.2,1.8);
+  \node[above] at (2.4,0.6) {distance $r$, dose rate $1$};
+  \node[above] at (4.8,1.2) {$2r$: $1/4$};
+  \node[above] at (7.2,1.8) {$3r$: $1/9$};
+\end{tikzpicture}

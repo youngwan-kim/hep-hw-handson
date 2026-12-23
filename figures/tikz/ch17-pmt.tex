@@ -1,0 +1,15 @@
+\begin{circuitikz}[x=1cm,y=1cm,line width=0.6pt]
+  \ctikzset{bipoles/length=0.8cm}
+  \draw (0,0) node[note,left]{$-$HV} to[short,o-] (0.6,0) to[R,l_=$R$] (2.2,0) to[R,l_=$R$] (3.8,0) to[R,l_=$R$] (5.4,0) to[R,l_=$R$] (7.0,0) to[R,l_=$R$] (8.6,0) node[ground]{};
+  \draw[line width=1.4pt] (0.6,2.9)--(0.6,2.0); \draw (0.6,2.4)--(0.2,2.4)--(0.2,0); \fill (0.2,0) circle (1.4pt);
+  \foreach \x/\y in {2.2/1.9,3.8/2.7,5.4/1.9,7.0/2.7} {\draw (\x,0)--(\x,\y); \draw[line width=1.4pt] (\x-0.35,\y+0.1)--(\x+0.35,\y-0.1); \fill (\x,0) circle (1.4pt);}
+  \draw (5.4,0)--(5.4,-1.0) to[C] (7.0,-1.0)--(7.0,0); \draw (7.0,-1.0) to[C] (8.6,-1.0)--(8.6,0);
+  \draw[line width=1.4pt] (8.4,2.8)--(8.4,1.9); \draw (8.4,2.35)--(9.4,2.35) node[note,right]{signal, at ground};
+  \draw[electron,-{Stealth}] (0.65,2.5)--(2.1,2.0); \draw[electron,-{Stealth}] (2.25,2.0)--(3.7,2.6);
+  \foreach \d in {-0.06,0.06} \draw[electron,-{Stealth}] (3.85,2.6+\d)--(5.3,2.0+\d);
+  \foreach \d in {-0.12,0,0.12} \draw[electron,-{Stealth}] (5.5,2.0+\d)--(6.9,2.6+\d);
+  \foreach \d in {-0.18,-0.06,0.06,0.18} \draw[electron,-{Stealth}] (7.1,2.6+\d)--(8.3,2.35+\d);
+  \node[note,above] at (0.6,2.95) {photocathode}; \node[note] at (4.6,3.2) {dynodes}; \node[note,above] at (8.4,2.85) {anode};
+  \node[note] at (3.0,-1.0) {divider current $I_\mathrm{d}$};
+  \draw[-{Stealth}] (4.0,-0.62)--(2.0,-0.62);
+\end{circuitikz}

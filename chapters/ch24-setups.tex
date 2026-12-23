@@ -1,0 +1,286 @@
+% !TEX root = ../main.tex
+\chapter{Test setups}
+\label{ch:setups}
+
+To test a detector you need particles, a way to know when one passes, and an independent measurement of where it went. Cosmic muons, radioactive sources, lasers and particle beams each provide a part of this.
+
+This chapter begins with a setup you can build in a week from two scintillators. It then uses this setup to measure efficiency and resolution, and ends with test beams and irradiation facilities, where the same methods are used with better tools.
+
+% =====================================================================
+\section{Which probe for which question}
+\label{sec:ch24-probes}
+
+\begin{table}[ht]
+  \centering
+  \caption{Ways of testing a detector. Source energies from ref.~\cite{PDG2024}.}
+  \label{tab:ch24-probes}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{6.0cm}@{}}
+    \toprule
+    Probe & Good for & Limits \\
+    \midrule
+    Cosmic muons & Real MIPs, free, everywhere; efficiency, timing & About one per minute and cm$^2$; all angles \\\addlinespace
+    $^{90}$Sr & Electrons up to \SI{2.3}{\MeV}; high rate; nearly MIPs in thin detectors & Scatter strongly; stop in a few millimetres of material \\\addlinespace
+    $^{55}$Fe & X-rays of \SI{5.9}{\keV}; exact charge for calibration & Stopped by thin foil and by the housing \\\addlinespace
+    $^{137}$Cs, $^{60}$Co, $^{22}$Na & Gammas from 0.5 to \SI{1.3}{\MeV}; scintillators & Compton continuum; hard to shield \\\addlinespace
+    $^{241}$Am & Alphas of \SI{5.5}{\MeV}, gammas of \SI{60}{\keV} & Alphas stop in a few centimetres of air \\\addlinespace
+    Pulsed laser & Known time and place; scans across a strip & The absolute charge is unknown \\\addlinespace
+    Particle beam & Nearly everything, with thousands of tracks per second & Beam time is short and needs long preparation \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Choose the simplest probe that answers the question (\cref{tab:ch24-probes}). \Cref{ch:sources} describes sources, lasers and charge injection in detail, starting from the question you want answered. To see whether channels are alive, a source is faster than a telescope. To calibrate a gain, an X-ray line is better than muons with their wide Landau distribution. For an efficiency you need a track that was seen by something else.
+
+\paragraph{Calibrating with an X-ray line.} \Cref{fig:ch24-fe} shows what $^{55}$Fe does in a gas detector with argon. One photon of \SI{5.9}{\keV} makes about 227 electrons, always nearly the same, so the peak position gives the gain. A second peak at \SI{2.9}{\keV}, the \emph{escape peak}, appears when an X-ray of argon leaves the gas and takes its energy along. The distance between both checks that the scale is linear.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/fe55_spectrum}
+  \caption{Simulated $^{55}$Fe in an argon mixture. Left: a healthy chamber shows two separate peaks, and poor gas or an uneven gain smears them together. Right: the gain from the peak position grows exponentially with the voltage. Made with \toy{fe55\_spectrum.py}.}
+  \label{fig:ch24-fe}
+\end{figure}
+
+\paragraph{A laser as a particle.} An infrared pulse crosses a silicon sensor and leaves charge along its path, as a MIP does, and you choose the place and the time. Moving the spot across the strips shows charge sharing directly. \Cref{sec:ch23-light} explains the choice of colour, the reflection by the metal, and why the charge is only relative.
+
+% =====================================================================
+\section{A cosmic telescope}
+\label{sec:ch24-telescope}
+
+At sea level about one muon per minute passes through each horizontal square centimetre~\cite{PDG2024}. A paddle of $30\times\SI{15}{\cm}$ therefore counts 450 cm$^2$/min, or roughly 6 per second in the simulation below. On its own it also counts natural radioactivity and noise, often many times more.
+
+Placing two paddles above each other removes most of this background, because a muon crosses both within a few nanoseconds, while noise in both at the same time is rare (\cref{fig:ch24-tele}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch24-telescope}}
+  \caption{Two counters, A and B, define a muon. The detector in between is asked whether it saw it too. It must be larger than the area covered by the telescope.}
+  \label{fig:ch24-tele}
+\end{figure}
+
+\paragraph{Choosing the distance.} If the paddles are close together, the rate is high, but muons come at all angles. If they are far apart, the tracks are nearly vertical but few. At a distance of \SI{50}{\cm} the simulation gives one muon every two seconds, with angles spread by \SI{14}{\degree} (\cref{fig:ch24-acc}, right). The rate falls because the solid angle gets smaller and because the intensity goes
+
+as $\cos^2\theta$~\cite{PDG2024}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/accidentals}
+  \caption{Left: rate of accidental coincidences. Points are simulated, lines are \cref{eq:ch24-acc}. Right: simulated muon rate in two paddles of $30\times\SI{15}{\cm}$ against their distance. Made with \toy{accidentals.py}.}
+  \label{fig:ch24-acc}
+\end{figure}
+
+\paragraph{Accidental coincidences.}
+
+Suppose that counter A fires at random with rate $R_1$ and B with $R_2$. Both make logic pulses of width $\tau$. They overlap if B comes at most $\tau$ before or after A, a window of $2\tau$. The rate of accidental coincidences is therefore
+\begin{equation}
+  R_\mathrm{acc}=2\tau R_1R_2 .
+  \label{eq:ch24-acc}
+\end{equation}
+
+\begin{example}{how much of my trigger is real?}
+Both counters have a rate of \SI{1}{\kilo\hertz} and a pulse width of \SI{40}{\ns}. The accidental rate is $2\times\SI{40}{\ns}\times(\SI{1}{\kilo\hertz})^2=\SI{0.08}{\hertz}$. With \SI{0.55}{\hertz} of muons, one trigger in eight is false. An efficiency measured with it would be about \SI{13}{\percent} too low.
+
+You can raise the thresholds until each counter has \SI{300}{\hertz}, which lowers the accidentals by a factor of eleven, or shorten the pulses, or add a third counter. For three counters the rate is $3\tau^2R^3$, or \num{5e-6} per second, which is negligible.
+\end{example}
+
+You can also \emph{measure} the accidentals. Add a delay of some hundred nanoseconds to one counter. True coincidences vanish and only accidentals remain, much like in a sideband of an analysis.
+
+\begin{procedure}{building and tuning a telescope}
+\begin{steps}
+  \item \textbf{Test each counter alone}, following the guide in \cref{ch:guides}. Use cables of equal length.
+  \item \textbf{Set the thresholds.} Begin at a few tens of millivolts and note the single rates.
+        \expectnote{clearly more than the muon rate, up to about \SI{1}{\kilo\hertz} for a paddle of this size.}
+        \otherwise{a much larger rate means a light leak, too high a voltage or a threshold in the noise.}
+  \item \textbf{Put the paddles directly on each other}, where the rate is highest. Look at both signals on the scope, triggered by one of them.
+        \expectnote{many pulses in the second channel at a fixed time.}
+  \item \textbf{Set the pulse width} to about \SI{40}{\ns} and scan the delay (\cref{fig:ch21-timing}).
+        \expectnote{a flat top. Choose its centre.}
+  \item \textbf{Move them to the final distance}, and compare with the calculated rate.
+        \otherwise{too low: voltage or threshold of one counter. Too high: accidentals or a shower.}
+  \item \textbf{Measure the accidentals} with a long delay.
+  \item \textbf{Scan the voltage} of each counter and choose the plateau (\cref{fig:ch17-plateau}).
+  \item \textbf{Check the stability} over a night, in blocks of one hour.
+        \expectnote{fluctuations of $\sqrt N$.}
+\end{steps}
+\end{procedure}
+
+% =====================================================================
+\section{Measuring an efficiency}
+\label{sec:ch24-eff}
+
+The efficiency is the fraction of muons that the test detector sees, among those that certainly passed through it. If the telescope gives $n$ triggers and the detector answers $k$ times,
+\begin{equation}
+  \varepsilon=\frac{k}{n},\qquad \sigma_\varepsilon=\sqrt{\frac{\varepsilon(1-\varepsilon)}{n}} .
+  \label{eq:ch24-eff}
+\end{equation}
+This is the tag-and-probe method of your analysis. The telescope is the tag, the detector is the probe, and the measurement can go wrong in the same ways.
+
+\begin{itemize}
+  \item \textbf{Geometry.} Every triggered muon must cross the sensitive area. If some miss it, the efficiency looks too low. Make the telescope smaller than the detector, or use tracks to select the region.
+  \item \textbf{Accidentals} count in $n$ but rarely in $k$, so the result is too low.
+  \item \textbf{Noise in the detector} counts in $k$ without a muon, so the result is too high. If the detector fires at random with probability $p$ in the time window, one measures $\varepsilon+p(1-\varepsilon)$. Measure $p$ with random triggers.
+  \item \textbf{Bias from the trigger.} The detector under test must not be part of the trigger, not even indirectly through a shared threshold or power supply.
+\end{itemize}
+
+\begin{example}{correcting a measured efficiency}
+Out of 1000 triggers the detector answers 975. Random triggers show a noise probability of \SI{1}{\percent}, and \SI{2}{\percent} of the triggers are accidental. There are 980 real muons, and 20 false triggers give $20\times0.01=0.2$ hits. Real muons therefore give 974.8 of 980, or \SI{99.5}{\percent}. Removing the noise gives $(0.995-0.01)/(1-0.01)=\SI{99.5}{\percent}$. With the
+raw number, \SI{97.5}{\percent}, a good detector would have failed a specification of \SI{98}{\percent}.
+\end{example}
+
+Near \SI{100}{\percent} the simple error fails. With 100 hits out of 100, \cref{eq:ch24-eff} gives an error of zero, which cannot be right. Use a binomial interval, as in an analysis. By the rule of three, the efficiency is above about \SI{97}{\percent} at \SI{95}{\percent} confidence. \Cref{sec:ch25-eff} compares the intervals and shows how to fit efficiency curves.
+
+% =====================================================================
+\section{Measuring a resolution}
+\label{sec:ch24-res}
+
+The resolution is the spread between the measured and the true position. In place of the true position, which you do not know, you use a track from other detectors, and it has an error of its own (\cref{fig:ch24-resid}). The spread of the residuals is therefore
+\begin{equation}
+  \sigma_\mathrm{res}^2=\sigma_\mathrm{det}^2+\sigma_\mathrm{track}^2 .
+  \label{eq:ch24-res}
+\end{equation}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\input{figures/tikz/ch24-resid}}
+  \caption{A residual is the distance between the hit and the track, and contains the errors of both.}
+  \label{fig:ch24-resid}
+\end{figure}
+
+The track error comes from two sources: the resolution of the telescope planes, and multiple scattering (\cref{eq:ch08-ms}). \Cref{fig:ch24-track} shows that for electrons of some GeV the distance between the planes decides. Place them as close to the test detector as possible.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/beam_telescope}
+  \caption{Left: the track error of a telescope with six thin pixel planes at the position of the test detector. Right: residuals of a detector with \SI{50}{\micro\metre} strips, without charge sharing. A bad track spoils the measurement. Made with \toy{beam\_telescope.py}.}
+  \label{fig:ch24-track}
+\end{figure}
+
+\begin{example}{taking the track out}
+The residuals of a strip detector have a width of \SI{19.2}{\micro\metre}. The telescope error at this place is calculated as \SI{12.6}{\micro\metre}. This gives $\sigma_\mathrm{det}=\sqrt{19.2^2-12.6^2}=\SI{14.5}{\micro\metre}$, which agrees with $\SI{50}{\micro\metre}/\sqrt{12}=\SI{14.4}{\micro\metre}$.
+
+If the track error were wrong by \SI{10}{\percent}, the result would move to 13.3 or \SI{15.5}{\micro\metre}. A large correction needs a well-known track error.
+\end{example}
+
+\paragraph{Do not include the hit in the fit.} If the track is fitted with the hit you want to test, it is pulled towards the hit, and the residual looks too small. This is a \emph{biased} residual. Leave the plane out of the fit. The same problem occurs in the alignment of large trackers (\cref{ch:operation}).
+
+\paragraph{Align first.} The exact positions of the planes are never known from the drawings. Shift and rotate them in software until all residuals are centred on zero and show no trend across the detector. Only then look at the width.
+
+% =====================================================================
+\section{At a test beam}
+\label{sec:ch24-beam}
+
+A beam gives in one hour what cosmics give in weeks, but it needs careful preparation.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch24-beam}}
+  \caption{A beam telescope. The logic unit numbers the triggers and waits while any system is busy.}
+  \label{fig:ch24-beam}
+\end{figure}
+
+As an example, DESY offers electrons or positrons of 1 to \SI{6}{\GeV} with rates up to tens of kilohertz~\cite{DESYTB}. A telescope of six thin pixel planes is already installed there. Each plane has a resolution of \SI{3.2}{\micro\metre}, and with dense spacing the track error at the test detector falls to \SI{1.8}{\micro\metre} at \SI{5}{\GeV}~\cite{EUDET}. Proton synchrotrons such as those at CERN give hadrons of much higher momentum, for which scattering hardly matters.
+
+Two systems must be combined, yours and the telescope. The \emph{trigger logic unit} of \cref{fig:ch24-beam} sends each trigger with a number and waits for the busy signal of both (\cref{sec:ch12-dead}). Record this number in your data. If one system misses a single trigger without noticing, all later events are combined wrongly. You can recognise this in the
+correlation between the position in your detector and in the telescope, which is a clear line at first and then suddenly a cloud.
+
+\begin{procedure}{a week of beam}
+\begin{steps}
+  \item \textbf{Weeks before:} run the complete system at home, with the same cables and computers, for a full day. Write a plan with priorities, hours per point and an answer to ``what do we drop if two days are lost?''
+  \item \textbf{Pack spares} for everything that has a connector, and tools. Send sources and gas through the official channels, early.
+  \item \textbf{On arrival,} take the safety training, learn the area and its interlock, and place the setup on the beam line with a laser level.
+  \item \textbf{Repeat the bring-up of \cref{ch:bringup}} in the new place. Noise will be different.
+        \expectnote{the noise measured at home.}
+  \item \textbf{Find the beam} with the scintillators, then in your detector.
+        \expectnote{a spot in the hit map.}
+  \item \textbf{Time in}, then make the correlation plot with the telescope.
+        \expectnote{a narrow diagonal line.}
+        \otherwise{do not take data. Check event numbers, then the orientation.}
+  \item \textbf{Take one complete reference point} and analyse it to the end, including efficiency and resolution, before you begin a scan.
+  \item \textbf{Scan} by priority. Return to the reference point each day.
+  \item \textbf{Check within the hour} a few plots of each run: hit map, correlation, cluster charge, currents.
+  \item \textbf{Keep a run table}: number, purpose, settings, events, good or bad, and who was on shift.
+\end{steps}
+\end{procedure}
+
+\begin{benchbox}{night shifts}
+A beam runs day and night. Plan shifts of two people with an overlap of half an hour, and write the handover down. Late at night, tired people easily make a problem worse by trying to repair it. If in doubt, stop, write down what you see, and call.\hfill\rot
+\end{benchbox}
+
+% =====================================================================
+\section{Irradiation}
+\label{sec:ch24-irrad}
+
+Detectors for a collider must be tested \emph{after} the dose of many years. At the IRRAD facility of CERN, protons of \SI{24}{\GeV} come in spills of up to about \num{7e11}, with a spot of \SI{12}{\milli\metre}~\cite{IRRAD}. Small samples reach \SI{e16}{\per\cm\squared} in about a week. Reactors provide neutrons, and X-ray tubes or $^{60}$Co provide ionising dose for electronics.
+
+Irradiation needs some extra care.
+\begin{itemize}
+  \item \textbf{Dosimetry.} Put a thin foil of aluminium next to each sample. Its activation tells the real fluence, which can differ a lot from the planned one because the beam is not uniform.
+  \item \textbf{Samples are radioactive afterwards.} Transport, storage and handling follow the rules of radiation protection, and you may have to wait for weeks.
+  \item \textbf{Keep them cold.} At room temperature the damage changes with time, the \emph{annealing} of \cref{ch:silicon}. Store at about \SI{-20}{\celsius} and write down every hour spent warm.
+\end{itemize}
+Keep one sensor of the same wafer without irradiation for comparison.
+
+\begin{analysisbox}{test beams in your analysis}
+The simulation in your ntuples was tuned with such measurements: hadron showers in the calorimeter, cluster shapes in silicon, Cherenkov light yields. When a simulation group publishes a ``physics list'' comparison, the data are from test beams. The correction factors you apply, data efficiency over simulated efficiency, come
+from tag and probe with $Z$ decays: the telescope of this chapter, with the second muon as the trigger.
+\end{analysisbox}
+
+% =====================================================================
+\section{When something goes wrong}
+
+A strange efficiency or resolution often comes from the setup rather than the detector. \Cref{tab:ch24-trouble} lists the usual cases.
+
+\begin{table}[H]
+  \centering
+  \caption{Problems in test setups.}
+  \label{tab:ch24-trouble}
+  \begin{troubletable}
+    Coincidence rate too high & Accidentals, or both counters see the same pickup & Long delay; spark or lamp nearby? \\\addlinespace
+    Coincidence rate zero, singles good & Delay wrong, pulses too short & Both logic signals on the scope; delay scan \\\addlinespace
+    Efficiency flat but at \SI{90}{\percent} & Geometry or accidentals & Use a smaller trigger area; does the number change? \\\addlinespace
+    Hits found even with the bias off & Noise counted as efficiency & Random trigger; measure $p$ \\\addlinespace
+    Residuals have two peaks & A plane moved, or wrong strip order & Plot residual against position and time \\\addlinespace
+    Correlation disappears during a run & One system lost a trigger & Compare event numbers; shift by one and look again \\\addlinespace
+    No $^{55}$Fe peak & Window too thick, source too old & Its half-life is 2.8 years; try a thinner window \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Choose the simplest probe that answers the question.
+  \item Accidentals grow as $2\tau R_1R_2$. Measure them with a long delay.
+  \item Measure an efficiency with an independent trigger, smaller than the detector, and correct for noise and accidentals.
+  \item Measure a resolution with unbiased residuals after alignment, and subtract the track error.
+  \item At a beam, analyse one point completely before the scan begins, and watch the correlation plot.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:t-acc}{Accidentals}
+Two counters fire at 5 and \SI{8}{\kilo\hertz}, with pulses of \SI{30}{\ns}. The muon rate is \SI{1.2}{\hertz}. (a) Find the accidental rate and its fraction of all triggers. (b) A third counter with \SI{5}{\kilo\hertz} is added. The rate of triple accidentals from three independent counters is $3\tau^2R_1R_2R_3$. Is this still a
+concern? (c) A more likely false trigger combines a real muon in A and B that misses C with noise in C. Estimate the rate if \SI{20}{\percent} of the muons miss C.
+\end{exercise}
+
+\begin{exercise}{ex:t-time}{How long for one per cent}
+With the telescope of \SI{0.55}{\hertz}, how long do you need to measure an efficiency of \SI{95}{\percent} with an error of \SI{1}{\percent}? And an efficiency of \SI{50}{\percent}? Suggest a change of the setup to halve the time.
+\end{exercise}
+
+\begin{exercise}{ex:t-corr}{Correcting an efficiency}
+From 2000 triggers, 1740 have a hit in the test detector. With a delayed coincidence you find that \SI{5}{\percent} of the triggers are accidental. The noise probability is \SI{3}{\percent}. Find the true efficiency.
+\end{exercise}
+
+\begin{exercise}{ex:t-res}{Resolution at two energies}
+The residuals of a detector are \SI{9.0}{\micro\metre} wide at \SI{5}{\GeV} and \SI{16.5}{\micro\metre} at \SI{2}{\GeV}. Assume that the track error is only multiple scattering, proportional to $1/p$. Find the detector resolution and the track error at \SI{5}{\GeV}.
+\end{exercise}
+
+\begin{exercise}{ex:t-dose}{Planning an irradiation}
+The facility receives three spills of \num{7e11} protons every \SI{35}{\second}, typical numbers for IRRAD~\cite{IRRAD}. Assume that they are spread evenly over \SI{1.5}{\cm\squared}. How long does it take to reach \SI{2e15}{\per\cm\squared}? By how much does the sample that sits \SI{6}{\milli\metre} off the centre of a Gaussian spot with a FWHM of \SI{12}{\milli\metre} receive less than the centre?
+\end{exercise}
+
+\begin{exercise}{ex:t-tele}{Where to put the planes (toy)}
+In \toy{beam\_telescope.py}, find the spacing at which the track error at \SI{1}{\GeV} doubles compared with the closest spacing. Then give all planes ten times the thickness. Which of the two matters more?
+\end{exercise}

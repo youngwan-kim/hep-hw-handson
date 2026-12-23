@@ -1,0 +1,11 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[bkblue!7] (0,0) rectangle (5.6,3);
+  \draw[-{Stealth}] (0,0)--(7.4,0) node[note,right]{output voltage};
+  \draw[-{Stealth}] (0,0)--(0,3.9) node[note,above]{output current};
+  \draw[bkblue,line width=1.4pt] (0,3)--(5.6,3)--(5.6,0);
+  \node[note,below] at (5.6,0) {$V_\mathrm{set}$}; \node[note,left] at (0,3) {$I_\mathrm{set}$};
+  \draw[bkink,dashed] (0,0)--(6.9,0.9) node[note,right]{healthy load};
+  \draw[bkred,dashed] (0,0)--(2.6,3.75) node[note,above right]{faulty load};
+  \fill[bkink] (5.6,0.73) circle (2.4pt) node[note,above left,align=right]{voltage control:\\$V=V_\mathrm{set}$};
+  \fill[bkred] (2.08,3) circle (2.4pt) node[note,below right,align=left,text=bkink]{current control:\\$I=I_\mathrm{set}$, $V<V_\mathrm{set}$};
+\end{tikzpicture}

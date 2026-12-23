@@ -1,0 +1,7 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=5pt]}]
+  \foreach \i/\t/\q in {0/power/{do the currents look right?},1/clock and commands/{does the chip answer?},2/data link/{do bits arrive without errors?},3/digital test/{does each channel report a fake hit?},4/analogue test/{does each channel see an injected charge?},5/threshold and noise/{is the response uniform and quiet?},6/bias/{does the sensor deplete, is the current normal?},7/timing/{does the trigger pick the right data?},8/real particles/{does it see what it is made for?}} {
+    \draw[draw=bkdark,fill=bkblue!8] (0.45*\i,0.78*\i) rectangle (0.45*\i+3.6,0.78*\i+0.62);
+    \node at (0.45*\i+1.8,0.78*\i+0.31) {\textbf{\the\numexpr\i+1\relax. \t}};
+    \node[right] at (0.45*\i+3.75,0.78*\i+0.31) {\q};}
+  \draw[->,thick,bkorange] (-0.9,0)--(-0.9,6.8); \node[rotate=90,bkorange!80!black] at (-1.25,3.4) {trust only what is below};
+\end{tikzpicture}

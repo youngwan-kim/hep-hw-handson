@@ -1,0 +1,19 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]}]
+  \begin{scope}[block/.style={draw=bkdark,fill=bkblue!8,minimum height=0.8cm,minimum width=1.9cm,align=center}]
+    \node[block] (a) at (0,1.2) {counter A}; \node[block] (b) at (0,0) {counter B};
+    \node[block] (da) at (3,1.2) {discriminator}; \node[block] (db) at (3,0) {discriminator};
+    \node[block] (del) at (5.6,1.2) {delay};
+    \node[block,minimum height=2cm] (and) at (8.2,0.6) {coincidence\\(AND)}; \node[block] (s) at (11,0.6) {scaler};
+    \draw[->] (a)--(da); \draw[->] (b)--(db); \draw[->] (da)--(del); \draw[->] (del)--(and.west|-del); \draw[->] (db)--(and.west|-db); \draw[->] (and)--(s);
+  \end{scope}
+  % timing
+  \begin{scope}[shift={(0.6,-3.6)}]
+    \node[left] at (0,1.9) {analogue A}; \draw (0,2.0)--(1.5,2.0) to[out=-60,in=180] (1.75,1.45) to[out=0,in=190] (2.9,2.0)--(10.4,2.0);
+    \draw[bkred,densely dashed] (0.2,1.8)--(10.4,1.8) node[right] {threshold};
+    \node[left] at (0,0.95) {logic A}; \draw[bkblue,thick] (0,1.1)--(1.6,1.1)--(1.6,0.7)--(4.0,0.7)--(4.0,1.1)--(10.4,1.1);
+    \node[left] at (0,0.15) {logic B}; \draw[bkblue,thick] (0,0.3)--(2.9,0.3)--(2.9,-0.1)--(5.3,-0.1)--(5.3,0.3)--(10.4,0.3);
+    \node[left] at (0,-0.65) {output}; \draw[bkorange,thick] (0,-0.5)--(2.9,-0.5)--(2.9,-0.9)--(4.0,-0.9)--(4.0,-0.5)--(10.4,-0.5);
+    \draw[black!40,dashed] (2.9,2.1)--(2.9,-1.0) (4.0,2.1)--(4.0,-1.0);
+    \draw[<->] (1.6,0.55)--(4.0,0.55); \node[right] at (5.5,0.75) {width $w$, set by a screw}; \draw[black!50] (4.05,0.55)--(5.5,0.7);
+  \end{scope}
+\end{tikzpicture}

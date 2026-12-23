@@ -1,0 +1,190 @@
+% !TEX root = ../main.tex
+\chapter{From collision to ntuple}
+\label{ch:overview}
+
+Open an ntuple and you find a column called something like \textit{muon\_pt}, filled with numbers such as 47.3. It
+is tempting to treat such a number as a fact about a particle, but it is the last step of a long chain that
+started with a few thousand electrons knocked loose in thin slices of silicon.
+
+This book follows the chain from the beginning. It will not turn you into a detector builder, although it should help if
+you become one. Its purpose is to let you reason about the hardware when a distribution looks strange, when an efficiency
+drops, or when a referee asks where an uncertainty comes from.
+
+% =====================================================================
+\section{The chain}
+
+\Cref{fig:ch01-chain} shows the steps every detector has in common, whether it is the size of a coin or of a cathedral.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch01-chain}}
+  \caption{From a particle to a number in your ntuple. The upper row happens in the detector, the lower row in
+  electronics and software. Grey labels show where each step is treated in this book.}
+  \label{fig:ch01-chain}
+\end{figure}
+
+\begin{enumerate}
+  \item A particle passes through material and disturbs it. It frees electrons or makes light.
+  \item An electric field moves the charge, or a photodetector turns the light into charge. The moving charge makes a small current.
+  \item Electronics amplifies the current, shapes it into a pulse, and turns the pulse into a number.
+  \item The trigger decides, usually within microseconds, whether the event is worth keeping.
+  \item Software combines numbers into hits, hits into tracks and clusters, and those into the particles you analyse.
+\end{enumerate}
+
+At every step some \emph{information is lost} for good: a pulse below threshold, for example, cannot be recovered later. Every step also
+\emph{adds an assumption}, such as a calibration constant, an alignment, or a hypothesis about the particle's mass. Most systematic
+uncertainties in an analysis are doubts about one of these assumptions, and if you know the chain you can work out which one.
+
+\begin{example}{what stands behind a muon's momentum}
+Take a \SI{50}{\GeV} muon in a tracker with a field of $B=\SI{3.8}{\tesla}$, like that of CMS~\cite{CMSPF2017}. We
+follow it over $L=\SI{1.1}{\metre}$. Its path is an arc that departs from a straight line by the \emph{sagitta}
+\[
+  s = \frac{0.3\,B\,L^2}{8\,p_\mathrm{T}} = \frac{0.3\times3.8\times1.1^2}{8\times50} = \SI{3.4}{\milli\metre},
+\]
+with $B$ in tesla, $L$ in metres and $p_\mathrm{T}$ in \si{\GeV}. The momentum is known as well as this length is. If the sensors
+are misplaced so that the sagitta is wrong by \SI{25}{\micro\metre}, then $p_\mathrm{T}$ is wrong by \SI{0.7}{\percent}.
+
+The signal behind this measurement is tiny. Each \SI{300}{\micro\metre} silicon layer receives about \SI{3.7}{\femto\coulomb} (\cref{ch:matter}).
+Fifteen layers give \SI{56}{\femto\coulomb}, or about \num{350000} electrons. Everything you know about that
+muon's momentum in the tracker comes from where those electrons landed.
+\end{example}
+
+% =====================================================================
+\section{Why detectors have layers}
+
+No single device can measure everything, because the measurements conflict. A momentum should be measured without disturbing the
+particle, which calls for as little material as possible, whereas an energy measurement has to stop the particle and needs a lot of it. The solution is to do
+the gentle measurement first and the destructive one after, and this gives the order of a collider
+detector, which you will meet in \cref{fig:ch02-fates}.
+\begin{description}[leftmargin=1.2em,style=sameline]
+  \item[Tracker.] Thin sensors in a magnetic field. It measures the momentum, charge and origin of charged particles.
+  \item[Electromagnetic calorimeter.] Dense material that absorbs electrons and photons and measures their energy.
+  \item[Hadronic calorimeter.] Deeper still, it absorbs protons, pions, neutrons and other hadrons.
+  \item[Muon system.] Tracking chambers behind all the material. What arrives there is almost certainly a muon.
+\end{description}
+Neutrinos leave no signal. We infer them from an imbalance of all the rest, so the missing momentum
+inherits the faults of every other measurement.
+
+Other experiments choose differently. A flavour experiment such as LHCb needs to tell kaons from pions,
+so it gives much of its space to Cherenkov detectors. A neutrino experiment cannot choose where its particles interact, so the target \emph{is} the detector:
+thousands of tonnes of water or argon watched from the edges. A dark-matter experiment expects almost no events at all, and
+its design is ruled by background. \Cref{ch:experiments} compares four such designs, all built from components that work by the same physics.
+
+\paragraph{Reference particles.}
+
+A few particles return throughout the book, because each tests something different (\cref{tab:ch01-ref}).
+
+\begin{table}[ht]
+  \centering
+  \caption{The particles we follow, and what they are used to explain.}
+  \label{tab:ch01-ref}
+  \small
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{5.3cm}@{}}
+    \toprule
+    Particle & What it does & What it teaches \\
+    \midrule
+    Muon & ionises and goes through everything & smallest signals, tracking, alignment \\
+    Electron & radiates and showers early & material, energy resolution \\
+    Photon & invisible until it converts & calorimetry, conversions \\
+    Charged pion & ionises, then breaks up a nucleus & jets, fluctuations \\
+    Charged kaon & the same as a pion, but heavier & particle identification \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Time and rate}
+
+At the LHC, bunches of protons can cross every \SI{25}{\nano\second}. Light travels \SI{7.5}{\metre} in that time, so when one collision
+happens, particles from the previous one are still flying through the outer detector. This has several consequences.
+\begin{itemize}
+  \item Signals should be short, or be given the right time stamp, so that one crossing is not confused with the next.
+  \item Almost all events must be thrown away. In CMS, the hardware trigger keeps up to about \SI{100}{\kilo\hertz} and the
+        software trigger about \SI{1}{\kilo\hertz} by design, and several times more today~\cite{CMSPF2017,CMSRun3}, out of 40 million crossings per second.
+  \item Each crossing contains many collisions at once. The extra ones are called \emph{pile-up}.
+\end{itemize}
+The pace is different elsewhere. In a large liquid-argon detector the charge takes milliseconds to arrive, which is
+acceptable because neutrinos interact rarely. Speed, precision, size and cost always have to be traded against each other, and
+the physics goal decides how.
+
+\begin{analysisbox}{events lost at the trigger}
+An event that fails the trigger is not in any dataset, so no offline selection can recover it. The trigger efficiency must
+therefore be measured, usually with events collected by a different, independent trigger. If your signal has an unusual signature, such as late,
+displaced or very soft particles, ask first whether the trigger would have kept it (\cref{ch:trigger}).
+\end{analysisbox}
+
+% =====================================================================
+\section{Resolution, scale, efficiency and purity}
+
+Analysts and hardware people use the same four words, not always in the same sense. In this book:
+\begin{description}[leftmargin=1.2em,style=sameline]
+  \item[Resolution] is the random spread of a measurement around its average. It cannot be corrected away event by event.
+  \item[Scale] is the average of the measurement relative to the truth. A wrong scale shifts every event, and can be corrected once it is known.
+  \item[Efficiency] is the fraction of real particles that are found.
+  \item[Purity] is the fraction of found objects that are real. A looser selection raises the efficiency and lowers the purity.
+\end{description}
+\emph{Acceptance}, the fraction of particles that hit an instrumented region at all, is different from efficiency. A particle
+that flies into a gap is an acceptance loss, and one that crosses a sensor without being seen is an inefficiency.
+
+\paragraph{Coordinates and units.}
+
+Collider detectors use the beam as the $z$ axis and call the angle around it $\phi$. The angle from the beam is $\theta$, but it is
+usually replaced by the \emph{pseudorapidity} $\eta=-\ln\tan(\theta/2)$ (\cref{fig:ch01-coords}). Particle production is roughly uniform in $\eta$. The momentum across the beam is
+$p_\mathrm{T}=p\sin\theta$. The colliding particles have almost none, so the vector sum over everything that comes out should be close to zero.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.72\textwidth}{!}{\input{figures/tikz/ch01-coords}}
+  \caption{Pseudorapidity and transverse momentum. Equal steps in $\eta$ are ever smaller steps in angle near the
+  beam, where particles are densest.}
+  \label{fig:ch01-coords}
+\end{figure}
+
+Energies are in \si{\eV} and its multiples, momenta in \si{\GeV\per\clight}. Where no confusion can arise we drop the
+$c$ and write both in \si{\GeV}. Lengths are in everyday units. Charges are given in electrons or in femtocoulombs: \SI{1}{\femto\coulomb} is
+about 6240~electrons.
+
+% =====================================================================
+\section{How to use this book}
+
+Part~I covers the physics of signals. Part~II describes the sensors, Part~III the systems built from them, and Part~IV the
+electronics, trigger and operation. Part~V compares complete experiments. Part~VI is practical and can be read alone, at the bench.
+
+\textbf{If you mainly analyse data}, read Chapters 1--3, then the systems that matter to you in Part~III, then
+\cref{ch:trigger,ch:operation}. Watch for the blue \emph{In your analysis} boxes. \textbf{If you are about to work on hardware}, read
+Chapters 1--3, the chapter on your sensor, \cref{ch:electronics}, and then Part~VI. Within Part~VI, read \cref{ch:before} before you touch anything and
+\cref{ch:power,ch:pulses} before your first measurement. Take the other chapters as you need them: \cref{ch:craft,ch:instruments} for tools, \cref{ch:noise,ch:bringup,ch:services} for
+a complete system, and \cref{ch:sources,ch:setups,ch:benchdata} for measuring with it. \Cref{ch:guides} puts them together. If you come from analysis, \cref{ch:benchdata} is the
+easiest way in. Purple \emph{At the bench} boxes point to the practical side.
+
+The plots marked \textit{toys/\ldots} come from short Python programs supplied with the book. Run them, change a number and see what happens; it is a quick test of whether you have understood something.
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item An ntuple column is the end of a chain in which every step loses information and adds an assumption.
+  \item Detectors are layered because the gentle measurements have to come before the destructive ones.
+  \item Time and rate shape the design as much as precision does.
+  \item Resolution is spread and cannot be removed. Scale is an offset and can be calibrated.
+  \item What the trigger rejects is lost for ever.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:o-sagitta}{Where momentum measurement fails}
+Using the numbers of the worked example, at which $p_\mathrm{T}$ does the sagitta equal \SI{100}{\micro\metre}? What would a \SI{25}{\micro\metre} mistake do to
+the momentum there? Which would you rather double, the field or the radius?
+\end{exercise}
+
+\begin{exercise}{ex:o-rate}{Throwing data away}
+(a) With crossings every \SI{25}{\nano\second}, what fraction is kept by a trigger that stores \SI{1}{\kilo\hertz}? (b) If one event takes
+\SI{1}{\mega\byte}, how much data would you record per day of running? (c) And without a trigger?
+\end{exercise}
+
+\begin{exercise}{ex:o-words}{Resolution, scale, or something else}
+Classify each as a problem of resolution, scale, efficiency, purity or acceptance: (a) the $Z$ peak sits at \SI{90.5}{\GeV}; (b) a cooling pipe
+runs between two detector modules; (c) a threshold was raised and soft hits are missing; (d) the $Z$ peak is wider in data than in simulation;
+(e) noisy channels produce extra electrons.
+\end{exercise}

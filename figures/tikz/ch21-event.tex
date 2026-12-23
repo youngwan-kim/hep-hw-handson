@@ -1,0 +1,6 @@
+\begin{tikzpicture}[font=\footnotesize]
+  \foreach \x/\w/\t/\c in {0/1.7/start mark/bkblue!15,1.7/2.5/event number/bkorange!25,4.2/2.5/bunch number/bkorange!25,6.7/0.8/hit/white,7.5/0.8/hit/white,8.3/0.8/{\dots}/white,9.1/1.9/hit count/bkorange!25,11/1.7/checksum/bkblue!15} {
+    \draw[fill=\c,draw=black!60] (\x,0) rectangle (\x+\w,0.75); \node at (\x+\w/2,0.375) {\t};}
+  \foreach \a/\b/\t in {0/1.7/{find the beginning},1.7/6.7/{belongs to the right event?},6.7/9.1/{the physics},9.1/11/{complete?},11/12.7/{undamaged?}} {
+    \draw[decorate,decoration={brace,mirror,amplitude=4pt}] (\a+0.04,-0.1)--(\b-0.04,-0.1); \node[align=center,text width=2.2cm] at (\a/2+\b/2,-0.65) {\t};}
+\end{tikzpicture}

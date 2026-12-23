@@ -1,0 +1,287 @@
+% !TEX root = ../main.tex
+\chapter{Hand skills and clean work}
+\label{ch:craft}
+
+Much of the work at a detector bench is done with the hands: a cable to make, a connector to solder, a module to inspect, a part to glue, a box to close against light. These skills are rarely written down, and most people learn them by watching a colleague. They matter, because many a strange result turns out to come from a cold solder joint, a cable with a broken shield, or a speck of dust on a sensor.
+
+This chapter covers the basic craft: soldering and cables, wire bonds and glue, cleanrooms, and the mechanics of mounting things. After reading it you should be able to do the simple jobs well, recognise a bad job when you see one, and know when to ask someone who does this every day. The handling rules for sensors and the protection against static in \cref{sec:ch15-esd} apply throughout.
+
+\begin{stopbox}{tools that burn, cut and poison}
+\begin{itemize}[leftmargin=1.2em]
+  \item A soldering iron runs at more than \SI{300}{\celsius}. Put it back in its stand after every joint, and switch it off when you leave the bench.
+  \item Solder fumes come from the flux. Use the fume extraction. Wash your hands after working with solder that contains lead, and never eat at the bench.
+  \item Glues and solvents irritate skin and eyes. Read the safety data sheet, wear gloves and glasses, and work with ventilation.
+  \item Cut away from your hand. A sharp blade slips less than a blunt one.
+  \item Bonding machines, pull testers and glue dispensers need training on the machine itself. Do not use one because you watched someone else.
+\end{itemize}
+\end{stopbox}
+
+% =====================================================================
+\section{Soldering}
+\label{sec:ch16-solder}
+
+A solder joint is a small metallurgical bond. Molten solder \emph{wets} both metals, dissolves a thin layer of their surface, and forms an alloy layer when it freezes. Without wetting, the solder only sits on the surface. Such a joint can pass a first test and fail later, after some heating cycles or a little vibration.
+
+\paragraph{What makes a good joint.}
+
+A good joint needs clean surfaces, enough heat, and the right amount of solder.
+\begin{itemize}
+  \item \textbf{Clean surfaces.} Oxide prevents wetting. The \emph{flux} in the core of the solder wire removes it while the joint is hot. Old or tarnished parts need extra flux.
+  \item \textbf{Heat both parts.} Touch the tip to the pad and the lead together, then feed the solder into the joint and not onto the tip. The solder should flow towards the heat. A joint takes a few seconds; much longer damages the board and the part.
+  \item \textbf{The right temperature.} Classic tin--lead solder (Sn63Pb37) melts at \SI{183}{\celsius}, common lead-free alloys at about \SI{217}{\celsius}. Tip temperatures some \SIrange{130}{150}{\celsius} above the melting point work for most joints \rot. If the tip is too cold, the solder freezes before it wets; if it is too hot, the flux burns before it can work.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch16-solder}}
+  \caption{Cross-sections of solder joints on a through-hole lead. A good joint wets pad and lead and forms a smooth, concave fillet. A ball that does not flow into the edges hides a joint that may not be connected at all.}
+  \label{fig:ch16-solder}
+\end{figure}
+
+A good joint is smooth and shiny (dull for lead-free alloys), with a concave fillet that runs out thinly onto the pad and the lead (\cref{fig:ch16-solder}). The industry standards describe in pictures what is acceptable and what is not~\cite{IPCA610,IPCJSTD001}. Learn the common defects:
+\begin{itemize}
+  \item a \textbf{cold joint}: grainy, lumpy, with a visible edge where the solder meets the metal;
+  \item a \textbf{ball}: too much solder that did not flow, often hiding a lead that is not soldered at all;
+  \item a \textbf{bridge}: solder connecting two neighbouring pads;
+  \item a \textbf{lifted pad}: the copper came off the board because it was heated too long or pulled.
+\end{itemize}
+
+\paragraph{Flux and leakage.}
+
+Flux residues are slightly conductive, and they attract moisture. Next to the input of a charge amplifier, a residue with a resistance of \SI{10}{\giga\ohm} to a \SI{5}{\volt} line injects \SI{0.5}{\nano\ampere}, as much as the leakage current of a small sensor. It adds noise and a drifting offset. Clean sensitive areas with isopropanol and a clean brush, and let them dry. For high-voltage circuits the same residue makes a path for surface currents and sparks.
+
+\paragraph{Repairs.}
+
+To remove solder, use desoldering braid or a desoldering pump, and add fresh flux first. Remove a part by heating all its leads, never by pulling with the iron on one side. Surface-mount parts with many pins need hot air and practice. Hand such repairs on a detector board to someone who does them often, and practise on scrap boards.
+
+% =====================================================================
+\section{Cables and connectors}
+\label{sec:ch16-cables}
+
+\Cref{sec:ch18-cable} explains how a coaxial cable carries a fast signal, and lists the common connectors. Most cable problems are in the connectors.
+
+\paragraph{Making a coaxial cable.}
+
+Coaxial connectors are either crimped or soldered. A \emph{crimp} squeezes a sleeve around the shield with a tool made for exactly that connector and cable. Made with the right tool, a crimp is quick and reliable, but one made with pliers is not. Each connector series comes with an assembly drawing that gives the length to strip for each layer. Follow it to the millimetre: a centre pin that sits too far back makes no contact, and one that sticks out too far damages the socket.
+
+High-voltage connectors such as SHV deserve extra care. The insulation between centre and shield carries the full voltage. A strand of the shield bent inwards, or a fingerprint on the insulator, can lead to sparks or a current that grows with time.
+
+\paragraph{Testing every cable.}
+
+Test every cable before it is used, as follows, and label it after it passes.
+\begin{enumerate}
+  \item \textbf{Continuity} of the centre and the shield, end to end, with a multimeter.
+  \item \textbf{No short} between centre and shield.
+  \item \textbf{Pull} gently on each connector. Nothing may move.
+  \item \textbf{For signal cables:} send a fast pulse and look for reflections (\cref{fig:ch18-refl}). A bad connector shows as a step in the middle of the trace.
+  \item \textbf{For high-voltage cables:} with the far end open and protected, ramp to the highest voltage the cable will see, with a low current limit. The current should stay at the level of the supply alone, and be stable for some minutes.
+\end{enumerate}
+
+\begin{procedure}{making and testing a coaxial cable}
+\begin{steps}
+  \item \textbf{Find the assembly drawing} for the connector and the cable type, and the crimp tool that belongs to them.
+  \item \textbf{Cut the cable} square and to length, adding a little for the connectors.
+  \item \textbf{Strip each layer} to the lengths in the drawing. Do not nick the centre conductor or the shield strands.
+  \item \textbf{Fit and crimp} or solder the centre pin, then the body, in the order of the drawing.
+        \expectnote{the pin at the specified position, no strands outside the sleeve.}
+  \item \textbf{Repeat} at the other end, after sliding on any sleeve or boot that has to go first.
+  \item \textbf{Test} for continuity, shorts and pull strength.
+        \otherwise{cut off the connector and start that end again. Do not keep a doubtful cable.}
+  \item \textbf{For signal or high-voltage use,} test with a pulse or with voltage, as described above.
+  \item \textbf{Label both ends} with the same number, and record it in the cable list.
+\end{steps}
+\end{procedure}
+
+\paragraph{Strain relief and labels.}
+
+A cable that hangs from its connector will sooner or later break there. Fix cables near both ends so that the connector carries no weight and no pull, and leave a loop so that a movement of the detector does not pull on it. Never bend a cable more tightly than its minimum bend radius, often five to ten times its diameter \rot.
+
+Label both ends of every cable with the same identifier, and keep a list of what connects to what. You will be glad of the list during a night shift at a test beam.
+
+% =====================================================================
+\section{Wire bonds and glue}
+\label{sec:ch16-bonds}
+
+Sensors and readout chips are connected by \emph{wire bonds}: wires of aluminium, typically \SI{25}{\micro\metre} thick, pressed onto the pads with ultrasound. A strip module has thousands of them. A wire bond is mechanically the weakest part of a module, and the one most easily damaged by a careless hand (\cref{fig:ch16-bond}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.86\textwidth}{!}{\input{figures/tikz/ch16-bond}}
+  \caption{A wedge bond between a readout chip and a sensor, seen from the side. The loop is free in the air. The heel, where the wire leaves the foot, is where bonds usually break.}
+  \label{fig:ch16-bond}
+\end{figure}
+
+\paragraph{Never touch a bond.} A finger, a tweezer, a cable or a blast of compressed air bends the loop, which may then touch a neighbour or the edge of the sensor, or crack at the heel and fail later. Modules with bonds are handled by their frame or carrier, and stored in a closed box.
+
+\paragraph{Inspection.} Under a stereo microscope, look at every bond for:
+\begin{itemize}
+  \item a \textbf{missing or lifted foot}: the wire is not attached, or attached only at one edge;
+  \item a \textbf{crack at the heel} or a heel that is too thin;
+  \item a \textbf{loop that sags} towards the sensor edge or touches its neighbour;
+  \item \textbf{debris} or a wire end left on the surface.
+\end{itemize}
+Inspection takes time, but a missing bond found at the bench can still be repaired. In a running experiment, it is a dead channel for years.
+
+\paragraph{Pull tests.} The bonding quality is checked by pulling test bonds with a hook until they break, on dedicated pads or on a sample. The force needed to break a good bond, and where it breaks, are specified by the standards that bonding laboratories follow~\cite{MILSTD883}. You will probably not do this yourself at first, but ask for the results when you receive modules.
+
+\paragraph{Encapsulation.} A drop of soft silicone or a cover protects bonds that will be handled or exposed. It also changes their mechanics and thermal behaviour, so it has to be planned in the design and cannot simply be added as a repair.
+
+\begin{benchbox}{when a channel dies after handling}
+If a channel works before transport and is dead after, look at its bonds first. Count the channels that changed, and map them onto the module: a group of neighbours points to one place where something touched the bonds. \rot
+\end{benchbox}
+
+% =====================================================================
+\paragraph{Glue.}
+
+Detectors are held together largely by glue: sensors on supports, chips on hybrids, fibres in connectors, scintillators on light guides. Besides holding the parts together, a joint may have to conduct heat or electricity, or to insulate against them.
+
+Most detector glues are two-component epoxies. Follow these values from the datasheet exactly:
+\begin{itemize}
+  \item the \textbf{mixing ratio}, by weight or by volume. A wrong ratio leaves the glue soft or brittle;
+  \item the \textbf{pot life}, the time during which the mixture can be worked;
+  \item the \textbf{curing} time and temperature. Some cure at room temperature in a day, others need hours at an elevated temperature, which a sensor or a plastic part may not tolerate;
+  \item the \textbf{operating temperature} range, which must include the coldest point of your detector.
+\end{itemize}
+
+Control the thickness with spacers or a jig; pressing harder does not give a reproducible layer. A glue layer is a thermal resistance: a layer of \SI{100}{\micro\metre} conducts heat several times worse than a layer of \SI{20}{\micro\metre}, and a bubble conducts almost none. Silver-filled glues conduct electricity and are used to connect the back of a sensor to its bias. Keep them away from places where they must not conduct.
+
+Write down for every glue joint: the glue, its batch, the mixing time, the curing conditions, and the name of the person. If a joint fails a year later, this is the only way to know which others are at risk.
+
+% =====================================================================
+\section{Clean work}
+\label{sec:ch16-clean}
+
+A particle of dust on a sensor surface can scratch it, bridge a gap between strips, or collect moisture and carry a current. Sensors, bare chips and optical surfaces are therefore handled in clean conditions.
+
+\paragraph{Cleanroom classes.}
+
+A cleanroom is rated by the number of airborne particles per cubic metre. The international standard defines classes by the concentration of particles larger than a given size~\cite{ISO14644}. \Cref{tab:ch16-iso} gives the limits for particles of \SI{0.5}{\micro\metre} and larger.
+
+\begin{table}[ht]
+  \centering
+  \caption{Maximum concentration of particles of \SI{0.5}{\micro\metre} and larger, per cubic metre of air, for some cleanroom classes~\cite{ISO14644}.}
+  \label{tab:ch16-iso}
+  \small
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    Class & Particles per m$^3$ & Typical use \\
+    \midrule
+    ISO 5 & \num{3520} & Bonding, work on bare sensors under a flow bench \\
+    ISO 6 & \num{35200} & Module assembly \\
+    ISO 7 & \num{352000} & Assembly of larger detector parts \\
+    ISO 8 & \num{3520000} & Preparation areas, gowning rooms \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Ordinary laboratory air is far worse than ISO 8. The main source of particles in a cleanroom is the people in it, whose skin, hair and clothing shed constantly, and more so when they move. For this reason you wear a gown and move slowly inside.
+
+\paragraph{Habits in the cleanroom.} Most contamination comes in with people and tools, so the habits are about both.
+\begin{itemize}
+  \item \textbf{Gown in order,} from the head down: hair cover, mask if required, suit, shoe covers, gloves last. Leave food, paper notebooks and cardboard outside; use cleanroom paper.
+  \item \textbf{Work downstream.} In a flow bench, the clean air comes from behind or above the work. Keep your hands and body downstream of the part, never between the filter and the sensor.
+  \item \textbf{Do not rely on gloves.} They are cleaner than skin, but not clean. Touch sensors only at their edges, with vacuum tweezers or by their carrier.
+  \item \textbf{Clean tools,} with isopropanol and cleanroom wipes, before they go in.
+\end{itemize}
+
+\paragraph{Storage.}
+
+Bare sensors and modules are stored in closed boxes, in a dry cabinet flushed with nitrogen or dry air. Humidity raises the surface current of silicon sensors (\cref{fig:ch15-log}) and corrodes aluminium. A relative humidity of a few per cent is common for storage \rot. Keep the storage log with the sensors: when they went in, when they came out, and where they were in between.
+
+% =====================================================================
+\section{Mechanics}
+\label{sec:ch16-mech}
+
+\paragraph{Mounting.}
+
+Every detector under test needs a fixed, known position. A sensor that moves by a millimetre between two runs changes the rate from a source and the alignment to a telescope. Use jigs, pins and stops instead of tape. Mount so that you can reach the connectors without touching the sensor or its bonds, and so that no cable pulls on it.
+
+Check the thermal path as well. A sensor that is cooled through a single screw, or a chip that sits on a plastic spacer, runs much warmer than you expect. Put a temperature sensor close to the sensor or chip itself, even if another place is easier to reach.
+
+\paragraph{Light-tight boxes.}
+
+Silicon sensors, SiPMs and PMTs need darkness, and a box should not be trusted until it has been tested. Measure the current or the noise rate with the room lights on and off, and with a torch moved along every seam, cable feedthrough and screw hole. Seal the leaks with black tape or felt. Cable feedthroughs with a bend or a labyrinth are better than straight holes \rot.
+
+\paragraph{Positions and alignment.}
+
+Measure the positions of the parts in your setup and write them down: the distance from source to sensor, the spacing of telescope planes, the angle to the beam. A ruler and a caliper are good enough for most bench work; a laser level helps to place a setup on a beam line. Software alignment, as in \cref{sec:ch24-res}, corrects the last micrometres, but it needs a starting point that is right to a millimetre.
+
+\begin{procedure}{inspecting a module under the microscope}
+\begin{steps}
+  \item \textbf{Prepare:} clean, ESD-safe bench (\cref{sec:ch15-esd}), wrist strap, the module in its carrier. Do not take it out.
+  \item \textbf{Photograph the whole module} at low magnification, with its identifier visible.
+  \item \textbf{Inspect the sensor surface} for scratches, dust and marks, in a fixed order, for example row by row.
+        \otherwise{note position and size; photograph each finding.}
+  \item \textbf{Inspect every wire bond}: foot, heel, loop and neighbours.
+        \expectnote{all present, all loops at similar height, none touching.}
+        \otherwise{record the channel numbers. Do not try to fix it yourself.}
+  \item \textbf{Inspect solder joints and connectors} on the hybrid or the board.
+  \item \textbf{Record} the findings with the photographs and the date, and compare with the previous inspection if there is one.
+  \item \textbf{Close the carrier} before you leave the microscope, even for a minute.
+\end{steps}
+\end{procedure}
+
+\begin{analysisbox}{dead channels and their history}
+The map of dead and noisy channels in your conditions database has a history at the bench. Broken bonds, scratched strips and unconnected cables are found, or missed, in inspections like the one above. Production databases of large detectors keep the inspection photographs and test results of every module, and when a group of channels fails in the experiment, the first question is what that module looked like before it was installed.
+\end{analysisbox}
+
+% =====================================================================
+\section{When something goes wrong}
+
+Poor workmanship often looks like a fault of the electronics. \Cref{tab:ch16-trouble} starts from what you see.
+
+\begin{table}[H]
+  \centering
+  \caption{Problems caused by poor workmanship or handling.}
+  \label{tab:ch16-trouble}
+  \begin{troubletable}
+    Signal comes and goes when a cable moves & Bad crimp or solder in a connector & Wiggle each end while watching the signal; remake the cable \\\addlinespace
+    Noise or offset near an amplifier input & Flux residue & Clean with isopropanol; dry; measure again \\\addlinespace
+    HV current grows slowly over hours & Dirty or damaged insulation in a connector & Test the cable alone at full voltage \\\addlinespace
+    Group of neighbouring channels dead & Bonds touched or broken & Microscope; map the channels \\\addlinespace
+    Single dead channel after cooling & Cracked bond heel or solder joint & Inspect; warm up and test again \\\addlinespace
+    Glue joint loose after cooling & Wrong mixing ratio or temperature range & Check the record of that joint \\\addlinespace
+    Sensor current higher after storage & Humidity or dust & Dry with nitrogen; inspect the surface \\\addlinespace
+    Rate higher with the lights on & Light leak & Torch along the seams; tape \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item A good solder joint wets both metals and forms a smooth, concave fillet. Clean flux residues near sensitive inputs.
+  \item Make cables with the right tool and drawing, test every one, and label both ends.
+  \item Never touch a wire bond. Inspect every one under the microscope, and record what you find.
+  \item Follow the glue datasheet exactly, control the thickness, and record each joint.
+  \item People are the main source of dust. Gown properly, work downstream, and store sensors dry.
+  \item Mount with jigs and stops, test the darkness of every box, and write down the positions.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:c-flux}{A residue on the input}
+A flux residue connects the input of a charge amplifier to a \SI{3.3}{\volt} line with a resistance of \SI{20}{\giga\ohm}. (a) Which current flows into the input? (b) Compare it with the leakage current of a pixel sensor of \SI{1}{\nano\ampere} per channel. (c) Why does the problem often appear only on humid days?
+\end{exercise}
+
+\begin{exercise}{ex:c-tdr}{Where is the fault}
+A pulse sent into a cable of RG58, with a signal speed of \SI{0.66}{c}, shows a reflection \SI{13}{\nano\second} after the pulse leaves the connector. (a) How far from the connector is the fault? (b) The reflection is upright, with a fifth of the amplitude. Is the fault more like an open or a short?
+\end{exercise}
+
+\begin{exercise}{ex:c-bonds}{Many bonds}
+A module has 2560 wire bonds. (a) If each bond fails with a probability of \num{e-4}, what fraction of modules has all bonds good? (b) An experiment installs 4000 such modules. How many dead channels from bonds does it start with? (c) What does this imply for inspection?
+\end{exercise}
+
+\begin{exercise}{ex:c-glue}{Heat through glue}
+A chip dissipates \SI{1}{\watt} through an area of $2\times\SI{2}{\cm}$ into its support. The glue has a thermal conductivity of \SI{0.2}{\watt\per\metre\per\kelvin}. (a) Find the temperature drop across a layer of \SI{100}{\micro\metre} and of \SI{20}{\micro\metre}. (b) A filled glue conducts five times better. Which is the larger improvement, the thinner layer or the better glue? (c) What does a bubble covering a quarter of the area do?
+\end{exercise}
+
+\begin{exercise}{ex:c-iso}{Is this room clean enough}
+A particle counter samples \SI{0.1}{\metre\cubed} of air in an assembly room and counts 2100 particles of \SI{0.5}{\micro\metre} and larger. (a) Which ISO class does the room meet for this size? (b) During a second measurement, three people work in the room, and the count rises to 6800. What does this tell you?
+\end{exercise}
+
+\begin{exercise}{ex:c-dark}{A light leak}
+A SiPM in a box shows a dark-count rate of \SI{300}{\kilo\hertz} with the room lights off and \SI{450}{\kilo\hertz} with them on. (a) What would you do first? (b) After taping the seams, the rates are 300 and \SI{305}{\kilo\hertz}. Is the box now good enough, and how would you decide?
+\end{exercise}

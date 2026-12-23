@@ -1,0 +1,527 @@
+% !TEX root = ../main.tex
+\chapter{Powering a detector}
+\label{ch:power}
+
+Nearly every detector in this book needs a high voltage, which creates the electric field that
+moves or multiplies charge, and a low voltage, which runs the electronics that read it out. Setting them looks as simple as
+entering a number and pressing a button, yet many damaged sensors, noisy channels and lost shifts begin
+at the power supply.
+
+This chapter first explains what is inside the box, because this makes its limits and displays easier to understand. It then covers how to connect a detector, ramp it, read its
+current, and choose where to operate it. The numbers given here are typical. \textbf{The datasheet of your device and the
+safety rules of your laboratory always come first.}
+
+\begin{stopbox}{high voltage can injure you}
+\begin{itemize}[leftmargin=1.2em]
+  \item Never plug or unplug a high-voltage cable while it is live. Ramp to zero, switch off, wait, then
+        disconnect.
+  \item Off is not the same as discharged. Filters, cables and the detector store charge after the
+        supply is off.
+  \item As one example of a laboratory rule, SLAC treats DC sources as hazardous from \SI{100}{\volt} with \SI{40}{\milli\ampere}, and
+        capacitors above \SI{400}{\volt} from \SI{0.25}{\joule}~\cite{SLACthresholds}. Many detector supplies stay below
+        this, but a shock from them still hurts, and the involuntary jerk can cause a worse accident.
+  \item If you have not been trained on the setup in front of you, ask before you touch it.
+\end{itemize}
+\end{stopbox}
+
+% =====================================================================
+\section{How a supply works}
+
+\Cref{tab:ch17-needs} shows how much the needs differ. The choice of supply depends on the voltage and also on
+the \emph{current}, which ranges from nanoamperes to amperes. A supply built for photomultipliers can
+deliver the voltage for a silicon sensor, but its current display may be too coarse to show that the sensor is
+in trouble.
+
+\begin{table}[ht]
+  \centering
+  \caption{Typical power needs. Orders of magnitude only; check the datasheet.}
+  \label{tab:ch17-needs}
+  \small
+  \begin{tabular}{@{}lll>{\raggedright\arraybackslash}p{5.1cm}@{}}
+    \toprule
+    Load & Voltage & Current & What the current tells you \\
+    \midrule
+    Silicon sensor & tens to \SI{700}{\volt} & nA to mA & sensor health, temperature, radiation damage \\
+    SiPM & tens of volts & \si{\micro\ampere} & breakdown point, light leaks, dark counts \\
+    PMT with divider & 1--\SI{2}{\kilo\volt} & hundreds of \si{\micro\ampere} & mostly the divider, hardly the tube \\
+    Gas detector & 1--\SI{10}{\kilo\volt} & nA to \si{\micro\ampere} & particle rate, sparks, dirt on insulators \\
+    Front-end chips & 1--\SI{5}{\volt} & 0.1--\SI{10}{\ampere} & configuration state, shorts \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\paragraph{Inside a high-voltage supply.}
+
+A modern HV supply is a small control loop (\cref{fig:ch17-supply}). An oscillator turns a low DC voltage into an
+AC signal of tens of kilohertz. A transformer steps it up, a multiplier rectifies and stacks it, and
+a filter smooths the result. A resistive divider measures the output and feeds it back. If the output is
+too low, the loop drives the oscillator harder.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.92\textwidth}{!}{\input{figures/tikz/ch17-supply}}
+  \caption{Block diagram of an HV supply. The output is measured and fed back, so the supply corrects
+  itself. The voltage and current you read are the loop's own measurements.}
+  \label{fig:ch17-supply}
+\end{figure}
+
+\Cref{fig:ch17-mult} shows the usual multiplier, named after Cockcroft and Walton. On one half of each cycle the diodes charge
+the upper capacitors, and on the other half they pass the charge on to the lower ones. Every stage adds
+$2V_0$ to the output, yet no single part ever has to withstand more than $2V_0$, so a palm-sized
+module can make several kilovolts.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.72\textwidth}{!}{\input{figures/tikz/ch17-multiplier}}
+  \caption{A two-stage voltage multiplier. Diodes act as one-way valves that push charge to the right, and
+  each stage adds twice the input amplitude.}
+  \label{fig:ch17-mult}
+\end{figure}
+
+The disadvantage is a weak output, because the load drains the capacitors and they are refilled only once per cycle. For $n$ stages
+of capacitance $C$ at frequency $f$, the voltage sags under a load current $I$ by~\cite{VlabCW}
+\begin{equation}
+  \Delta V = \frac{I}{fC}\left(\frac{2n^3}{3}+\frac{n^2}{2}-\frac{n}{6}\right).
+  \label{eq:ch17-droop}
+\end{equation}
+With $n=5$, $C=\SI{1}{\nano\farad}$, $f=\SI{50}{\kilo\hertz}$ and $I=\SI{300}{\micro\ampere}$ the sag would be \SI{570}{\volt}. The
+feedback loop hides it, until the loop runs out of drive. For this reason a datasheet gives
+a maximum current, a maximum \emph{power} per channel, and a small leftover \emph{ripple} at the oscillator
+frequency. As an example, one common four-channel module gives up to \SI{5.5}{\kilo\volt} and
+\SI{300}{\micro\ampere}, with at most \SI{10}{\milli\volt} of ripple peak to peak~\cite{CAENN1471}.
+
+% =====================================================================
+\section{Limits, trips and ramps}
+\label{sec:ch17-limits}
+
+\paragraph{Voltage control and current control.}
+
+You set two numbers, $V_\mathrm{set}$ and $I_\mathrm{set}$, but the supply can only hold one of them at a
+time. The load decides which (\cref{fig:ch17-cvcc}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.62\textwidth}{!}{\input{figures/tikz/ch17-cvcc}}
+  \caption{The output can sit anywhere on the blue line. A healthy load ends on the vertical part, at the voltage you
+  asked for. A load that draws too much is held at the current limit, at a lower voltage.}
+  \label{fig:ch17-cvcc}
+\end{figure}
+
+Normally the load draws little and the output sits at $V_\mathrm{set}$. If the current reaches $I_\mathrm{set}$,
+the supply lowers the voltage to keep the current there and so acts as a current source. Newcomers are often
+surprised to find that \emph{the detector is not at the voltage they set}. Always read
+$V_\mathrm{mon}$ as well as $V_\mathrm{set}$.
+
+You can choose what happens next. The \textbf{trip time} is how long the overcurrent may last before the channel
+switches off. A short time protects a fragile device, and a longer one rides through harmless spikes. Some
+supplies accept an infinite trip time, which means they will feed a fault for ever. On many models you can also choose whether a tripped
+channel ramps down gently or is cut as fast as possible~\cite{CAENN1471}.
+
+There is usually a third safety setting, an upper voltage limit that overrides $V_\mathrm{set}$. Set it just above
+your highest planned voltage before connecting anything, so that typing 5000 instead of 500 does no harm.
+
+\paragraph{Why you ramp slowly.}
+
+A detector with its cable and filter is a capacitor. Changing its voltage takes a charging current
+\begin{equation}
+  I = C\,\frac{\dd V}{\dd t}.
+  \label{eq:ch17-ramp}
+\end{equation}
+This current flows while the voltage moves, then stops. It adds to the true leakage current, and it can trip the channel
+even when the detector is perfectly healthy (\cref{fig:ch17-ramp}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/hv_ramp}
+  \caption{Ramping a sensor and filter of \SI{11}{\nano\farad} to \SI{500}{\volt} in steps. At \SI{10}{\volt\per\second} the charging
+  current is small. At \SI{50}{\volt\per\second} it exceeds the limit on every step, although the detector is
+  fine and the current at rest is the same. Made with \toy{hv\_ramp.py}.}
+  \label{fig:ch17-ramp}
+\end{figure}
+
+A slow ramp with pauses also shows problems early. After each step the current should fall and settle. If it keeps climbing at
+constant voltage, something is wrong, and you find out at \SI{200}{\volt} rather than at \SI{700}{\volt}.
+
+\begin{example}{choosing a ramp rate and a current limit}
+A \SI{10}{\metre} cable of about \SI{100}{\pico\farad\per\metre} adds \SI{1}{\nano\farad} to a filter capacitor of
+\SI{10}{\nano\farad}, so $C=\SI{11}{\nano\farad}$. The sensor draws \SI{50}{\nano\ampere} at rest. Ramping at
+\SI{10}{\volt\per\second} needs \SI{110}{\nano\ampere} extra, so the peak is about \SI{160}{\nano\ampere}. A limit of
+\SI{400}{\nano\ampere} leaves room for the ramp, yet still reacts to a real fault.
+
+Now switch off at \SI{500}{\volt} with nothing but the sensor to drain the charge. At \SI{50}{\nano\ampere}, falling to
+\SI{50}{\volt} takes $C\,\Delta V/I = \SI{11}{\nano\farad}\times\SI{450}{\volt}/\SI{50}{\nano\ampere}\approx\SI{100}{\second}$. The better the sensor, the longer it keeps its voltage. Many supplies discharge the line themselves, but
+do not count on it: read $V_\mathrm{mon}$ and wait.
+\end{example}
+
+% =====================================================================
+\section{Connecting the detector}
+
+\subsection{Polarity}
+
+A wrong polarity can destroy a detector at once. A silicon sensor must be \emph{reverse} biased. With the voltage the
+wrong way round it conducts like any diode, and only the current limit protects it. The right sign depends on the
+sensor type and on which side is grounded, so look it up in the datasheet, even if you have used a similar device before.
+
+On many supplies the polarity is chosen by an internal switch or is fixed when the module is ordered. Read the label or the
+indicator on the front panel, and check it with a voltmeter rated for the voltage before connecting a new setup.
+
+Photomultipliers work with either sign, and the choice matters~\cite{HamamatsuPMT}. \Cref{fig:ch17-pmt} shows the negative case.
+\begin{itemize}
+  \item \textbf{Negative HV} puts the cathode at high voltage and the anode at ground. The signal can be coupled
+        directly to the electronics. The glass near the cathode is then at high voltage, however, and any grounded metal
+        touching it causes noise and can damage the cathode.
+  \item \textbf{Positive HV} grounds the cathode, which is safe and quiet when the tube is glued to a grounded scintillator. The
+        anode is at high voltage, so the signal needs a blocking capacitor.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.88\textwidth}{!}{\input{figures/tikz/ch17-pmt}}
+  \caption{A photomultiplier with a resistive divider and negative HV. The divider sets the voltage of each
+  dynode. Capacitors on the last stages supply the charge of large pulses.}
+  \label{fig:ch17-pmt}
+\end{figure}
+
+\begin{example}{is the divider strong enough?}
+A divider of \SI{3}{\mega\ohm} at \SI{1500}{\volt} carries $I_\mathrm{d}=\SI{500}{\micro\ampere}$ and dissipates
+\SI{0.75}{\watt}. The last dynodes take their current from this chain. The handbook limits the average anode
+current to between $1/50$ and $1/20$ of $I_\mathrm{d}$~\cite{HamamatsuPMT}, here 10 to \SI{25}{\micro\ampere}. With 100
+photoelectrons per pulse and a gain of \num{e6}, each pulse carries \SI{16}{\pico\coulomb}. The limit is reached at
+\SI{10}{\micro\ampere}/\SI{16}{\pico\coulomb} $\approx$ \SI{600}{\kilo\hertz}. Beyond that the gain changes with the rate.
+
+The gain is also very sensitive to the voltage. It follows $G\propto V^{kn}$ with $k\approx0.7$--$0.8$ for $n$
+dynodes~\cite{PDG2024}. For ten dynodes, \SI{1}{\percent} more voltage gives about \SI{8}{\percent} more gain.
+\end{example}
+
+\paragraph{Grounded or floating?}
+
+Current always returns to the supply, but it can do so by different paths. In a supply with \emph{common ground}, the return is tied to the
+crate and so to the building earth. If the detector is also earthed, there are two return paths, and they form a loop that
+collects mains hum (\cref{fig:ch17-float}). In a \emph{floating} supply the return is insulated from earth, and you choose the single
+point where it is grounded, usually at the detector.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.98\textwidth}{!}{\input{figures/tikz/ch17-float}}
+  \caption{Two ways of grounding. With both ends earthed, stray currents in the building flow along the HV return.
+  A floating supply is earthed at the detector only.}
+  \label{fig:ch17-float}
+\end{figure}
+
+A floating supply can only float so far. In one typical board the return may move by only \SI{25}{\volt} from earth~\cite{CAENA7236}, and
+in many modules all channels share one floating return. Channels that share a return are not independent. A floating supply that nobody has grounded at all is
+dangerous, because its return can drift to an unknown voltage. \Cref{ch:noise} treats grounding in full.
+
+\paragraph{Cables and connectors.}
+
+High voltage normally travels on coaxial cable with \textbf{SHV} connectors. Their contacts are set back
+inside the insulator. One manufacturer rates its SHV plug for \SI{5}{\kilo\volt} DC~\cite{HuberSHV}. An SHV connector looks much like the
+common BNC used for signals, but the two do not mate, which is deliberate. Never
+build an adapter between them without a very good reason and a clear label.
+
+The voltage rating of a line is that of its \emph{weakest} part. Check the cable, every connector, the feedthrough, the
+filter capacitors and the circuit board. Dust, fingerprints and solder flux
+conduct at high voltage, so clean the insulators with a suitable solvent and let them dry.
+
+\subsection{Filtering the bias}
+
+The bias line leads directly to the most sensitive point of the experiment. A detector is a capacitor, so a ripple $\Delta V$ on
+its bias injects a charge $Q=C\,\Delta V$ into the amplifier, and the electronics cannot tell it from signal. An RC filter close
+to the detector removes most of it (\cref{fig:ch17-bias}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.86\textwidth}{!}{\input{figures/tikz/ch17-bias}}
+  \caption{A two-stage bias filter. The resistors block ripple from the supply. The last capacitor, placed close to the
+  detector, also closes the path for the fast signal current. $R_\mathrm{b}$ fixes the DC level of the electrode and $C_\mathrm{c}$ passes
+  only the signal.}
+  \label{fig:ch17-bias}
+\end{figure}
+
+The last capacitor is also needed for the signal itself. The fast signal current must flow in a closed
+loop: through the detector, the amplifier and back. Without a nearby capacitor, it has to return
+through the whole HV cable. The signal shrinks, and the cable works as an antenna.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[scale=0.97]{figures/generated/hv_filter}
+  \caption{Ripple passing a filter of \SI{100}{\kilo\ohm} and \SI{10}{\nano\farad} per stage. Ripple from the
+  converter is strongly suppressed. Mains hum is not, so it must be avoided by good grounding. Made with
+  \toy{hv\_filter.py}.}
+  \label{fig:ch17-filter}
+\end{figure}
+
+\begin{example}{ripple compared with a MIP}
+A silicon strip \SI{10}{\cm} long with \SI{100}{\micro\metre} pitch on a \SI{300}{\micro\metre} sensor has \SI{3.5}{\pico\farad} to the
+back side. A ripple of \SI{10}{\milli\volt} injects $\SI{3.5}{\pico\farad}\times\SI{10}{\milli\volt}=\SI{35}{\femto\coulomb}$, ten times the
+\SI{3.7}{\femto\coulomb} of a MIP (\cref{ch:matter}). At \SI{20}{\kilo\hertz}, one filter stage (\SI{100}{\kilo\ohm}, \SI{10}{\nano\farad}) cuts it by 126, to about
+1700~electrons, and two stages make it negligible (\cref{fig:ch17-filter}). In practice the amplifier's own shaping also rejects such slow signals, but not completely.
+
+The resistors also drop a voltage $IR$. A new sensor drawing \SI{50}{\nano\ampere} loses \SI{10}{\milli\volt} over
+\SI{200}{\kilo\ohm}. After heavy irradiation the same sensor may draw \SI{0.5}{\milli\ampere} and lose \SI{100}{\volt}, so detectors built
+for high radiation use much smaller resistors.
+\end{example}
+
+% =====================================================================
+\section{The first ramp}
+
+The procedure below suits any detector. The numbers are for a silicon sensor; replace them with
+those of your device. A one-page version for the bench is in \cref{app:checklists}.
+
+\begin{procedure}{bringing up high voltage for the first time}
+\begin{steps}
+  \item \textbf{Read the datasheet.} Write down polarity, operating voltage, absolute maximum, and expected
+        current with its temperature.
+  \item \textbf{Test the supply alone.} With nothing connected, set the polarity, the voltage limit, and the ramp rate. Keep clear of the
+        open connector, and ramp to the operating voltage.
+        \expectnote{$V_\mathrm{mon}=V_\mathrm{set}$ and a current close to zero. Note this reading: it is the
+        \emph{offset} of the current display.}
+  \item \textbf{Test the cable and filter.} Ramp down, wait for zero, connect everything except the detector, and repeat.
+        The far end of the cable is now live, so insulate it and keep it out of reach.
+        \expectnote{the same current, once the charging current has died away.}
+        \otherwise{the leakage is in the cable, a connector or the filter. Clean or replace them now.}
+  \item \textbf{Protect the detector.} Ramp to zero and switch off. Set $I_\mathrm{set}$ to a few times the expected current plus the charging
+        current, and choose a short trip time.
+  \item \textbf{Set the environment.} Close the dark box for a light-sensitive device. Start the dry air or gas
+        flow, and wait until it is stable. Switch on the low voltage of any connected electronics.
+  \item \textbf{Connect the detector} with the supply off and at zero.
+  \item \textbf{Make a small first step}, about \SI{5}{\volt}.
+        \expectnote{a tiny current.}
+        \otherwise{a current at the limit means a short or the wrong polarity. Stop.}
+  \item \textbf{Ramp in steps} with a pause at each one, and write down $V_\mathrm{mon}$ and $I_\mathrm{mon}$.
+        \expectnote{the current jumps during the step, then settles.}
+        \otherwise{if it keeps rising or jumps about at constant voltage, go back one step and wait. If it does not calm down, ramp to zero.}
+  \item \textbf{Hold at the operating voltage} and watch the current for at least ten minutes before trusting it \rot.
+  \item \textbf{Record} the curve, temperature, humidity, supply, channel and cable in the logbook. It is
+        the reference for every later problem.
+\end{steps}
+\end{procedure}
+
+Do not skip step 2. Some supplies add a deliberate positive offset to the current reading. For one common
+module it is \SI{20}{\nano\ampere} in the high range~\cite{CAENN1471}, which is comparable to the whole current of a good sensor.
+
+% =====================================================================
+\section{Reading an IV curve}
+\label{sec:ch17-iv}
+
+The current--voltage curve, or \emph{IV curve}, is the standard health check for a sensor. It takes a few minutes and finds most problems.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/iv_curve}
+  \caption{IV curves of a model silicon sensor. Left: a healthy sensor is flat after full depletion, while early
+  breakdown and surface leakage each leave their own shape. Right: the same healthy sensor at three temperatures.
+  Illustrative model, made with \toy{iv\_curve.py}.}
+  \label{fig:ch17-iv}
+\end{figure}
+
+\paragraph{Shapes.}
+
+In a \textbf{healthy} silicon sensor the current comes from pairs created by heat in the depleted
+volume. It rises roughly as $\sqrt V$ while that volume grows, then stays nearly flat after full depletion (\cref{ch:silicon}). The common faults are easy to recognise in \cref{fig:ch17-iv}.
+\begin{itemize}
+  \item \textbf{Early breakdown:} a sudden steep rise. The field is too high somewhere, often at a scratch, at the cut edge or
+        at a corner of an implant.
+  \item \textbf{Surface leakage:} the current grows in proportion to the voltage and never flattens, like a resistor. Suspect moisture, dirt or glue.
+\end{itemize}
+Humidity has a surprisingly large effect. Tests of ATLAS strip sensors found that breakdown moved to lower voltage as
+humidity rose, and improved below \SI{10}{\percent} relative humidity~\cite{KleinITk}. If a sensor looks bad, first dry it and measure again.
+
+The same sensor programme shows what is normal in practice. The current was measured in steps of \SI{10}{\volt} with \SI{10}{\second}
+between steps, up to \SI{700}{\volt}, in clean-room air or dry gas, and had to stay below \SI{0.1}{\micro\ampere\per\cm\squared}~\cite{KleinITk}. Sensors
+breaking down below \SI{500}{\volt} failed~\cite{ITkQC}.
+
+\paragraph{Temperature.}
+
+The current of a silicon sensor depends strongly on temperature~\cite{PDG2024},
+\begin{equation}
+  I(T)\propto T^2\exp\left(-\frac{E_a}{2k_\mathrm{B}T}\right),\qquad E_a\approx\SI{1.2}{\eV}.
+  \label{eq:ch17-temp}
+\end{equation}
+Near room temperature it doubles for every \SI{8}{\celsius}. Between a cool morning at \SI{17}{\celsius} and a warm afternoon at
+\SI{24}{\celsius} it grows by \SI{85}{\percent} with no change in the sensor. \textbf{Always record the temperature together with the current}, and scale every curve to a common temperature, usually \SI{20}{\celsius}, before comparing.
+
+The same formula leads to thermal runaway. Current heats the sensor, and a warmer sensor draws more current, so the temperature keeps rising if the
+cooling cannot remove the heat. Irradiated sensors must therefore be kept cold (\cref{ch:operation}).
+
+\paragraph{Measuring small currents.}
+
+Below about \SI{100}{\nano\ampere}, currents in the setup itself start to matter.
+\begin{itemize}
+  \item \textbf{Subtract the offset} measured with the detector disconnected.
+  \item \textbf{Wait.} Charging currents and slow insulators need seconds to settle after each step.
+  \item \textbf{Use guards.} A guard is a conductor held at nearly the same voltage as the point you are measuring, so
+        almost no current leaks between the two~\cite{KeithleyLow}. On a sensor, the \emph{guard ring} collects the current from the damaged cut edge
+        and leads it past the meter (\cref{fig:ch17-guard}).
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\input{figures/tikz/ch17-guard}}
+  \caption{Measuring only the current of the active area. The guard ring is at the same potential as the
+  active area, but its current goes to ground without passing the meter.}
+  \label{fig:ch17-guard}
+\end{figure}
+
+\begin{analysisbox}{why currents end up in the data-quality database}
+Bias currents are logged all the time because they reveal problems before the physics does. In silicon, the current
+grows in proportion to the radiation dose, so it checks the damage model used in the
+simulation. In gas detectors it follows the particle rate. A tripped channel is a dead region until it has
+ramped up again, and it appears in your analysis as a hole in an $\eta$--$\phi$ map, a lower efficiency, or a run missing from the good-run list.
+\end{analysisbox}
+
+% =====================================================================
+\section{Choosing the operating voltage}
+\label{sec:ch17-op}
+
+\paragraph{Find the plateau.}
+
+For detectors with internal gain, the efficiency rises steeply with voltage and then flattens (\cref{fig:ch17-plateau}). Operate on the flat part, where
+small changes of voltage do no harm, but not too far along it, because noise, current and ageing keep growing.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/hv_plateau}
+  \caption{A high-voltage scan. The efficiency is fitted with a sigmoid. The knee is where it reaches
+  \SI{95}{\percent} of its plateau, and the working point lies a fixed step above. The noise curve shows why you should not go much higher. Toy data,
+  made with \toy{hv\_plateau.py}.}
+  \label{fig:ch17-plateau}
+\end{figure}
+
+The resistive plate chambers of CMS use this recipe. Scans between 8.6 and \SI{9.8}{\kilo\volt} are fitted with a
+sigmoid~\cite{RPC2018}, and for one set of chambers the working point was placed \SI{120}{\volt} above the knee~\cite{RPC2016}.
+
+\paragraph{Correct for the weather.}
+
+Gas gain depends on gas density, hence on pressure $p$ and temperature $T$. What counts is the \emph{effective}
+voltage~\cite{RPC2016},
+\begin{equation}
+  V_\mathrm{eff} = V_\mathrm{app}\,\frac{p_0}{p}\,\frac{T}{T_0},
+  \label{eq:ch17-pt}
+\end{equation}
+with reference values such as $p_0=\SI{1010}{\milli\bar}$ and $T_0=\SI{293}{\kelvin}$. Suppose the pressure falls to
+\SI{990}{\milli\bar} and the hall warms to \SI{298}{\kelvin}. A chamber at \SI{9.5}{\kilo\volt} then behaves as if it were at \SI{9.86}{\kilo\volt}. This shift of
+\SI{360}{\volt} is three times the \SI{120}{\volt} margin above. Many gas detectors therefore
+adjust their voltage automatically.
+
+SiPMs have a similar problem with temperature. Their gain is proportional to the \emph{overvoltage}, the amount by which the bias
+exceeds the breakdown voltage. The breakdown voltage rises with temperature, by \SI{21.5}{\milli\volt\per\celsius}
+for one family~\cite{onsemiSiPM} and by about \SI{55}{\milli\volt\per\celsius} for another device~\cite{JUNOTAO}. At
+an overvoltage of \SI{2.5}{\volt}, a change of \SI{10}{\celsius} shifts the gain by \SI{9}{\percent} or \SI{22}{\percent}. Either keep the temperature constant or let the bias follow it.
+
+% =====================================================================
+\section{Low voltage}
+
+With low-voltage power it is the other way round. The voltage will not give you a shock, but the currents are large enough for a
+short circuit to burn a cable, and the chips accept only a narrow range. Most of the trouble comes from the resistance of ordinary wires.
+
+\begin{example}{losing the voltage in the cable}
+A module needs \SI{4}{\ampere} at \SI{1.2}{\volt}, or \SI{4.8}{\watt}. The cable is \SI{10}{\metre} long with
+\SI{1}{\mm\squared} copper. One wire has $R=\rho L/A=\SI{0.17}{\ohm}$. Supply and return together drop
+$\SI{4}{\ampere}\times\SI{0.34}{\ohm}=\SI{1.4}{\volt}$, more than the module itself uses. The cable wastes
+\SI{5.5}{\watt}, which the cooling system also has to remove.
+\end{example}
+
+There are several ways to deal with this.
+\begin{itemize}
+  \item \textbf{Sense wires} (\cref{fig:ch17-sense}). Two thin extra wires measure the voltage at the load, and the supply raises its output until that
+        voltage is right. They correct the drop but not the loss.
+  \item \textbf{Local regulators.} A linear regulator near the chip makes a clean, stable voltage from a slightly higher one and
+        turns the difference into heat.
+  \item \textbf{DC--DC converters.} Power is sent at higher voltage and lower current, then converted on the detector. With \SI{12}{\volt} and
+        \SI{80}{\percent} efficiency, the example above needs \SI{0.5}{\ampere}, and the cable loss drops from \SI{5.5}{\watt} to
+        \SI{0.09}{\watt}. The converter switches at high frequency, so it needs shielding and careful placement.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.74\textwidth}{!}{\input{figures/tikz/ch17-sense}}
+  \caption{Sense wires. They carry almost no current, so they report the true voltage at the load, and the supply makes
+  up for the drop in the thick wires.}
+  \label{fig:ch17-sense}
+\end{figure}
+
+Sense wires bring risks of their own. If one comes loose, the supply sees too little voltage and raises its output, possibly high enough to
+destroy the chip, so set an \emph{overvoltage protection} limit. If the load suddenly draws less current, for example when a chip
+resets, the drop in the cable vanishes faster than the supply can react, and the chip briefly
+sees the full output.
+
+\begin{benchbox}{order of switching}
+Turn on the low voltage before the high voltage, and turn it off after. An unpowered amplifier may not be able to hold its input at a safe
+level when the bias moves \rot. Some chips also need their own supplies in a fixed order, which the datasheet will give.
+
+Know the expected current in each state: just powered, configured, and running. A wrong low-voltage current is the quickest sign that a chip
+was not configured. \Cref{ch:bringup} makes this the first check of any readout.
+\end{benchbox}
+
+% =====================================================================
+\section{When something goes wrong}
+
+\Cref{tab:ch17-trouble} lists the usual causes. Change one thing at a time, and begin with what is easiest to swap: exchange the channel first, then the cable, then the
+detector, and see which of them the fault follows.
+
+\begin{table}[H]
+  \centering
+  \caption{Common power problems. Ramp down and switch off before touching any connector.}
+  \label{tab:ch17-trouble}
+  \begin{troubletable}
+    Trips during the ramp, fine at rest & Charging current & Ramp slower; compare with $C\,\dd V/\dd t$ \\\addlinespace
+    $V_\mathrm{mon}$ stays below $V_\mathrm{set}$ & At the current limit & Compare $I_\mathrm{mon}$ with $I_\mathrm{set}$ \\\addlinespace
+    Large current at a few volts & Wrong polarity or a short & Check the polarity; repeat without the detector \\\addlinespace
+    Exactly zero current, no signal & Open circuit: cable, connector, interlock or broken bond & Look for the charging current during a ramp; if absent, nothing is connected \\\addlinespace
+    Current proportional to voltage & Dirt or moisture on a surface & Dry, clean and repeat \\\addlinespace
+    Current follows the time of day & Temperature, or a light leak & Log the temperature; cover the setup; switch off the lights \\\addlinespace
+    Short current spikes & Small discharges at sharp points, dust or bad solder joints & Lower the voltage until they stop; then switch off, wait, and inspect the parts \\\addlinespace
+    Noise appears only with HV on & Ripple, ground loop or discharges & Add a filter stage; change channel; see \cref{ch:noise} \\\addlinespace
+    LV current too low & Chip not configured or no clock & Send the configuration again; check the clock \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item A supply holds either the voltage or the current. Read $V_\mathrm{mon}$ to know which.
+  \item Ramping draws $C\,\dd V/\dd t$. Ramp slowly, pause, and watch the current settle.
+  \item Test the supply, then the cable, then the detector. Change one thing at a time.
+  \item Never compare currents without their temperature.
+  \item Operate on a plateau, and correct for temperature and pressure.
+  \item A supply that is off may still be charged. Wait for $V_\mathrm{mon}$ to reach zero before touching a connector.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:p-trip}{A trip at every step}
+A channel with $I_\mathrm{set}=\SI{1}{\micro\ampere}$ trips each time you ramp at \SI{100}{\volt\per\second}, but never at
+\SI{20}{\volt\per\second}. The filter has \SI{22}{\nano\farad}. Is the detector faulty? What is the fastest safe ramp if the detector itself draws
+\SI{100}{\nano\ampere}?
+\end{exercise}
+
+\begin{exercise}{ex:p-energy}{Stored energy}
+(a) How much energy is stored in \SI{11}{\nano\farad} at \SI{1}{\kilo\volt}? (b) Which capacitance reaches the \SI{0.25}{\joule} threshold at
+that voltage? (c) A bleeder resistor of \SI{10}{\mega\ohm} is connected across \SI{11}{\nano\farad}. How long until the voltage falls from
+\SI{1}{\kilo\volt} to \SI{50}{\volt}?
+\end{exercise}
+
+\begin{exercise}{ex:p-temp}{Two measurements of one sensor}
+A sensor drew \SI{80}{\nano\ampere} at \SI{20}{\celsius} at the factory. You measure \SI{150}{\nano\ampere} at \SI{27}{\celsius} at the same voltage. Has it been damaged?
+\end{exercise}
+
+\begin{exercise}{ex:p-irr}{Power for an irradiated sensor}
+A sensor of \SI{4}{\cm}$\times$\SI{4}{\cm}$\times$\SI{150}{\micro\metre} has received \num{e15} neutron-equivalent particles per
+\si{\cm\squared}. The current grows by $\Delta I=\alpha\Phi V$ with $\alpha=\SI{4e-17}{\ampere\per\cm}$ at \SI{20}{\celsius}~\cite{PDG2024}. Find the
+current at \SI{20}{\celsius} and at \SI{-20}{\celsius}, where it is 0.0175 times smaller. What is lost across a \SI{10}{\kilo\ohm} bias resistor in each case?
+\end{exercise}
+
+\begin{exercise}{ex:p-diag}{Diagnosis}
+What would you suspect, and what would you check first? (a) You set \SI{500}{\volt} and read \SI{212}{\volt} with a steady current. (b) The current is
+\SI{20}{\nano\ampere} at every voltage, and there was no spike during the ramp. (c) The current of a SiPM rises tenfold when someone enters the room.
+\end{exercise}
+
+\begin{exercise}{ex:p-toy}{How sure is the working point? (toy)}
+In \toy{hv\_plateau.py}, the scan uses 1000 tracks per point. Run it with 100 instead (\textit{hv\_plateau.py 100 1}), change the last number, the random seed, a few times, and see how much the working point
+moves. Compare the spread with the \SI{120}{\volt} margin. What else could you change in the scan to measure the knee better?
+\end{exercise}

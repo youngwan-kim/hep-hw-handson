@@ -1,0 +1,288 @@
+% !TEX root = ../main.tex
+\chapter{Calibration sources: radioactive, light, charge}
+\label{ch:sources}
+
+A detector has to be tested long before it sees the particles it was built for. At the bench, a radioactive source gives real particles or photons with known energies, a pulsed light source, such as an LED or a laser, gives a signal at a known time and place, and an electronic pulse injects a known charge straight into the amplifier.
+
+This chapter goes through these signals in turn. It explains what each one delivers, how many signals per second to expect, and how to calibrate one against another. \Cref{ch:setups} then uses them, together with cosmic muons and beams, to measure efficiencies and resolutions. The safety rules for sources and lasers are in \cref{sec:ch15-hazards}. Read them first.
+
+\begin{stopbox}{sources and lasers}
+\begin{itemize}[leftmargin=1.2em]
+  \item Use a radioactive source only if you are registered and trained for it in your laboratory. Sign it out and back in, every time.
+  \item Never touch the active window of a source, and never try to open one. Report any source that looks damaged, and do not use it.
+  \item Handle sources with tweezers or a holder, and keep them in their shielded container when you are not measuring.
+  \item Lasers for silicon are often infrared and invisible. Use them only in a closed, interlocked box (\cref{sec:ch15-hazards}).
+\end{itemize}
+\end{stopbox}
+
+% =====================================================================
+\section{Which signal for which question}
+\label{sec:ch23-choose}
+
+\Cref{tab:ch24-probes} lists the probes by what they are, while \cref{tab:ch23-questions} starts from the question. Choose the simplest signal that answers it.
+
+\begin{table}[ht]
+  \centering
+  \caption{From the question to the signal. Radioactive sources, light and injected charge complement each other.}
+  \label{tab:ch23-questions}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+    \toprule
+    Question & Best signal & Why not the others \\
+    \midrule
+    Does every channel of the electronics work? & Charge injection & Fast and needs no sensor; a source takes longer \\\addlinespace
+    What is the gain in electrons? & X-ray line: $^{55}$Fe, $^{241}$Am & Injection capacitors are known to some per cent only \\\addlinespace
+    How does the sensor respond to a MIP? & $^{90}$Sr with a trigger, or cosmics & Light gives no absolute charge; injection skips the sensor \\\addlinespace
+    What is the gain of a SiPM or PMT? & Faint LED pulses & Single photons resolved; sources are too bright or too slow \\\addlinespace
+    How does the signal depend on position? & Focused laser & Known spot of micrometres; electrons from a source scatter \\\addlinespace
+    What is the time resolution? & Laser for electronics, $^{90}$Sr or beam for the sensor & Laser has no Landau fluctuations, so the result is too good \\\addlinespace
+    What is the energy scale of a scintillator? & Gamma sources: $^{137}$Cs, $^{60}$Co, $^{22}$Na & Compton edges and lines at known energies \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Radioactive sources}
+\label{sec:ch23-radio}
+
+\subsection{Reading the label}
+
+A source certificate gives the nuclide, the activity on a reference date, and the type of encapsulation. The activity $A$, in becquerel, is the number of decays per second. It falls with the half-life $T_{1/2}$:
+\begin{equation}
+  A(t)=A_0\,2^{-t/T_{1/2}} .
+  \label{eq:ch23-decay}
+\end{equation}
+The number of emitted particles differs from the number of decays. Each decay emits a particular line only with some probability, the \emph{emission probability}, and some decays emit several particles. These numbers are tabulated by the nuclear data centres~\cite{DDEP}. \Cref{tab:ch23-sources} lists the sources found in most detector laboratories.
+
+\begin{table}[ht]
+  \centering
+  \caption{Common laboratory sources. Half-lives and main emissions from ref.~\cite{DDEP}, rounded. Emission probabilities per decay in brackets.}
+  \label{tab:ch23-sources}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+    \toprule
+    Nuclide & Half-life & Main emissions & Typical use \\
+    \midrule
+    $^{55}$Fe & \SI{2.76}{years} & X-rays of 5.9 and \SI{6.5}{\keV} (\SI{28}{\percent} together) & Absolute gain of gas and thin silicon detectors \\\addlinespace
+    $^{90}$Sr/$^{90}$Y & \SI{28.8}{years} & Two electrons per decay of the pair, end points 0.55 and \SI{2.28}{\MeV} & Nearly minimum-ionising electrons \\\addlinespace
+    $^{241}$Am & \SI{433}{years} & Alphas of \SI{5.5}{\MeV}; gamma of \SI{59.5}{\keV} (\SI{36}{\percent}) & Gain of silicon; alphas for surface studies \\\addlinespace
+    $^{137}$Cs & \SI{30.0}{years} & Gamma of \SI{662}{\keV} (\SI{85}{\percent}) & Energy scale of scintillators \\\addlinespace
+    $^{60}$Co & \SI{5.27}{years} & Gammas of 1173 and \SI{1333}{\keV} (each nearly \SI{100}{\percent}) & Energy scale; ionising dose for electronics \\\addlinespace
+    $^{22}$Na & \SI{2.60}{years} & Positron, giving two back-to-back photons of \SI{511}{\keV}; gamma of \SI{1275}{\keV} & Timing between two detectors \\\addlinespace
+    $^{207}$Bi & \SI{33}{years} & Conversion electrons of about 0.48 and \SI{0.98}{\MeV}; gammas of 570 and \SI{1064}{\keV} & Electrons of fixed energy \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Always correct the activity for its age. A $^{55}$Fe source of \SI{185}{\mega\becquerel} bought eight years ago has $185\times2^{-8/2.76}=\SI{25}{\mega\becquerel}$ left. It loses \SI{22}{\percent} every year (\cref{fig:ch23-rate}, right). Also check what reaches the detector. A source of X-rays or alphas behind the wrong window, or in a holder of the wrong material, delivers nothing at all.
+
+\paragraph{X-ray lines: an absolute charge.}
+
+$^{55}$Fe decays by electron capture. The manganese atom that results emits an X-ray of \SI{5.9}{\keV}, sometimes \SI{6.5}{\keV}. In silicon, a photon of \SI{5.9}{\keV} is absorbed within about \SI{30}{\micro\metre}~\cite{XCOM}. It deposits all its energy in a spot of a few micrometres and creates $5900/3.6\approx1640$ electron--hole pairs. (With the more precise \SI{3.65}{\eV} per pair of \cref{ch:signals} it is 1620, one per cent less.) This is a small charge with no Landau fluctuations, known as well as the pair energy, so it gives the gain in electrons per ADC count directly.
+
+Because the deposit is point-like, $^{55}$Fe also tests charge sharing. In a pixel detector, the line is formed by events in which the full charge appears in one pixel, while events near a pixel border share it and populate a tail to lower values. The fraction of single-pixel events tells how far the charge spreads.
+
+The gamma of $^{241}$Am at \SI{59.5}{\keV} gives a second, larger point: about \num{16500} electrons. Silicon is nearly transparent at this energy, so the line collects counts slowly, but two lines together check that the scale is linear. In gas, $^{55}$Fe is the standard tool, as in \cref{fig:ch24-fe}.
+
+\subsection{Strontium-90: nearly a MIP}
+
+$^{90}$Sr emits an electron with at most \SI{0.55}{\MeV}. Its daughter, $^{90}$Y, lives only 64~hours and emits a second electron with up to \SI{2.28}{\MeV}. In an old source both have the same activity, so each decay of the pair gives two electrons (\cref{fig:ch23-sr}, left). Most electrons are soft, so they stop in the first millimetre of material and scatter strongly on the way.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/sr90_spectrum}
+  \caption{Left: kinetic energy of the electrons from a $^{90}$Sr source. The shaded part passes \SI{0.17}{\gram\per\cm\squared} of material, a \SI{300}{\micro\metre} sensor and some packaging, and reaches a trigger behind it. Right: the fraction that gets through, against the material in front of the trigger. Allowed beta shapes and the empirical ranges of ref.~\cite{KatzPenfold}. Made with \toy{sr90\_spectrum.py}.}
+  \label{fig:ch23-sr}
+\end{figure}
+
+A trigger behind the sensor selects the harder ones, because only electrons that cross the sensor and reach a scintillator behind it start a readout. With \SI{0.17}{\gram\per\cm\squared} in front of the trigger, they need more than \SI{0.5}{\MeV}. In the toy, \SI{39}{\percent} of all electrons pass; all of them come from $^{90}$Y, and their mean kinetic energy is \SI{1.1}{\MeV}. Above about \SI{0.5}{\MeV}, electrons in silicon lose energy by collisions at a rate within some ten per cent of the minimum~\cite{ESTAR}. The triggered electrons are therefore \emph{nearly} minimum-ionising, with some differences.
+\begin{itemize}
+  \item \textbf{The energy loss is slightly higher} than for a MIP, and it depends on the material in front. Compare the most probable charge with cosmic muons once, and quote $^{90}$Sr results as relative.
+  \item \textbf{Multiple scattering is large.} An electron of \SI{1}{\MeV} is deflected by tens of degrees in a millimetre of material. A source cannot measure a position resolution, and the trigger area must be smaller than the sensor.
+  \item \textbf{The path is not straight through.} Electrons that cross at an angle leave more charge. A collimator, and a trigger close behind the sensor, select near-perpendicular tracks.
+\end{itemize}
+Within these limits, $^{90}$Sr is the most practical source of MIP-like signals at the bench, with thousands of triggers per second, compared with one cosmic muon per minute and square centimetre.
+
+\paragraph{Gamma sources and scintillators.}
+
+A gamma of \SI{662}{\keV} from $^{137}$Cs rarely deposits its full energy in a small plastic scintillator. Most interact once by Compton scattering and leave. The spectrum is a continuum that ends at the \emph{Compton edge},
+\begin{equation}
+  E_\mathrm{C}=E_\gamma\,\frac{2\varepsilon}{1+2\varepsilon},\qquad \varepsilon=\frac{E_\gamma}{m_ec^2},
+  \label{eq:ch23-compton}
+\end{equation}
+which is \SI{477}{\keV} for $^{137}$Cs. In plastic, the edge is the calibration point. In a dense crystal, the full-energy peak appears as well (\cref{ch:matter}). Fit the edge with a step smeared by the resolution, and take the point at which it has fallen to about half, or better, compare with a simulation of the same geometry.
+
+The positron from $^{22}$Na annihilates into two photons of \SI{511}{\keV} that leave in opposite directions at the same time. Two detectors on either side of the source see coincident signals, and the spread of their time difference measures the timing of the pair. Scintillator and SiPM timing is often tested in this way at the bench.
+
+\paragraph{How many per second.}
+
+A point source emits in all directions. A sensor of area $S$ at distance $d$ receives the fraction $S/4\pi d^2$, as long as $d$ is large compared with the sensor. Closer, the exact solid angle is smaller (\cref{fig:ch23-rate}, left).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/source_rate}
+  \caption{Left: electrons from a $^{90}$Sr source of \SI{3.7}{\mega\becquerel} on a sensor of \SI{1}{\cm\squared}, against distance. Close to the source, the inverse-square law overestimates the rate. Right: the activity of common sources against their age. Made with \toy{source\_rate.py}.}
+  \label{fig:ch23-rate}
+\end{figure}
+
+\begin{example}{rate on a sensor}
+A $^{90}$Sr source of \SI{3.7}{\mega\becquerel} emits \num{7.4e6} electrons per second, counting both nuclides. At \SI{1}{\cm} from a sensor of \SI{1}{\cm\squared}, the exact solid angle gives \num{4.8e5} electrons per second. The inverse-square law gives \num{5.9e5}, \SI{23}{\percent} too many. Of these electrons, \SI{39}{\percent} reach a trigger behind the sensor, so about \num{1.9e5} triggers per second, far more than most readouts can take.
+
+A collimator reduces the rate and the spot together. A hole of \SI{1}{\mm} diameter and \SI{5}{\mm} length passes \num{2.5e-3} of the electrons, about \num{18000} electrons per second, in a spot of about \SI{2}{\mm} at \SI{5}{\mm} behind its end.
+\end{example}
+
+The useful rate is often limited by the readout. Choose the distance and the collimator so that the trigger rate is well below what the DAQ can handle, and check for pile-up as in \cref{ch:benchdata}.
+
+\subsection{Working with a source}
+
+A few practical habits complement the rules of \cref{sec:ch15-hazards}.
+\begin{itemize}
+  \item \textbf{A fixed holder.} Mount the source in a holder with a mechanical stop, so that its position is the same every day. A source that sits a millimetre further away gives a different rate and, for $^{90}$Sr, a different spectrum.
+  \item \textbf{Nothing in between} that you did not plan. A sheet of paper stops alphas and the X-rays of $^{55}$Fe are absorbed by a few tens of micrometres of aluminium. A sensor in a closed box sees neither.
+  \item \textbf{A measurement without the source.} The background run, with the source in its container, gives the rate from noise and natural radioactivity. Subtract it.
+  \item \textbf{The source log.} Write the source number in the logbook with every measurement. Activity, age and holder are then known for every file.
+\end{itemize}
+
+\begin{procedure}{a measurement with a radioactive source}
+\begin{steps}
+  \item \textbf{Prepare everything first:} detector biased and working, DAQ ready, holder mounted. The source comes last.
+  \item \textbf{Take a background run} without the source.
+        \expectnote{the noise rate measured before (\cref{ch:bringup}).}
+  \item \textbf{Sign out the source}, carry it in its container, and check its number and date.
+  \item \textbf{Place it in the holder} with tweezers. Close the box.
+  \item \textbf{Look at the rate and the spectrum} at once.
+        \expectnote{the rate expected from activity, age and geometry, within a factor of two.}
+        \otherwise{far too low: a window or a lid in the way, or the wrong side of the source. Far too high: noise triggered by the movement, or the wrong source.}
+  \item \textbf{Take the data,} then a second short background run.
+  \item \textbf{Return the source} to its container and to the store, and sign it in. Write the times in the logbook.
+\end{steps}
+\end{procedure}
+
+% =====================================================================
+\section{Light}
+\label{sec:ch23-light}
+
+\paragraph{LEDs for photodetectors.}
+
+A pulsed LED in front of a PMT or SiPM, attenuated until only a few photons arrive per pulse, gives the spectrum of \cref{fig:ch06-spectrum}. The peaks measure the gain directly, and the number of empty pulses measures the light (\cref{ch:scint}). Pulses of a few nanoseconds are enough for most photodetectors. A trigger output from the pulser marks the time.
+
+If single photons cannot be resolved, as with many PMTs at moderate gain, the statistics of the light still give the gain. For Poisson light, the number of photoelectrons per pulse is $N_\mathrm{pe}\approx(\bar Q/\sigma_Q)^2$, where $\bar Q$ and $\sigma_Q$ are the mean and standard deviation of the charge after subtracting the pedestal and its width. The gain is then $\bar Q/(eN_\mathrm{pe})$. The fluctuations of the multiplication itself add to $\sigma_Q$, so this estimate of $N_\mathrm{pe}$ is somewhat low and the gain somewhat high. The datasheet gives the size of this \emph{excess noise}~\cite{HamamatsuPMT}.
+
+\begin{benchbox}{drift of the LED}
+An LED changes its light output with temperature, often by some tenths of a per cent per degree. When you compare gains over hours, monitor the light with a second photodetector that is not under test, or measure the gain from the peak spacing, which does not depend on the light level. \rot
+\end{benchbox}
+
+\paragraph{Lasers for silicon.}
+
+A focused laser puts a signal at a known place and time, which no source can do. The colour decides where the charge is created (\cref{fig:ch23-tct}, left). The absorption length in silicon is about \SI{0.1}{\micro\metre} at \SI{405}{\nano\metre}, \SI{4}{\micro\metre} at \SI{660}{\nano\metre}, and about \SI{1}{\mm} at \SI{1064}{\nano\metre}~\cite{Green2008}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/tct_scan}
+  \caption{Left: the fraction of light absorbed within a depth, for three common laser wavelengths. Right: a scan of a focused infrared spot ($\sigma=\SI{8}{\micro\metre}$) across two strips of \SI{80}{\micro\metre} pitch, from the side with the metal. The aluminium on the strips reflects the light, so the sum dips there. Made with \toy{tct\_scan.py}.}
+  \label{fig:ch23-tct}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Infrared} (\SI{1064}{\nano\metre}) crosses the sensor and creates charge along the whole path, as a MIP does. Only a quarter of the light is absorbed in \SI{300}{\micro\metre}, so the charge falls by a quarter from the front to the back, but it is nearly uniform. This is the usual choice for scans and timing of the electronics.
+  \item \textbf{Red} (\SI{660}{\nano\metre}) is absorbed within a few micrometres. The charge starts at the surface, and only one type of carrier crosses the sensor. The shape of the current then shows the electric field, which is the basis of the \emph{transient current technique} (TCT)~\cite{BondTCT}.
+  \item \textbf{Blue} light stays in the first fraction of a micrometre and tests the surface itself.
+\end{itemize}
+
+Shining the light into the polished side of the sensor, \emph{edge TCT}, creates charge at a chosen depth, so the field can be mapped from the front to the back~\cite{EdgeTCT}.
+
+\paragraph{Scanning across strips.} \Cref{fig:ch23-tct}, right, shows what a scan from the front measures. Between the strips, the charge is shared, and the share changes from \SI{10}{\percent} to \SI{90}{\percent} over about \SI{26}{\micro\metre}. On the strips, the metal reflects the light and the signal nearly vanishes. Scan in a gap of the metal, or from the back side if it has no metal. The width of the spot is measured the same way: the signal across a sharp metal edge rises over a distance set by the spot.
+
+\paragraph{The charge is relative.} The amount of light reaching the silicon depends on the laser power, the focus, the reflection at the surface and the fibre. None of these is known to better than some per cent, and they drift. Calibrate the laser against a source once, by adjusting it until the signal matches the MIP signal of $^{90}$Sr, and monitor its intensity with a reference diode that sees part of the beam.
+
+\paragraph{No Landau fluctuations.} A laser pulse has the same charge every time, without the Landau fluctuations of a real particle and without $\delta$ rays that move the centre of the charge. A time resolution measured with a laser is therefore better than with particles. It tests the electronics, but to test the sensor you need $^{90}$Sr or a beam.
+
+% =====================================================================
+\section{Injected charge}
+\label{sec:ch23-inject}
+
+Charge injection, described in \cref{sec:ch21-scans} for chips and \cref{sec:ch19-gen} for discrete amplifiers, tests the electronics without a sensor. It is fast, it reaches every channel, and its timing can be set to a fraction of a nanosecond. The absolute scale, however, is uncertain. The injection capacitor of a chip is known only to some per cent and differs from chip to chip, and the voltage step comes from a DAC whose step size has its own error.
+
+Calibrate the injection once against a line of known charge, and then use it to transfer the calibration to every channel.
+
+\begin{example}{calibrating the injection with an X-ray line}
+A pixel chip injects nominally 10 electrons per DAC unit. With a $^{55}$Fe source, a pixel shows its line at the same amplitude as an injection of 151 units. The line has 1640 electrons, so one unit is $1640/151=10.9$ electrons, \SI{9}{\percent} more than nominal.
+
+A check with $^{241}$Am: its line of \num{16500} electrons should then appear at 1520 units. If it does, the scale is linear and the calibration holds. If it does not, the amplifier is not linear, or the injection has an offset, and two points are not enough.
+\end{example}
+
+% =====================================================================
+\section{Combining the methods}
+
+The methods complement each other: the source gives the absolute charge, the injection reaches every channel, and the laser gives the position and time. Trust a calibration only when two independent methods agree. For a new detector you need at least:
+\begin{enumerate}
+  \item injection on every channel, for function, noise and the relative gain;
+  \item an X-ray line, or for photodetectors single photons, for the absolute gain in a few channels;
+  \item MIP-like signals from $^{90}$Sr or cosmics, to compare with what the detector will really see.
+\end{enumerate}
+If they disagree by more than their errors, find out why before you go on. The reason is often in the sensor, because injection cannot show a charge that is lost before it reaches the amplifier.
+
+\begin{analysisbox}{calibration sources in a running experiment}
+Large detectors keep the same tools on board. Calorimeters have LED or laser systems that inject light into every channel between collisions, and some move radioactive sources through tubes inside the modules. Tracker chips inject charge during calibration runs. The constants they produce sit in the conditions database (\cref{ch:operation}), and a drift of the energy scale of a calorimeter during a year is first seen by these systems.
+\end{analysisbox}
+
+% =====================================================================
+\section{When something goes wrong}
+
+\Cref{tab:ch23-trouble} lists common problems with sources, light and injection.
+
+\begin{table}[H]
+  \centering
+  \caption{Problems with calibration sources.}
+  \label{tab:ch23-trouble}
+  \begin{troubletable}
+    No signal from a source & Absorbed before the sensor; source upside down & Remove the lid or foil; check which side is active \\\addlinespace
+    Rate much lower than expected & Source older than you think; wrong distance & Correct with \cref{eq:ch23-decay}; measure the distance \\\addlinespace
+    $^{90}$Sr signal larger than with muons & Low-energy or slanted electrons & Add a collimator; move the trigger closer to the sensor \\\addlinespace
+    X-ray line has a long tail to the left & Charge shared with neighbours, or lost & Look at single-pixel events only \\\addlinespace
+    Laser signal changes during a scan & Laser intensity drifts; focus changes & Reference diode; scan back and forth \\\addlinespace
+    Laser signal vanishes at some positions & Metal reflects the light & Scan in the gaps, or from the back \\\addlinespace
+    Gain from injection and from a source disagree & Capacitor not as nominal, or charge lost in the sensor & Calibrate with two lines; compare channels \\\addlinespace
+    LED gain drifts over hours & LED output changes with temperature & Use the peak spacing; monitor the light \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Choose the signal by the question: injection for every channel, an X-ray line for the absolute gain, $^{90}$Sr or cosmics for MIPs, a laser for position.
+  \item Correct activity for age. $^{55}$Fe loses \SI{22}{\percent} a year.
+  \item $^{55}$Fe gives 1640 electrons in silicon, without Landau fluctuations.
+  \item $^{90}$Sr electrons that pass a sensor and reach a trigger are nearly MIPs, but scatter strongly.
+  \item Infrared light behaves like a MIP, red light tests the field from the surface. The charge from a laser is relative.
+  \item Calibrate the injection against a source, and trust a calibration only when two methods agree.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:src-age}{Old sources}
+A drawer holds a $^{90}$Sr source of \SI{37}{\mega\becquerel} from 2010 and a $^{55}$Fe source of \SI{370}{\mega\becquerel} from 2016. (a) What are their activities at the end of 2026? (b) How many electrons per second does the strontium source emit? (c) How many X-rays per second does the iron source emit?
+\end{exercise}
+
+\begin{exercise}{ex:src-geo}{When is the inverse square good enough}
+A sensor of \SI{1}{\cm\squared} faces a point source. (a) Use \toy{source\_rate.py} or the formula for a disk of the same area, $\tfrac12(1-d/\sqrt{d^2+r^2})$, to find the distance beyond which the simple $S/4\pi d^2$ is wrong by less than \SI{5}{\percent}. (b) Express your answer in units of the sensor's side.
+\end{exercise}
+
+\begin{exercise}{ex:src-compton}{Compton edges}
+Find the Compton edges of the gammas of $^{137}$Cs and $^{60}$Co. A plastic counter shows edges at ADC values of 410 and 960, the latter for the upper of the two cobalt edges. Is the response linear through zero?
+\end{exercise}
+
+\begin{exercise}{ex:src-pmt}{Gain from photon statistics}
+An LED illuminates a PMT. After subtracting the pedestal, the charge has a mean of \SI{2.4}{\pico\coulomb} and a standard deviation of \SI{0.6}{\pico\coulomb}; the pedestal width is negligible. (a) Estimate the number of photoelectrons and the gain. (b) The excess noise factor of the PMT is 1.2, which multiplies the variance. Correct both numbers.
+\end{exercise}
+
+\begin{exercise}{ex:src-inject}{Two lines}
+An amplifier channel is calibrated with injection. The $^{241}$Am line appears at the amplitude of an injection of 1500 nominal units of 10 electrons. (a) What is the true number of electrons per unit? (b) Where do you expect the $^{55}$Fe line? (c) It appears at 160 units. Name two possible reasons.
+\end{exercise}
+
+\begin{exercise}{ex:src-sr}{More material (toy)}
+Run \toy{sr90\_spectrum.py} with \SI{0.5}{\gram\per\cm\squared} of material in front of the trigger. What fraction of the electrons triggers now, and what is their mean energy? Is this better or worse for a MIP measurement, and what does it cost?
+\end{exercise}

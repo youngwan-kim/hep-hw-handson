@@ -1,0 +1,14 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[bkorange!22] (0,0) rectangle (1.2,2.2); \fill[bkblue!14] (1.2,0) rectangle (7.2,2.2);
+  \fill[white] (1.0,0) rectangle (4.9,2.2); \draw[line width=0.7pt] (0,0) rectangle (7.2,2.2);
+  \draw[dashed] (1.0,0)--(1.0,2.2) (4.9,0)--(4.9,2.2); \draw[line width=0.8pt] (1.2,0)--(1.2,2.2);
+  \node[note] at (0.5,2.45) {p$^+$}; \node[note] at (6.0,2.45) {n, undepleted}; \node[note] at (2.95,2.45) {no free charge};
+  \foreach \y in {0.4,0.95,1.5} {\node[font=\scriptsize] at (0.45,\y) {$\circ$}; \node[font=\scriptsize] at (0.75,\y+0.25) {$\circ$};}
+  \foreach \x in {5.3,5.9,6.5} \foreach \y in {0.4,1.0,1.6} \fill[bkred] (\x,\y) circle (1.4pt);
+  \foreach \x in {1.8,2.6,3.4,4.2} \foreach \y in {0.5,1.7} \node[font=\scriptsize,text=bkmuted] at (\x,\y) {$+$};
+  \draw[-{Stealth},bkred,line width=1pt] (2.6,1.1)--(3.6,1.1) node[note,right,text=bkink]{e}; \draw[-{Stealth},bkblue,line width=1pt] (2.4,1.1)--(1.5,1.1) ; \node[note] at (1.36,1.36) {h};
+  \draw[line width=0.7pt] (0,1.1)--(-0.8,1.1) node[note,left]{$-V$}; \draw[line width=0.7pt] (7.2,1.1)--(8.0,1.1) node[note,right]{ground};
+  \draw[-{Stealth}] (0,-2.2)--(7.6,-2.2) node[note,right]{depth}; \draw[-{Stealth}] (0,-2.2)--(0,-0.45) node[note,left]{$|E|$};
+  \draw[bkblue,line width=1.3pt] (0,-2.2)--(1.0,-2.2)--(1.2,-0.75)--(4.9,-2.2)--(7.2,-2.2);
+  \node[note] at (3.8,-1.15) {area $=V$}; \draw[dim] (1.2,-2.45)--(4.9,-2.45) node[note,midway,below]{$w$};
+\end{tikzpicture}

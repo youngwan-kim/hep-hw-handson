@@ -1,0 +1,131 @@
+% !TEX root = ../main.tex
+\chapter{Magnets and muon systems}
+\label{ch:muons}
+
+Choosing the magnet is the largest single decision in the design of a detector, because everything else must fit inside or around it and it cannot be changed later. We treat it together with the muon system, the outermost layer, which in many detectors uses the returning field of the magnet to measure.
+
+% =====================================================================
+\section{Solenoids and toroids}
+\label{sec:ch10-magnets}
+
+Large detectors use solenoids, toroids, or both (\cref{fig:ch10-magnets}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch10-magnets}}
+  \caption{Left: a solenoid with an iron yoke. The field points along the beam and returns through the iron in the opposite direction, so a muon bends first one way and then the other. Right: a toroid. The field runs in circles around the beam, and a muon bends in the plane that contains the beam.}
+  \label{fig:ch10-magnets}
+\end{figure}
+
+A \textbf{solenoid} is a cylindrical coil around the beam. The field inside is strong and uniform, and points along the beam. Particles bend in the transverse plane, where the collision point is known precisely. The field lines must return outside, usually through a thick iron yoke.
+
+A \textbf{toroid} consists of coils arranged in a ring, so that the field runs in circles around the beam. It has no field at the beam itself and needs no iron. A muon bends in the plane that contains the beam, and forward muons are bent just as well as central ones. On the other hand, the field is complicated, and a toroid cannot serve the inner tracker.
+
+The energy stored in a field is considerable:
+\begin{equation}
+  E=\frac{B^2}{2\mu_0}\times\text{volume} .
+  \label{eq:ch10-energy}
+\end{equation}
+The CMS solenoid stores \SI{2.6}{\giga\joule} at its design field of \SI{4}{\tesla}~\cite{PDG2024}. If a spot in the superconductor warms up and loses its superconductivity, this energy turns into heat, and the whole coil follows. Detectors are built to survive such a \emph{quench}: the energy spreads over the coil, and part of it is led into an external resistor.
+
+The same field that measures the particles presses on the coil and pulls at all iron near it. It also changes the drift of charge in sensors (\cref{ch:silicon}) and the gain of photomultipliers (\cref{sec:ch06-pmt}). Detectors are therefore calibrated with the field on. A run taken with the field off is valuable for alignment but of little use for most other purposes.
+
+\paragraph{Where to place the coil.}
+
+A coil placed inside the calorimeter can be small and cheap, but it puts material in front of it. ATLAS made a thin solenoid of only 0.66 radiation lengths and placed it in front of the ECAL. CMS made a coil so large that both calorimeters fit inside. Its thickness no longer spoils the photon measurement, but the space for the calorimeters is limited, which is one reason why the CMS
+hadron calorimeter is thin. \Cref{ch:experiments} follows such chains of consequences through whole detectors.
+
+% =====================================================================
+\section{How to identify a muon}
+\label{sec:ch10-id}
+
+A muon does not shower, and it loses only about \SI{1.5}{\GeV} in a metre of iron, so a charged particle that emerges behind enough material is probably a muon. There are several backgrounds.
+
+\begin{itemize}
+  \item \textbf{Punch-through.} A few secondary particles of a hadronic shower reach the muon chambers. The chance for a hadron to pass seven interaction lengths without any collision is $e^{-7}\approx10^{-3}$. Leaking showers add to this.
+  \item \textbf{Decay in flight.} Pions and kaons decay to muons, $\pi\to\mu\nu$ and $K\to\mu\nu$. The muon is real, but it does not come from the process you are looking for. More absorber does not help; only a short path before the calorimeter does.
+  \item \textbf{Muons in jets.} Decays of $b$ and $c$ hadrons give real muons as well. They are surrounded by other particles and have an impact parameter.
+  \item \textbf{Cosmic rays.} They cross the detector at any time and in any direction, mostly from above.
+\end{itemize}
+
+\begin{example}{kaons that become muons}
+The chance that a particle of mass $m$ and momentum $p$ decays within a length $L$ is
+\[
+  P=1-\exp\left(-\frac{L\,mc}{p\,c\tau}\right) .
+\]
+For a kaon ($c\tau=\SI{3.7}{\metre}$) of \SI{5}{\GeV} in a tracker of \SI{1.1}{\metre}, this is \SI{2.9}{\percent}. For a pion ($c\tau=\SI{7.8}{\metre}$) it is \SI{0.4}{\percent}. The chance falls as $1/p$. At low momentum, decays are more important than punch-through (\cref{fig:ch10-mom}, right). Not every decay gives a good muon candidate, because the track has a kink. In CMS, the measured probability for a pion to pass a tight muon
+selection is about \SI{0.1}{\percent}, and for a kaon \SI{0.3}{\percent}~\cite{CMSMuon}.
+\end{example}
+
+Analyses remove these backgrounds one by one. A good fit and a match between tracker and muon system remove decays in flight. Several muon stations remove punch-through. The impact parameter and \emph{isolation}, the energy found around the muon, remove muons from jets.
+
+% =====================================================================
+\section{Measuring the muon}
+\label{sec:ch10-momentum}
+
+The muon system can also measure momentum, and how well it does so depends on what is between the chambers.
+
+In \textbf{iron}, the muon scatters all the way. As in \cref{eq:ch08-ms}, the ratio of scattering to bending does not depend on momentum. Iron saturates near \SI{1.8}{\tesla}, so nothing can be gained from a stronger field. In about one metre of iron, the resolution cannot be much better than \SI{20}{\percent} at any momentum. This is poor for an analysis but good enough for a trigger.
+
+In \textbf{air}, there is almost no scattering, and the precision of the chambers counts. The ATLAS spectrometer was designed for \SI{10}{\percent} at \SI{1}{\TeV}~\cite{ATLASMDT}. The bend is then only about half a millimetre, over several metres. To use it, the positions of chambers as large as a room must be known to a few tens of micrometres, which is monitored with optical sensors.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/muon_momentum}
+  \caption{Left: momentum resolution of a muon system alone, in \SI{1.2}{\metre} of iron and in air, compared with the tracker of \cref{fig:ch08-fit}. Right: the chance that a kaon or a pion decays inside the tracker, or crosses 7 interaction lengths without a collision. Made with \toy{muon\_momentum.py}.}
+  \label{fig:ch10-mom}
+\end{figure}
+
+In either case, the inner tracker measures ordinary muons best (\cref{fig:ch10-mom}). The muon system contributes to the momentum only above about \SI{200}{\GeV}~\cite{CMSMuon}, where its long lever arm lets the fit use many more metres of bending.
+
+An ntuple therefore contains several types of muon.
+\begin{description}
+  \item[Standalone.] Built from the muon system only. It has poor resolution and many cosmics, but it works even if the inner track is missing, for example when the muon was born far from the beam.
+  \item[Tracker muon.] An inner track that matches at least one piece of track in the muon system. It is efficient at low momentum, but accepts more fakes.
+  \item[Global or combined.] One fit to both. It is the purest, and the most precise at high momentum.
+\end{description}
+
+A very energetic muon is no longer an ideal minimum-ionising particle. Above a few hundred \si{\GeV} in iron it radiates (\cref{sec:ionisation}), and the showers fill the chambers with extra hits, and the fit may choose the wrong ones. Experiments have special fits for this case that leave out disturbed stations. Use the recommended one if your analysis looks at \si{\TeV} muons.
+
+% =====================================================================
+\section{Chambers for two tasks}
+
+Measuring and triggering call for different detectors (\cref{ch:gas}), so both ATLAS and CMS use at least two kinds: drift tubes or strip chambers for a position to about \SI{0.1}{\mm}, and resistive plate chambers for a time of about a nanosecond. The second kind tells which bunch crossing the muon came from. Having two independent systems also allows the efficiency of each to be measured with the other.
+
+\begin{analysisbox}{reading a muon efficiency map}
+The efficiency of a muon selection is measured with $Z\to\mu\mu$ by tag and probe (\cref{ch:signals}). Dips in $\phi$ are usually support structures such as the feet of the detector. Dips in $\eta$ are the gaps between wheels or between barrel and endcap. A dip that appears in one year only is a chamber that failed. Trigger and identification efficiency are lost in \emph{different} places, so there are separate scale factors for each.
+\end{analysisbox}
+
+\begin{benchbox}{working near a magnet}
+You cannot see or hear that a strong magnet is on. Iron tools become projectiles, and pacemakers can fail. Learn the local rules and the marked limits before you enter the area (\cref{ch:before}). Equipment suffers as well: fans, transformers, relays and ordinary power supplies may stop working even in a small stray field. Test them in the field before you rely on them.
+\end{benchbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Solenoids bend in the transverse plane and serve the tracker. Toroids work without iron and reach forward.
+  \item The place of the coil decides how much room the calorimeters have.
+  \item A muon is identified by surviving the absorber. The backgrounds are punch-through, decays in flight, muons in jets and cosmics.
+  \item In iron, scattering limits the momentum measurement at a constant level. In air, chamber precision and alignment count.
+  \item The muon system improves the momentum only at high $p_\mathrm{T}$. Below that, the tracker measures better.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:m-energy}{Stored energy}
+Use \cref{eq:ch10-energy} for a field of \SI{4}{\tesla} in a cylinder of \SI{6}{\metre} diameter and \SI{12.5}{\metre} length. Compare the result with the value quoted for CMS, and with the energy of a lorry of 40 tonnes at \SI{100}{\kilo\metre\per\hour}. Why is your result lower than the quoted one?
+\end{exercise}
+
+\begin{exercise}{ex:m-min}{The softest muon}
+A solenoid of \SI{3.8}{\tesla} has its coil at a radius of \SI{3.0}{\metre}. (a) Below which $p_\mathrm{T}$ does a track curl up before reaching it? (b) The material in front costs about \SI{3}{\GeV}. Which of the two limits counts in the barrel? (c) Why is the momentum limit lower in $p_\mathrm{T}$ in the endcaps?
+\end{exercise}
+
+\begin{exercise}{ex:m-iron}{Iron}
+Using \cref{eq:ch08-ms} with $X_0=\SI{1.76}{\cm}$, find the best resolution of \SI{1}{\metre} of iron at \SI{1.8}{\tesla}. How does it change with three metres? Why do experiments still not use three metres just for this reason?
+\end{exercise}
+
+\begin{exercise}{ex:m-fake}{Counting fakes}
+A sample has \num{e6} events with one isolated pion each and 2000 events with a prompt muon. The probability for a pion to be taken for a muon is \SI{0.1}{\percent}, and real muons pass with \SI{97}{\percent}. What is the purity of the selected muons? Which measurement in data would you use to check the fake rate?
+\end{exercise}

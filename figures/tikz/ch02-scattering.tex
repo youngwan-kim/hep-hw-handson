@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[material] (4,-1) rectangle (5,1.6);
+  \node[note,anchor=south] at (4.5,1.6) {layer, thickness $x$};
+  \fill[bkink] (0,0) circle (2pt) node[note,below=3pt]{true origin};
+  \draw[muon] (0,0)--(4,0);
+  \draw[muon] (4,0)..controls (4.35,0) and (4.65,0.06)..(5,0.16);
+  \draw[muon,-{Stealth}] (5,0.16)--(10,2.06);
+  \draw[neutral] (5,0)--(10,0);
+  \draw[neutral,bkorange] (4.58,0)--(0,-1.75);
+  \draw[dim] (0,-0.75)--(0,-1.7);
+  \node[note,anchor=west,align=left] at (0.25,-0.62) {};
+  \node[note,anchor=east] at (-0.1,-1.2) {$r\,\theta_0$};
+  \draw[dim] (0,0.45)--(4.5,0.45) node[note,midway,above]{$r$};
+  \draw[bkink,line width=0.6pt] (7.2,0) arc (0:20.8:2.6);
+  \node[note] at (7.6,0.52) {$\theta$};
+  \node[note,text=bkorange!80!black,rotate=20.8,anchor=north] at (2.2,-1.0) {track extrapolated back};
+  \node[note,anchor=south east] at (9.9,2.15) {measured direction};
+\end{tikzpicture}

@@ -1,0 +1,11 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]}]
+  \draw[fill=black!3,draw=black!50] (0,0) rectangle (8,4.2);
+  \foreach \x in {1,...,7} \draw[black!15] (\x,0)--(\x,4.2); \foreach \y in {0.7,1.4,...,3.5} \draw[black!15] (0,\y)--(8,\y);
+  \draw[bkblue,thick] (0,3.3)--(1.95,3.3) to[out=-80,in=180] (2.5,0.8) to[out=0,in=185] (4.6,3.2)--(8,3.3);
+  \draw[bkred,dashed] (0,2.6)--(8,2.6); \node[right,bkred] at (8.05,2.6) {trigger level};
+  \fill[bkred] (2.08,2.6) circle (2pt); \draw[->,bkred] (2.75,3.75)--(2.15,2.72); \node[bkred,right] at (2.75,3.8) {falling slope};
+  \draw[->] (2.08,-0.45)--(2.08,-0.05); \node[below] at (2.08,-0.4) {trigger time};
+  \draw[<->] (0,-1.05)--(2.08,-1.05); \node[below] at (1.0,-1.05) {before the trigger};
+  \draw[<->] (10.1,0.8)--(10.1,2.4); \draw[<->] (10.1,2.75)--(10.1,3.3); \node[right] at (10.15,1.5) {pulse height};
+  \draw[dotted] (2.5,0.8)--(10.1,0.8); \node[right] at (10.15,3.1) {margin over noise};
+\end{tikzpicture}

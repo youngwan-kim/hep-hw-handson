@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[line width=1pt,fill=bkblue!5] (0,0) rectangle (10,3.6);
+  \fill[black!60] (4.93,0) rectangle (5.07,3.6); \node[note,above] at (5,3.6) {central cathode, $-$HV};
+  \foreach \x in {0,9.75} \fill[bkorange!60] (\x,0) rectangle (\x+0.25,3.6);
+  \node[note,rotate=90] at (-0.35,1.8) {readout pads}; \node[note,rotate=-90] at (10.35,1.8) {readout pads};
+  \fill[bkink] (5,-0.45) circle (2pt); \draw[black!50,line width=1.5pt] (-0.4,-0.45)--(10.4,-0.45); \node[note,below] at (5,-0.5) {collision point};
+  \draw[charged] (5,-0.45) ..controls (6.0,1.2) and (7.2,2.6)..(8.6,3.6);
+  \foreach \x/\y in {5.72/0.68,6.2/1.36,6.72/2.0,7.3/2.6,7.95/3.16} {\fill[bkred] (\x,\y) circle (1.8pt); \draw[electron,line width=0.7pt,-{Stealth[length=4pt]}] (\x+0.1,\y)--(9.6,\y);}
+  \draw[-{Stealth},line width=0.9pt] (1.2,2.7)--(3.6,2.7) node[note,midway,above]{$\vec E$ and $\vec B$ parallel};
+  \draw[dim] (5.72,0.3)--(9.75,0.3) node[note,midway,fill=bkblue!4,inner sep=1pt]{$z = v_\mathrm{drift}\,t$};
+  \node[note] at (2.45,1.4) {gas};
+\end{tikzpicture}

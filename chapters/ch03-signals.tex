@@ -1,0 +1,295 @@
+% !TEX root = ../main.tex
+\chapter{How a signal forms}
+\label{ch:signals}
+
+\Cref{ch:matter} ended with a particle that has passed through a sensor and left some freed charge behind. Before those few thousand electrons in a block of silicon become a measurement, they must be moved, turned into a current in a wire, and told apart from
+the noise of the electronics. This chapter covers these steps in the form shared by all detectors, and the next four
+apply them to gas, silicon and light.
+
+% =====================================================================
+\section{Moving the charge: drift and diffusion}
+
+A free electron in matter does not accelerate for long before it collides, loses its direction and starts again. In an electric field
+the result is a steady average motion, the \emph{drift velocity}
+\begin{equation}
+  v = \mu E ,
+\end{equation}
+where the \emph{mobility} $\mu$ describes how easily charge moves. In silicon at room temperature, $\mu$ is \SI{1450}{\cm\squared\per\volt\per\second}
+for electrons and \SI{500}{\cm\squared\per\volt\per\second} for holes~\cite{PDG2024}. At high field the collisions become more frequent and the velocity
+levels off, or \emph{saturates}, near \SI{e7}{\cm\per\second}.
+
+The typical speeds in \cref{tab:ch03-drift} set how fast a detector can be.
+
+\begin{table}[ht]
+  \centering
+  \caption{How far charge drifts, and how long it takes. Values derived from~\cite{PDG2024}.}
+  \label{tab:ch03-drift}
+  \small
+  \begin{tabular}{@{}l@{\hspace{1.2em}}l@{\hspace{1.2em}}l@{\hspace{1.2em}}l@{}}
+    \toprule
+    Medium & Carrier & Typical speed & Typical collection time \\
+    \midrule
+    Silicon, \SI{300}{\micro\metre} & electrons & up to \SI{100}{\micro\metre\per\nano\second} & below about \SI{5}{\nano\second} \\
+     & holes & about half as fast & below about \SI{10}{\nano\second} \\
+    Argon gas mixture, \SI{1}{\metre} & electrons & \SI{5}{\cm\per\micro\second} & \SI{20}{\micro\second} \\
+    Any gas, \SI{1}{\metre} & ions & thousands of times slower & tenths of a second \\
+    Liquid argon, \SI{1}{\metre} & electrons & \SI{1.6}{\mm\per\micro\second} & \SI{0.6}{\milli\second} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+While it drifts, the cloud also spreads by \emph{diffusion}, because each electron takes its own random path. As in multiple
+scattering, independent random steps add in quadrature, so the width grows as the square root of the time:
+\begin{equation}
+  \sigma = \sqrt{2Dt} .
+  \label{eq:ch03-diff}
+\end{equation}
+In silicon, the diffusion constant is tied to the mobility by the Einstein relation $D=\mu k_\mathrm{B}T/e$. Putting in the drift time $t=d^2/\mu V$ across a
+thickness $d$, the mobility cancels:
+\begin{equation}
+  \sigma = d\sqrt{\frac{2k_\mathrm{B}T/e}{V}} .
+\end{equation}
+For $d=\SI{300}{\micro\metre}$ and $V=\SI{100}{\volt}$ this is \SI{7}{\micro\metre}. Diffusion blurs the image of a track, but we will see
+in \cref{ch:silicon} that a little blurring helps.
+
+Charge can also be lost on the way. Impurities catch electrons, so the number surviving a drift time $t$ falls as $e^{-t/\tau}$, where $\tau$ is the
+\emph{electron lifetime} of the medium. In silicon the lifetime is long until radiation damages the crystal. In large liquid-argon detectors it is one of the most
+important numbers of the experiment.
+
+\begin{example}{why liquid argon must be so pure}
+In a liquid-argon detector with a drift of \SI{3.6}{\metre} at \SI{1.55}{\milli\metre\per\micro\second}, electrons from the far side need
+\SI{2.3}{\milli\second}. With a lifetime of \SI{3}{\milli\second}, a fraction $e^{-2.3/3}=\SI{46}{\percent}$ arrives. With \SI{10}{\milli\second} it
+is \SI{79}{\percent}. In both cases the charge must be corrected for the drift distance, and an error in the lifetime becomes an error in the
+energy that depends on \emph{position}. Diffusion over the same path gives $\sigma=\sqrt{2\times0.4\times2.3}=\SI{1.4}{\milli\metre}$, with the longitudinal diffusion coefficient
+of \SI{0.4}{\mm\squared\per\milli\second}~\cite{PDG2024}.
+\end{example}
+
+% =====================================================================
+\section{The induced current}
+\label{sec:ch03-ramo}
+
+It is easy to imagine that the charge drifts to the electrode, arrives, and \emph{then} makes a signal. In fact the current flows from the
+moment the charge starts to move, and it stops when the charge arrives.
+
+This follows from electrostatics. A charge near a conductor attracts opposite charge onto its surface. As the charge moves, the attracted charge has to change, and
+it can only do so by flowing through the wire to the amplifier (\cref{fig:ch03-ramo}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.82\textwidth}{!}{\input{figures/tikz/ch03-ramo}}
+  \caption{Two charges drifting between parallel plates. Both induce a current of the same sign in the wire, because both the
+  charge and the direction of motion are opposite.}
+  \label{fig:ch03-ramo}
+\end{figure}
+
+For parallel plates, the current follows from energy conservation. Moving a charge $q$ by $\dd x$ in the field $V/d$ takes energy $q(V/d)\,\dd x$ from the supply, which
+delivers it as $V i\,\dd t$. So
+\begin{equation}
+  i = \frac{q v}{d} .
+  \label{eq:ch03-plates}
+\end{equation}
+The general result is the \emph{Shockley--Ramo theorem}~\cite{PDG2024},
+\begin{equation}
+  i = q\,\vec v\cdot\vec E_\mathrm{w} .
+  \label{eq:ch03-ramo}
+\end{equation}
+Here $\vec E_\mathrm{w}$ is the \emph{weighting field}, which should not be confused with the real field. It describes how strongly a given electrode feels the charge, and it is found by
+setting that electrode to \SI{1}{\volt} and all others to zero. The real field determines where the charge goes and how fast, while the weighting field
+determines how much signal the electrode gets from that motion.
+
+Integrating \cref{eq:ch03-ramo} gives a useful rule: the charge induced on an electrode equals $q$ times the change in its \emph{weighting potential} between the start and end points.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/induced_current}
+  \caption{Left: current from a track crossing a \SI{300}{\micro\metre} silicon pad at \SI{200}{\volt}. The fast electrons and the slow holes
+  contribute equal charge. Right: weighting potential below the centre of an electrode of width $w$ in a sensor of thickness $d$. For a narrow
+  strip, nearly all the signal comes from motion close to it. Made with \toy{induced\_current.py}.}
+  \label{fig:ch03-current}
+\end{figure}
+
+\Cref{fig:ch03-current} shows what this means for real detectors.
+\begin{itemize}
+  \item \textbf{Electrons and holes both contribute.} In a simple pad, with charge spread evenly along the track, each gives half of the total. If the
+        electronics is too quick to wait for the slow part, some signal is lost, which is called \emph{ballistic deficit}.
+  \item \textbf{Small electrodes feel only what happens nearby.} Under a strip one tenth as wide as the sensor is thick, half of the weighting potential is
+        in the last \SI{5}{\percent} of the path. The signal is then made mainly by the carriers drifting \emph{towards} the strip. Designers
+        choose those to be electrons, which are faster and less easily trapped.
+\end{itemize}
+
+Neighbouring electrodes also see a short pulse from a charge that passes them by. It goes up and then down and integrates to zero, but electronics
+that is fast compared with the drift can mistake it for a hit.
+
+% =====================================================================
+\section{Fluctuations and noise}
+\label{sec:ch03-fano}
+
+Even if a particle deposited exactly the same energy $E$ each time, the number of freed charges would vary. On average it is $N=E/w$, where $w$ is the mean energy per
+charge pair: \SI{3.65}{\eV} in silicon, \SI{26}{\eV} in argon gas and \SI{23.6}{\eV} in liquid argon~\cite{PDG2024}.
+
+If every pair were created independently, $N$ would follow Poisson statistics with a spread $\sqrt N$. The real spread is smaller, because the pairs must share a fixed total energy:
+if one collision takes more than usual, less is left for the others. The result is
+\begin{equation}
+  \sigma_N = \sqrt{F N}, \qquad \frac{\sigma_E}{E}=\sqrt{\frac{F w}{E}},
+  \label{eq:ch03-fano}
+\end{equation}
+with the \emph{Fano factor} $F\approx0.1$ for silicon and germanium~\cite{PDG2024}. This sets the best possible resolution of a detector that fully absorbs
+the particle, and it explains why materials with small $w$ are chosen for precise spectroscopy.
+
+\begin{example}{the limit for a silicon X-ray detector}
+Iron-55 emits X-rays of \SI{5.9}{\keV}, a common laboratory standard. In silicon they create $5900/3.65=1620$ pairs, with a spread of
+$\sqrt{0.1\times1620}=13$. The relative resolution is \SI{0.8}{\percent}, or \SI{109}{\eV} full width at half maximum. Electronic noise of only
+10~electrons adds \SI{86}{\eV} in quadrature. Such a detector is limited by statistics only if its electronics is extremely quiet.
+\end{example}
+
+For a particle that passes \emph{through}, the Fano factor hardly matters. The deposited energy itself varies by tens of per cent, following the
+Landau distribution of \cref{sec:landau}. A photon or electron that is fully absorbed gives a peak, whereas a muon
+crossing a thin layer gives a broad, lopsided bump, however good the sensor is.
+
+% =====================================================================
+\paragraph{Noise.}
+
+Even with no particle present, the output of an amplifier fluctuates. We express this \emph{noise} as the charge at the input that would produce
+the same output, called the \emph{equivalent noise charge} or ENC, in electrons. It can then be compared directly with the signal. Three sources dominate.
+\begin{itemize}
+  \item \textbf{Shot noise.} The leakage current $I$ is made of individual charges that arrive at random. In a time $\tau$ there are about $I\tau/e$ of them, so
+        ENC$^2\propto I\tau$.
+  \item \textbf{Thermal noise} of the input transistor. It acts as a small random voltage on the detector capacitance $C$, and a voltage on a capacitance is a charge. Averaging for longer
+        reduces it, so ENC$^2\propto C^2/\tau$.
+  \item \textbf{Flicker noise}, or $1/f$ noise, from charges trapped in the transistor. It also grows with $C$, but does not depend on $\tau$.
+\end{itemize}
+The time $\tau$ over which the electronics averages is called the \emph{shaping time}. A longer $\tau$ reduces thermal noise but increases shot noise, so there is a best value, which
+\cref{ch:electronics} derives. Since two of the three terms grow with $C$, \emph{small capacitance means low noise}, and finely divided detectors are quiet.
+
+\begin{table}[ht]
+  \centering
+  \caption{Typical noise of different detectors~\cite{PDG2024}, compared with a typical signal.}
+  \label{tab:ch03-noise}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Detector & Noise (electrons) & Why \\
+    \midrule
+    Silicon pixel & below 100 & tiny capacitance (about \SI{0.2}{\pico\farad}) \\
+    Silicon strip & about 1000 & \SI{20}{\pico\farad} of strip length \\
+    Micro-pattern gas detector & 1000--1500 & larger pads, but gas gain helps \\
+    Liquid-argon calorimeter cell & about \num{e4} & more than \SI{1}{\nano\farad}, but very large signals \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{For comparison: a MIP in \SI{300}{\micro\metre} of silicon gives \num{23000} electrons, in \SI{1}{\cm} of argon gas about 100.}}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The last line of \cref{tab:ch03-noise} explains a major division between detectors. Silicon gives enough charge to be read out directly, but gas does not, so gas detectors must
+multiply the charge \emph{inside} the detector, before the electronics adds its noise.
+
+% =====================================================================
+\section{Choosing a threshold}
+\label{sec:ch03-threshold}
+
+Most channels in most events contain nothing. To avoid recording them all, each channel reports a \emph{hit} only if its signal passes a threshold. If the threshold is too low, noise makes false hits, and if it is too high, real particles are lost.
+
+For Gaussian noise of width $\sigma_n$, the chance that an empty channel exceeds a threshold $T$ is
+\begin{equation}
+  P_\mathrm{noise}=\tfrac12\,\mathrm{erfc}\!\left(\frac{T}{\sqrt2\,\sigma_n}\right),
+\end{equation}
+which is \num{1.3e-3} at $3\sigma_n$, \num{3e-5} at $4\sigma_n$ and \num{3e-7} at $5\sigma_n$. This \emph{noise occupancy} must be
+multiplied by the number of channels, and a tracker can have tens of millions.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/threshold}
+  \caption{Choosing a threshold for a \SI{300}{\micro\metre} silicon strip with 1000~electrons of noise. In the shaded window the efficiency is
+  above \SI{99}{\percent} and the noise occupancy below \num{e-4}. Made with \toy{threshold.py}.}
+  \label{fig:ch03-threshold}
+\end{figure}
+
+\Cref{fig:ch03-threshold} shows a healthy case: with a signal-to-noise ratio above 20, there is a wide window in which both are fine. If the charge is shared
+equally between two strips, the upper edge falls from \num{19000} to about \num{9000}~electrons. If radiation damage raises the noise to
+\num{3000}, the lower edge climbs to \num{11000}. When the edges meet, no good threshold exists and the detector is at the end of its life.
+
+\begin{benchbox}{what to check on a new channel}
+Three numbers describe a channel: the \emph{pedestal} (its output with no signal), the \emph{noise} (the spread of the pedestal), and the \emph{gain} (output per unit of
+charge). Measure them in this order, since each needs the previous one. \Cref{ch:bringup} gives the procedure, and \cref{ch:noise} helps when the
+noise is larger than it should be.
+\end{benchbox}
+
+\begin{analysisbox}{why the efficiency changes}
+Efficiency depends on everything that moves the signal or the threshold: the angle of the track, where it hits, the temperature, the bias voltage, and the radiation dose so far.
+Because it changes during the year, data--simulation \emph{scale factors} are derived for each running period, and they depend on $p_\mathrm{T}$ and $\eta$. They are usually
+measured by \emph{tag and probe}: one lepton from a $Z$ decay is identified strictly, and the other, selected without using the detector under study, shows whether that detector saw it.
+\end{analysisbox}
+
+% =====================================================================
+\section{Resolution in time and position}
+\label{sec:ch03-time}
+
+A pulse marks the arrival time of a particle when it crosses the threshold. Two effects limit the precision (\cref{fig:ch03-jitter}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch03-jitter}}
+  \caption{Two limits on timing. Noise shifts the crossing point at random. A small pulse crosses later than a large one, even if
+  both started together.}
+  \label{fig:ch03-jitter}
+\end{figure}
+
+\textbf{Jitter} comes from noise. If the pulse rises with slope $\dd S/\dd t$, a noise $\sigma_n$ shifts the crossing by~\cite{PDG2024}
+\begin{equation}
+  \sigma_t = \frac{\sigma_n}{\dd S/\dd t} \approx \frac{t_\mathrm{rise}}{S/\sigma_n} .
+  \label{eq:ch03-jitter}
+\end{equation}
+A rise time of \SI{500}{\pico\second} and a signal-to-noise ratio of 20 give \SI{25}{\pico\second}, so good timing needs signals that are both fast and large.
+
+\textbf{Time walk} comes from the size of the pulse. It is not random, so it can be corrected, either by measuring the pulse height or by triggering at a fixed fraction of it.
+
+% =====================================================================
+\paragraph{Position resolution of a simple detector.}
+
+If a detector is divided into strips of width $p$ and only says which strip was hit, the true position is equally likely anywhere in the strip. The standard deviation of
+a uniform distribution of width $p$ is
+\begin{equation}
+  \sigma_x = \frac{p}{\sqrt{12}} .
+  \label{eq:ch03-sqrt12}
+\end{equation}
+For $p=\SI{100}{\micro\metre}$ this is \SI{29}{\micro\metre}. The same formula applies to muon strips a centimetre wide and to calorimeter cells, whenever the readout only says yes or no. Doing better needs extra
+information, such as how the charge is shared between strips or the time at which it arrives, and the next chapters use both.
+\Cref{ch:tracking} then shows how single-point errors combine into an error on the momentum.
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item A signal is induced by \emph{moving} charge. It starts at once and ends when the charge arrives.
+  \item Small electrodes see mainly the charge that moves close to them.
+  \item Absorbed particles give a peak limited by the Fano factor, while particles that pass through give a Landau.
+  \item Small capacitance means low noise. Noise is quoted in electrons, to compare it with the signal.
+  \item A threshold trades efficiency against noise. The safe window closes as a detector ages.
+  \item Yes-or-no readout gives a resolution of $p/\sqrt{12}$.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:s-induce}{One electron}
+A single electron--hole pair is created in the middle of a \SI{300}{\micro\metre} parallel-plate sensor. The electron moves at \SI{80}{\micro\metre\per\nano\second} and the hole at
+\SI{40}{\micro\metre\per\nano\second}. Find the current from each and the charge induced by each. Repeat for a pair created next to the electrode that collects the electron.
+\end{exercise}
+
+\begin{exercise}{ex:s-gas}{Why gas needs gain}
+A \SI{1}{\cm} argon gap yields about 100 electrons. Your amplifier has 1000~electrons of noise and you want a signal-to-noise ratio of 20. What gas gain do you need?
+\end{exercise}
+
+\begin{exercise}{ex:s-occ}{Noise hits}
+A pixel detector has \num{100} million channels with Gaussian noise. (a) How many noise hits per event do you expect at thresholds of 4 and $5\sigma_n$? (b) A
+collision produces about \num{10000} real hits. Which threshold is acceptable? (c) Why might a real detector have many more noise hits than this?
+\end{exercise}
+
+\begin{exercise}{ex:s-fano}{Silicon against germanium}
+The mean energy per pair is \SI{3.65}{\eV} in silicon and \SI{2.96}{\eV} in germanium, with the same $F=0.1$. Compare the best possible resolution at \SI{1.33}{\MeV}. What is the
+practical disadvantage of the smaller band gap?
+\end{exercise}
+
+\begin{exercise}{ex:s-toy}{Closing the window (toy)}
+Run \toy{threshold.py} with different noise and charge-sharing values, for example \textit{threshold.py 2000 0.5}. At which noise does the safe window close if the charge is shared equally between two strips?
+\end{exercise}

@@ -1,0 +1,595 @@
+% !TEX root = ../main.tex
+\chapter{Particles in matter}
+\label{ch:matter}
+
+A detector can only record what a particle leaves behind. Every track hit, calorimeter cluster and
+trigger decision starts with a particle disturbing the atoms in its path. Once you know how that
+happens, you can say why trackers are thin and calorimeters thick, why the muon chambers sit outside
+everything else, and why an electron is harder to measure than a muon.
+
+This chapter follows four reference particles through material: a muon, an electron, a photon and
+a charged pion. \Cref{fig:ch02-fates} shows where each one ends up in a typical collider
+detector. By the end of the chapter you should be able to explain every line in that figure, and
+estimate most of the distances involved.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch02-fates}}
+  \caption{Four particles in a layered detector. The order of the layers works because each
+  particle type has its own way of losing energy. Dots mark position measurements.}
+  \label{fig:ch02-fates}
+\end{figure}
+
+Two forces matter here. The electromagnetic force acts on atomic electrons and on nuclei, and
+produces the four processes in \cref{fig:ch02-processes}. The strong force acts only on nuclei, and
+only when a hadron comes close enough to touch one. We take the processes one at a time, then put
+them together into showers.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch02-processes}}
+  \caption{The four basic electromagnetic processes. Collisions with light atomic electrons take
+  energy from the particle (a). The heavy nucleus mostly changes directions (b), or
+  provides the field in which electrons radiate and photons convert (c, d).}
+  \label{fig:ch02-processes}
+\end{figure}
+
+% =====================================================================
+\section{Ionisation}
+\label{sec:ionisation}
+
+\subsection{Why the loss goes as \texorpdfstring{$1/\beta^2$}{1/beta squared}}
+
+Take a particle of charge $ze$ and speed $\beta c$ passing an atomic electron at distance $b$, as in
+\cref{fig:ch02-processes}(a). The electron feels a sideways pull for a time of about $2b/\beta c$.
+Adding up the force over the passage gives it a momentum
+\begin{equation}
+  \Delta p = \frac{2z\,r_e m_e c}{\beta\, b},
+\end{equation}
+where $r_e = \SI{2.82}{\femto\metre}$ is the classical electron radius. The energy handed over is
+\begin{equation}
+  \Delta E = \frac{\Delta p^2}{2m_e} = \frac{2 z^2 r_e^2\, m_e c^2}{\beta^2 b^2}.
+  \label{eq:ch02-kick}
+\end{equation}
+This rough estimate already explains a good deal.
+\begin{itemize}
+  \item \textbf{Slow particles lose more}, because they spend longer near each electron. This is the
+        origin of the $1/\beta^2$.
+  \item \textbf{The energy goes to electrons} and hardly at all to nuclei. For the same kick $\Delta p$, the energy
+        $\Delta p^2/2m$ is thousands of times smaller for a heavy nucleus.
+  \item \textbf{The particle's mass does not appear.} Only its charge and speed matter, so a
+        measurement of energy loss is a measurement of speed.
+\end{itemize}
+
+Now sum over all electrons. With $n_e$ electrons per unit volume, the number between $b$ and
+$b+\dd b$ is $2\pi b\, n_e\,\dd b$ per unit length, so
+\begin{equation}
+  -\frac{\dd E}{\dd x} = \frac{4\pi n_e z^2 r_e^2 m_e c^2}{\beta^2}
+  \ln\frac{b_{\max}}{b_{\min}} .
+  \label{eq:ch02-bohr}
+\end{equation}
+The logarithm appears because every range of distance contributes equally: close collisions are
+hard but rare, distant ones soft but common. Its limits need quantum mechanics and
+relativity, but they only enter through a logarithm, so the simple picture is already close.
+
+\subsection{The Bethe equation}
+
+The full treatment replaces the crude limits with physical ones and gives the Bethe
+equation~\cite{PDG2024},
+\begin{equation}
+  \left\langle -\frac{\dd E}{\dd x}\right\rangle =
+  K z^2 \frac{Z}{A}\frac{1}{\beta^2}
+  \left[\frac12 \ln\frac{2m_ec^2\beta^2\gamma^2 W_{\max}}{I^2}-\beta^2-\frac{\delta(\beta\gamma)}{2}\right],
+  \label{eq:ch02-bethe}
+\end{equation}
+with $K = 4\pi N_A r_e^2 m_e c^2 = \SI{0.307}{\MeV\cm\squared\per\mol}$. Here $Z$ and $A$
+describe the material, $I$ is its mean excitation energy (\SI{173}{\eV} for silicon), and
+$W_{\max}$ is the most energy a single electron can receive. The equation holds to a few per cent for
+$0.1\lesssim\beta\gamma\lesssim 1000$.
+
+It is usual to divide out the density and quote \dEdx\ in \si{\MeV\cm\squared\per\gram}. Since
+$Z/A\approx 1/2$ for most materials, the result then barely depends on what the material is.
+Multiply by the density $\rho$ to get \si{\MeV\per\cm}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/bethe}
+  \caption{Mean energy loss of a singly charged particle from \cref{eq:ch02-bethe}. All materials show the same
+  shape: a steep fall, a broad minimum and a slow rise. The rise is larger in a gas than in a
+  solid. Made with \toy{bethe.py}.}
+  \label{fig:ch02-bethe}
+\end{figure}
+
+\Cref{fig:ch02-bethe} has three regions.
+
+\paragraph{The fall.} Below $\beta\gamma\approx 1$ the $1/\beta^2$ factor dominates. A particle that
+slows down loses energy faster, which slows it further, so most of the ionisation is packed into
+the last few centimetres. Liquid-argon neutrino detectors use this end-of-track rise to
+tell a stopping proton from a muon. A muon with \SI{500}{\MeV} of kinetic energy travels
+\SI{2.2}{\m} in liquid argon. It deposits \SI{2.1}{\MeV\per\cm} near the minimum, but about
+\SI{7}{\MeV\per\cm} one centimetre before it stops~\cite{Groom2001}.
+
+\paragraph{The minimum.} Near $\beta\gamma\approx 3$--$4$ the loss reaches a broad minimum of
+1--\SI{2}{\MeV\cm\squared\per\gram}. A particle here is called a \emph{minimum-ionising particle},
+or MIP. Because the curve is so flat, physicists use the word loosely for any relativistic
+particle that only ionises. A MIP is the smallest signal a tracking detector must be able to see, so it
+sets the scale for sensor thickness and electronic noise (\cref{ch:signals,ch:electronics}).
+
+\paragraph{The rise.} At higher energy the particle's electric field flattens and reaches further
+sideways, and $W_{\max}$ grows, so the logarithm increases. The growth stops because the atoms of
+the medium become polarised and screen the field, an effect described by the density term $\delta$ in
+\cref{eq:ch02-bethe}. Screening sets in early in dense materials and late in gases, so gas
+detectors can separate particle types with the relativistic rise and silicon detectors hardly can.
+
+\subsection{The most probable energy loss}
+\label{sec:landau}
+
+The Bethe equation gives an average, but a thin sensor sees one particle at a time, and
+the loss varies a great deal from one to the next. Most collisions transfer very little, but
+from \cref{eq:ch02-kick} the number of collisions with energy transfer $T$ falls only as $1/T^2$.
+Occasionally an electron is struck hard enough to travel visibly on its own. These
+\emph{$\delta$ rays} give the energy-loss distribution a long tail on the high side
+(\cref{fig:ch02-landau}); its idealised form is the Landau distribution.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/landau}
+  \caption{Simulated energy loss of \SI{10}{\GeV} muons in \SI{300}{\micro\metre} of silicon. The
+  mean from the Bethe equation lies far out in the tail, and only about one muon in ten loses more than
+  that. Toy simulation, made with \toy{landau.py}.}
+  \label{fig:ch02-landau}
+\end{figure}
+
+The stable quantity is the \emph{most probable} loss~\cite{Bichsel1988,PDG2024},
+\begin{equation}
+  \Delta_p = \xi\left[\ln\frac{2m_ec^2\beta^2\gamma^2}{I}+\ln\frac{\xi}{I}+0.200-\beta^2-\delta(\beta\gamma)\right],
+  \qquad \xi = \frac{K}{2}\frac{Z}{A}\,z^2\frac{x}{\beta^2},
+  \label{eq:ch02-mpv}
+\end{equation}
+where $x$ is the thickness in \si{\gram\per\cm\squared}. The full width at half maximum is about $4\xi$. In very
+thin layers the true distribution is wider than this, because the binding of electrons in
+atoms can no longer be ignored.
+
+Because $\Delta_p$ contains $\ln\xi$, the most probable loss
+\emph{per unit length} falls slowly as a sensor gets thinner, and a sensor of half the thickness gives
+slightly less than half the signal. The mean, on the other hand, depends on collisions so rare that a normal
+data sample may not contain them. In the toy, the mean of 100 muons is typically
+\SI{117}{\keV}, well below the Bethe value of \SI{151}{\keV}, and it moves around from sample to
+sample.
+
+\begin{example}{how much charge does a MIP leave in silicon?}
+A \SI{300}{\micro\metre} sensor has $x = 0.030\times 2.329 = \SI{0.0699}{\gram\per\cm\squared}$.
+For a \SI{10}{\GeV} muon, $\xi = \SI{5.3}{\keV}$ and \cref{eq:ch02-mpv} gives $\Delta_p =
+\SI{84}{\keV}$. Creating one electron--hole pair in silicon takes \SI{3.65}{\eV} on average, so the
+most probable signal is
+\[
+  \frac{\SI{84}{\keV}}{\SI{3.65}{\eV}} \approx \num{23000}\ \text{pairs} \approx \SI{3.7}{\femto\coulomb}.
+\]
+\Cref{ch:electronics} explains how the front-end electronics picks such a small charge out of the noise.
+\end{example}
+
+\begin{analysisbox}{identifying particles with \dEdx}
+A tracker measures momentum from curvature and speed from ionisation, and the two together give the mass.
+At \SI{500}{\MeV\per\clight}, a kaon's most probable loss in \SI{300}{\micro\metre} of silicon is \SI{132}{\keV}
+against \SI{78}{\keV} for a pion, which is easy to separate. At \SI{1}{\GeV\per\clight} the values are
+86 and \SI{78}{\keV}, while a single layer has a spread (FWHM) of more than \SI{20}{\keV}. Many layers must be
+combined, and above this momentum the method soon fails.
+
+Because of the tail, the \dEdx\ variables in your ntuple are almost never plain averages. Most are
+\emph{truncated means}, which drop the highest readings, or similar estimators that give
+the tail little weight.
+\end{analysisbox}
+
+\subsection{Muons at very high energy}
+
+Muons lose energy almost only by ionisation, which is why they reach the outer chambers. Crossing
+\SI{1.5}{\metre} of iron costs about \SI{1.9}{\GeV}, so a muon below that energy does not arrive and
+every muon system has a momentum threshold.
+
+At very high energy a second mechanism takes over. Muons radiate photons, create
+$e^+e^-$ pairs and interact with nuclei, and these losses grow in proportion to energy
+(\cref{fig:ch02-muonloss}). The two kinds of loss are equal at the \emph{muon critical energy},
+\SI{347}{\GeV} in iron~\cite{PDGmaterials}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/muon_loss}
+  \caption{Mean energy loss of muons in iron. Ionisation is nearly constant, while radiative
+  losses grow with energy and dominate above \SI{347}{\GeV}. Data from the PDG tables~\cite{Groom2001},
+  plotted with \toy{plot\_muon\_loss.py}.}
+  \label{fig:ch02-muonloss}
+\end{figure}
+
+\begin{analysisbox}{TeV muons and missing energy}
+Radiative losses come in large, rare lumps. For a \SI{1}{\TeV} muon crossing \SI{3}{\metre} of iron the
+most probable loss is \SI{8}{\GeV}, but the mean is \SI{23}{\GeV}~\cite{PDG2024}. Some muons therefore start a
+shower in the calorimeter or between the chambers, and the extra hits can confuse the track fit. If the
+muon momentum is mismeasured, the error appears directly as fake missing transverse momentum. Searches for
+heavy resonances in dimuon events use special high-momentum track fits for this reason.
+\end{analysisbox}
+
+% =====================================================================
+\section{Multiple scattering}
+\label{sec:scattering}
+
+Nuclei take little energy from a passing particle, but they do deflect it. Crossing even a thin
+layer, a particle scatters hundreds of times through tiny angles. The directions are random, so the
+deflections add like steps in a random walk: the typical total angle grows as the square root of the number of
+scatters, and therefore as the square root of the thickness.
+
+The projection of the final angle onto a plane is close to a Gaussian with width~\cite{LynchDahl1991,PDG2024}
+\begin{equation}
+  \theta_0 = \frac{\SI{13.6}{\MeV}}{\beta c p}\,z\sqrt{\frac{x}{X_0}}
+  \left[1+0.038\ln\frac{x z^2}{X_0\beta^2}\right].
+  \label{eq:ch02-theta0}
+\end{equation}
+The material enters only through $x/X_0$, its thickness in \emph{radiation lengths}. We define $X_0$
+properly in \cref{sec:brems}. For now, read it as a measure of how strongly the nuclei
+act: large for light materials (\SI{35}{\cm} for beryllium) and small for heavy ones
+(\SI{0.56}{\cm} for lead).
+
+Two factors in \cref{eq:ch02-theta0} shape every tracking detector.
+\begin{itemize}
+  \item \textbf{The factor $1/p$.} Scattering is the main problem for soft tracks and fades away for hard ones.
+  \item \textbf{The factor $\sqrt{x/X_0}$.} Halving the material improves things by only a factor of
+        $\sqrt2$, so trackers fight for every fraction of a per cent of a radiation length.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/multiple_scattering}
+  \caption{Angles of \SI{1}{\GeV\per\clight} pions after \SI{300}{\micro\metre} of silicon, each the sum of
+  about 700 simulated single scatters. The core follows the Gaussian of \cref{eq:ch02-theta0}, but
+  large angles are far more common than a Gaussian predicts. Toy simulation, made with
+  \toy{multiple\_scattering.py}.}
+  \label{fig:ch02-ms}
+\end{figure}
+
+The Gaussian describes only the core. Now and then a particle passes close to a nucleus and is
+deflected strongly in one go. In \cref{fig:ch02-ms} about \SI{2}{\percent} of the pions lie beyond
+$3\theta_0$, where a Gaussian would have \SI{0.3}{\percent}. Track fits that assume Gaussian errors
+therefore see more outliers than they expect.
+
+Scattering does most harm when a track is followed back to where it started, as
+\cref{fig:ch02-scatgeo} and the next example show.
+
+\begin{example}{scattering and the $b$ lifetime}
+A pion leaves the interaction point and crosses a first layer at $r=\SI{3}{\cm}$ with a total
+thickness of $x/X_0=\SI{2}{\percent}$ (beam pipe, sensor, support and cooling). For $\beta c p=\SI{1}{\GeV}$,
+\[
+  \theta_0 = \frac{13.6}{1000}\sqrt{0.02}\,\bigl[1+0.038\ln 0.02\bigr] = \SI{1.6}{\milli\radian},
+  \qquad r\theta_0 \approx \SI{49}{\micro\metre}.
+\]
+A pixel layer can measure a position to about \SI{10}{\micro\metre}, so at this momentum scattering sets
+the precision, not the sensor. At \SI{10}{\GeV} the error falls to about \SI{5}{\micro\metre} and the
+sensor takes over. The displacements that tag $b$ jets are typically a few hundred micrometres,
+so the first layer must be close to the beam and thin (\cref{ch:tracking}).
+\end{example}
+
+\begin{figure}[t]
+  \centering
+  \resizebox{0.68\textwidth}{!}{\input{figures/tikz/ch02-scattering}}
+  \caption{How scattering spoils a vertex measurement. The detector beyond the layer sees only the
+  deflected track. Extrapolated back over the distance $r$, it misses the true origin by
+  about $r\theta_0$. Angles are exaggerated.}
+  \label{fig:ch02-scatgeo}
+\end{figure}
+
+% =====================================================================
+\section{Electrons, photons and showers}
+\label{sec:brems}
+
+\subsection{Bremsstrahlung and the radiation length}
+
+Electrons ionise like any charged particle, but because they are so light they are also easily accelerated by the
+field of a nucleus, and an accelerated charge radiates. The radiated power scales as the square of the
+acceleration, so the energy lost to bremsstrahlung scales as $Z^2/m^2$. For a muon the factor $1/m^2$ is
+$(m_e/m_\mu)^2 \approx 1/\num{43000}$, which is why an electron showers in the first
+centimetres of a calorimeter while a muon of the same energy crosses the whole detector.
+
+The loss is proportional to the energy itself:
+\begin{equation}
+  -\frac{\dd E}{\dd x} = \frac{E}{X_0} \quad\Longrightarrow\quad E(x)=E_0\,e^{-x/X_0}.
+  \label{eq:ch02-x0}
+\end{equation}
+This defines the \emph{radiation length} $X_0$, the distance over which an electron keeps on
+average $1/e$ of its energy. The factor $Z^2$ in the cross-section makes $X_0$ short in heavy materials.
+
+Ionisation loss is nearly constant, while radiation grows with $E$. They become comparable at the
+\emph{critical energy} \Ec. We use Rossi's definition: \Ec\ is the energy at which the ionisation loss over
+one radiation length equals the energy of the electron. For solids it is approximately~\cite{PDG2024}
+\begin{equation}
+  \Ec \approx \frac{\SI{610}{\MeV}}{Z+1.24},
+  \label{eq:ch02-ec}
+\end{equation}
+which gives about \SI{22}{\MeV} for iron and \SI{7}{\MeV} for lead. Above \Ec\ an electron mostly
+radiates; below it, the electron ionises and stops.
+
+\subsection{How photons interact}
+
+Unlike a charged particle, a photon travels unchanged until it interacts, so a beam is attenuated
+exponentially, $I = I_0\,e^{-\mu x}$. Three processes compete (\cref{fig:ch02-photons}).
+\begin{itemize}
+  \item \textbf{Photoelectric absorption.} An atom absorbs the photon and ejects an electron. This
+        dominates at low energy and rises steeply with $Z$. It deposits the full energy in one
+        place, so it produces the sharp peaks used in calibration with radioactive sources.
+  \item \textbf{Compton scattering.} The photon bounces off an electron and keeps part of its
+        energy. The energy seen then varies from event to event, up to a maximum called the Compton
+        edge (\SI{478}{\keV} for the \SI{662}{\keV} line of caesium-137).
+  \item \textbf{Pair production.} Above $2m_ec^2=\SI{1.02}{\MeV}$, the photon can turn into $e^+e^-$ in the field of a
+        nucleus. This dominates at high energy and becomes constant there.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/photon_xsec}
+  \caption{Photon interaction probability in a light and a heavy material. Compton scattering
+  dominates over a wide range in carbon (\SI{30}{\keV} to \SI{26}{\MeV}) but only a narrow one in lead. The steps in the
+  lead curve are the binding energies of inner electrons. Data from NIST XCOM~\cite{XCOM},
+  plotted with \toy{plot\_photon\_xsec.py}.}
+  \label{fig:ch02-photons}
+\end{figure}
+
+Pair production and bremsstrahlung are the same diagram with the particles rearranged, so the same
+length governs both. At high energy a photon's mean free path before converting is
+\begin{equation}
+  \lambda_{\text{pair}} = \tfrac{9}{7}X_0,
+  \qquad
+  P_{\text{conv}}(x) = 1-e^{-\frac79 x/X_0}.
+  \label{eq:ch02-conv}
+\end{equation}
+
+The total in the lead panel has a minimum at about \SI{4}{\MeV}. Photons of a few MeV are the most
+penetrating, with a mean free path of \SI{2.1}{\cm} (nearly \SI{4}{\Xzero}) in lead. They carry energy deep
+into a calorimeter, and they are the reason radiation shielding has to be thick.
+
+For dark-matter searches, low-energy photons are a background. In liquid xenon a
+\SI{1}{\MeV} photon has an attenuation length of about \SI{6}{\cm}, so after \SI{20}{\cm} only
+\SI{3}{\percent} have not yet interacted. A large xenon detector therefore shields its own centre, and
+a \emph{fiducial volume} cut keeps only events from that quiet inner volume.
+
+\begin{analysisbox}{tracker material, conversions and electrons}
+The tracker has to be light, but cables, cooling and supports add up. In the CMS detector of LHC
+Run~1 they reached \SI{1.8}{\Xzero} at $|\eta|\approx1.5$. There, the probability for a photon to convert, or for
+an electron to radiate, before the ECAL is about \SI{85}{\percent}~\cite{CMSPF2017}. You meet this as:
+\begin{itemize}
+  \item \textbf{converted photons} in $H\to\gamma\gamma$ categories, with a wider shower and worse resolution;
+  \item \textbf{electron energy tails}, because radiated photons land away from the electron and
+        must be collected into a \emph{supercluster};
+  \item \textbf{fake electrons} from $\gamma\to e^+e^-$, reduced by requiring a hit in the innermost layer;
+  \item \textbf{efficiencies that depend on $\eta$} and follow the material map.
+\end{itemize}
+\end{analysisbox}
+
+% =====================================================================
+\subsection{Electromagnetic showers}\label{sec:emshower}
+
+\paragraph{A simple model.}
+
+When the two processes alternate, the result is a \emph{shower}: a high-energy electron radiates a photon, the photon makes a pair, and
+each member of the pair radiates again. Heitler's simple model says that
+after each generation, roughly one radiation length, the number of particles doubles and the energy of
+each one halves (\cref{fig:ch02-heitler}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\input{figures/tikz/ch02-heitler}}
+  \caption{Heitler's model of a shower. Multiplication stops when the energy per particle
+  falls to the critical energy, so the depth grows only with the logarithm of $E_0$.}
+  \label{fig:ch02-heitler}
+\end{figure}
+
+Multiplication stops when the energy per particle reaches \Ec, because below that electrons ionise
+instead of radiating. Two results follow, and electromagnetic calorimetry is built on them:
+\begin{equation}
+  N_{\max}\approx\frac{E_0}{\Ec}, \qquad t_{\max}\propto\ln\frac{E_0}{\Ec}.
+  \label{eq:ch02-heitler}
+\end{equation}
+The number of particles is \emph{proportional to the energy}, so counting them, through the light
+or charge they produce, measures the energy. The depth grows only \emph{logarithmically}, so one
+compact calorimeter can serve from \SI{1}{\GeV} to \SI{1}{\TeV}. Counting statistics also suggest
+how the resolution behaves: $\sigma_E/E\sim1/\sqrt{N}\propto1/\sqrt{E}$. \Cref{ch:calo} makes this precise.
+
+\paragraph{Realistic profiles.}
+
+Simulations show that the average energy deposit with depth $t=x/X_0$ follows a gamma distribution,
+with its maximum at~\cite{PDG2024}
+\begin{equation}
+  t_{\max} = \ln\frac{E_0}{\Ec} + C, \qquad
+  C = \begin{cases} -0.5 & \text{electrons}\\ +0.5 & \text{photons.}\end{cases}
+  \label{eq:ch02-tmax}
+\end{equation}
+Photon showers start later because the photon must convert first. Individual showers differ a lot
+from the average (\cref{fig:ch02-emshower}), mostly because the first interaction happens at a random depth.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/em_shower}
+  \caption{Energy deposited against depth by \SI{10}{\GeV} electrons in lead. Single showers (thin
+  lines) fluctuate strongly about the average. The toy ignores the sideways spread of particles, so its
+  showers are somewhat too long. The dashed curve uses \cref{eq:ch02-tmax} and a shape
+  averaged over materials. Made with \toy{em\_shower.py}.}
+  \label{fig:ch02-emshower}
+\end{figure}
+
+Sideways, a shower spreads mainly because low-energy electrons scatter. The scale is the
+\emph{Molière radius},
+\begin{equation}
+  \RM = X_0\,\frac{\SI{21}{\MeV}}{\Ec}.
+  \label{eq:ch02-moliere}
+\end{equation}
+On average \SI{90}{\percent} of the energy lies within a cylinder of radius \RM, and about
+\SI{99}{\percent} within $3.5\RM$. This width sets the sensible cell size. Cells much larger than \RM\
+cannot separate nearby showers, while cells of about this size share each shower
+between neighbours, which locates it to much better than one cell.
+
+\begin{example}{sizing a crystal calorimeter}
+Lead tungstate (PbWO$_4$) has $X_0=\SI{0.89}{\cm}$, $\Ec=\SI{9.6}{\MeV}$ and $\RM=\SI{2.0}{\cm}$. For a
+\SI{50}{\GeV} photon,
+\[
+  t_{\max} = \ln\frac{50\,000}{9.64}+0.5 = 9.1 \quad\Rightarrow\quad
+  \text{shower maximum at } 9.1\times\SI{0.89}{\cm}\approx\SI{8}{\cm}.
+\]
+CMS uses barrel crystals \SI{23}{\cm} long, or \SI{25.8}{\Xzero}~\cite{CMSPF2017}. Integrating the
+gamma distribution beyond that depth gives an average leakage below \SI{1}{\percent}. The front face
+of a crystal is about \SI{2.2}{\cm} wide, close to one Molière radius, as the argument above suggests.
+\end{example}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch02-argon-gap}}
+  \caption{Electrons and photons in a liquid-argon neutrino detector. An electron shower starts at the
+  neutrino vertex with the ionisation of one particle. A photon first leaves a gap, then starts with two.}
+  \label{fig:ch02-argongap}
+\end{figure}
+
+The same physics is used in neutrino detectors. Experiments looking for $\nu_\mu\to\nu_e$
+oscillations must tell the single electron of a $\nu_e$ interaction from photons produced by $\pi^0$ decay. In
+liquid argon, with $X_0=\SI{14}{\cm}$, a photon usually travels several centimetres before converting, and the
+converted pair ionises twice as much as one electron. Both handles in \cref{fig:ch02-argongap}, the gap
+and the first few centimetres of \dEdx, have been demonstrated on neutrino data~\cite{ArgoNeuT2017}.
+
+% =====================================================================
+\section{Hadrons}
+\label{sec:hadrons}
+
+A charged pion ionises like a muon, but it also feels the strong force, and when it meets a
+nucleus it may break it up and produce new hadrons. The mean distance between such collisions is
+the \emph{nuclear interaction length} \lamI. For pions it is somewhat longer than the standard
+tabulated value, which refers to nucleons.
+
+The strong force has a short range, so the cross-section is roughly the geometric size of the nucleus. It
+grows only as about $A^{2/3}$, much more slowly than the $Z^2$ of electromagnetic radiation. In heavy
+materials \lamI\ is therefore far longer than $X_0$ (\cref{fig:ch02-lengths}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/length_scales}
+  \caption{Radiation length and interaction length in common detector materials. The ratio on the right
+  grows with atomic number. A high ratio separates electrons from hadrons, so ECALs use
+  heavy materials. Data from the PDG~\cite{PDGmaterials}, plotted with \toy{plot\_length\_scales.py}.}
+  \label{fig:ch02-lengths}
+\end{figure}
+
+Detectors have two calorimeters because of this difference. An ECAL of 25 radiation lengths made from lead tungstate
+is only about one interaction length deep. It absorbs electrons and photons completely, while a hadron
+normally deposits a good part of its energy in the HCAL behind it. The separation is not clean: at CMS about two thirds of hadrons start to shower already inside the ECAL~\cite{CMSPF2017}, as
+$1-e^{-1}=\SI{63}{\percent}$ predicts.
+
+\paragraph{Hadronic showers.} Several things make a hadronic shower (\cref{fig:ch02-hadron}) harder to measure than an electromagnetic one.
+
+\begin{itemize}
+  \item \textbf{Two showers in one.} Neutral pions decay at once to photons, which shower
+        electromagnetically. The electromagnetic fraction grows on average with energy and varies strongly between showers.
+  \item \textbf{Invisible energy.} Breaking up nuclei uses energy that never becomes a signal. It
+        amounts to 20--\SI{40}{\percent} of the hadronic energy~\cite{PDG2024}.
+  \item \textbf{Few particles.} The number of energetic secondaries is small, so the random
+        fluctuations are large.
+\end{itemize}
+Most calorimeters respond more strongly to the electromagnetic part than to the hadronic part, so two
+pions of the same energy can give quite different signals. \Cref{ch:calo} shows how designers deal with
+this, and why jets are now measured by combining the calorimeters with the tracker.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch02-hadron}}
+  \caption{A hadronic shower. Each $\pi^0$ starts a compact electromagnetic shower. The rest
+  of the energy goes to a few hadrons, to neutrons and to breaking up nuclei. How it is shared changes
+  from shower to shower.}
+  \label{fig:ch02-hadron}
+\end{figure}
+
+\begin{analysisbox}{hadrons that look like something else}
+\textbf{Punch-through:} a hadron has a probability $e^{-L/\lamI}$ of crossing a depth $L$ without
+interacting. After ten interaction lengths that is \num{5e-5}, but hadrons are so much more common than prompt muons
+that a few fakes remain, joined by shower fragments that leak out of the back.
+
+\textbf{Fake electrons:} if a charged pion produces an energetic $\pi^0$ in its first collision, nearly all
+its energy can end up in the ECAL. With a track pointing at it, the result looks like an electron. Shower-shape and $H/E$
+cuts are designed against this case.
+\end{analysisbox}
+
+\paragraph{Neutrons and neutrinos.}
+
+\textbf{Neutrons} do not ionise. Fast ones share their
+energy in elastic collisions, most efficiently with light nuclei, so hydrogen-rich materials are
+used both to detect and to stop them. Slow ones are captured by nuclei, microseconds or more later, and the
+capture releases photons. \textbf{Neutrinos} interact only weakly. A collider
+detector infers them from missing transverse momentum, and neutrino experiments make up for the
+tiny cross-section with a very large mass and an intense source.
+
+% =====================================================================
+\section{Reading a detector through its materials}
+
+\Cref{tab:ch02-summary} collects what each reference particle does, and the order of layers in \cref{fig:ch02-fates}
+follows from it. The tracker comes first and must be
+thin, so that particles leave it undisturbed. It is followed by a heavy, short ECAL and an HCAL many
+interaction lengths deep, and the muon system sits behind enough material to stop the rest.
+
+\begin{table}[ht]
+  \centering
+  \caption{The reference particles in matter.}
+  \label{tab:ch02-summary}
+  \small
+  \begin{tabular}{@{}lllp{6.1cm}@{}}
+    \toprule
+    Particle & Main process & Length scale & What the detector sees \\
+    \midrule
+    Muon & ionisation & metres of iron & track everywhere; small, steady deposits \\
+    Electron & bremsstrahlung & $X_0$ & track, then a compact ECAL shower \\
+    Photon & pair production & $\tfrac97X_0$ & no track; compact ECAL shower \\
+    Charged pion & nuclear collisions & \lamI & track, then a broad, mostly HCAL shower \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Ionisation depends on the speed and charge of a particle but not on its mass. It has a broad minimum of
+        1--\SI{2}{\MeV\cm\squared\per\gram}, the MIP.
+  \item Energy loss in a thin layer has a long tail, so use the most probable value.
+  \item Multiple scattering goes as $\sqrt{x/X_0}/p$ and limits the precision for soft tracks.
+  \item Electrons and photons shower on the scale of $X_0$. Particle number grows
+        as $E$, depth as $\ln E$.
+  \item Hadrons shower on the longer scale \lamI, with large fluctuations.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+Material constants are in \cref{tab:materials}. Solutions start on page~\pageref{app:solutions}.
+
+\begin{exercise}{ex:muonthreshold}{Reaching the muon chambers}
+A muon crosses \SI{23}{\cm} of PbWO$_4$ and then \SI{1.0}{\metre} of copper. Treating it as minimum-ionising
+throughout, how much energy does it lose? Is the true value higher or lower?
+\end{exercise}
+
+\begin{exercise}{ex:lowhighz}{Choosing materials}
+Beam pipes near the interaction point are made of beryllium, while ECAL absorbers are often lead
+or tungsten. Explain both choices using $X_0$ and \lamI. Why would a lead HCAL not be ten times shorter than an iron one?
+\end{exercise}
+
+\begin{exercise}{ex:layers}{Adding up layers}
+A track with $\beta cp=\SI{1}{\GeV}$ crosses ten layers of \SI{2}{\percent} of a radiation length each.
+(a) Compute $\theta_0$ for one layer and add ten of them in quadrature. (b) Apply
+\cref{eq:ch02-theta0} once to the total thickness. Which is right, and why do they differ?
+\end{exercise}
+
+\begin{exercise}{ex:conversions}{Losing photons in \texorpdfstring{$H\to\gamma\gamma$}{H to gamma gamma}}
+Both photons cross \SI{0.4}{\Xzero} of tracker. What fraction of events has no conversion? What does this become
+if an upgrade halves the material?
+\end{exercise}
+
+\begin{exercise}{ex:depth}{One calorimeter for all energies}
+How much deeper, in centimetres of PbWO$_4$, is the shower maximum of a \SI{1}{\TeV} electron than that of a
+\SI{1}{\GeV} electron? What does this say about the cost of going to higher energy?
+\end{exercise}
+
+\begin{exercise}{ex:thin}{Thinner sensors (toy)}
+Run \toy{landau.py} for sensors of 100, 300 and \SI{1000}{\micro\metre}. (a) How does the most probable loss
+per micrometre change? (b) Compare the relative width, FWHM divided by the most probable loss. (c) New
+detectors often use sensors of 100--\SI{150}{\micro\metre}. What do they give up, and what must the
+electronics do to make up for it?
+\end{exercise}

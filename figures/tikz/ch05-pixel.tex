@@ -1,0 +1,19 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \begin{scope}
+    \node[note] at (2.6,4.25) {hybrid};
+    \draw[material,fill=bkorange!15] (0,2.6) rectangle (5.2,3.7); \node[note] at (2.6,3.3) {readout chip};
+    \draw[material,fill=bkblue!7] (0,0.2) rectangle (5.2,2.0); \node[note] at (3.5,1.0) {sensor, depleted};
+    \foreach \x in {0.4,1.4,2.4,3.4,4.4} {\shade[ball color=black!40] (\x+0.2,2.3) circle (0.29); \fill[bkred!50] (\x,1.85) rectangle (\x+0.4,2.0); \fill[bkink!80] (\x,2.6) rectangle (\x+0.4,2.7);}
+    \node[note,anchor=west] at (5.3,2.3) {bumps};
+    \draw[charged,-{Stealth}] (1.2,4.1)--(1.7,-0.2);
+  \end{scope}
+  \begin{scope}[xshift=7.6cm]
+    \node[note] at (2.6,4.25) {monolithic};
+    \draw[material,fill=bkblue!7] (0,1.4) rectangle (5.2,2.9);
+    \fill[bkorange!25] (0,2.55) rectangle (5.2,2.9); \draw[black!30] (0,2.55)--(5.2,2.55);
+    \foreach \x in {0.4,1.4,2.4,3.4,4.4} \fill[bkred!50] (\x,2.55) rectangle (\x+0.35,2.9);
+    \node[note] at (3.4,1.95) {sensing layer}; 
+    \draw[charged,-{Stealth}] (1.2,4.1)--(1.65,0.4);
+    \node[note,anchor=west,align=left] at (5.3,2.75) {electronics and\\electrodes};
+  \end{scope}
+\end{tikzpicture}

@@ -1,0 +1,398 @@
+% !TEX root = ../main.tex
+\chapter{Bringing up a readout}
+\label{ch:bringup}
+
+You have a new module, a readout board and a computer. You connect everything and start the program, and either nothing comes out or the data make no sense. The fault can be anywhere in the chain of \cref{fig:ch21-chain}.
+
+A lot of time is lost at this stage, often by jumping ahead, for example by looking for cosmic muons before checking that the clock arrives. This chapter gives an order of checks in which every step relies only on what has been tested before. The same order works for a strip module, a pixel chip, a
+SiPM readout board or a drift-chamber card.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch21-chain}}
+  \caption{A typical readout. Data travel to the right, clock and commands to the left. Any of the links can be the one that fails.}
+  \label{fig:ch21-chain}
+\end{figure}
+
+% =====================================================================
+\section{The order of checks}
+\label{sec:ch21-ladder}
+
+\Cref{fig:ch21-ladder} shows the nine steps, each with a question and an expected answer. If the answer is wrong, solve that problem before you go on, because a fault on step~2 will produce confusing symptoms on every step above.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.86\textwidth}{!}{\input{figures/tikz/ch21-ladder}}
+  \caption{The order of checks. Start at the bottom.}
+  \label{fig:ch21-ladder}
+\end{figure}
+
+\textbf{Keep a working reference.} If one module is known to work, test the setup with it first. If the reference works and the new module does not, the fault is in the module. If neither works, it is in the setup.
+
+\textbf{Use the configuration that worked.} A modern chip has hundreds of registers, and one wrong value can stop it from responding. Begin from a file used by someone else for the same chip and the same software version. Change values only when you know why, and keep each version.
+
+% =====================================================================
+\section{Power, clock and commands}
+\label{sec:ch21-power}
+
+\begin{procedure}{first power}
+\begin{steps}
+  \item \textbf{Inspect.} Check jumpers, connectors and the orientation of every cable against a photograph of a working setup. Use the precautions of \cref{sec:ch15-esd}.
+  \item \textbf{Measure resistances} with the power off: each supply line to ground.
+        \expectnote{at least some ohms to kilo-ohms, similar to the reference module.}
+        \otherwise{below an ohm there is a short. Do not apply power.}
+  \item \textbf{Set the supply before connecting:} output voltage, current limit a little above the expected value, overvoltage protection.
+  \item \textbf{Check the voltage} at the end of the cable with a multimeter, then switch off.
+  \item \textbf{Connect and switch on.} Watch the current, with a finger at the switch.
+        \expectnote{the value given in the manual for an unconfigured chip.}
+        \otherwise{at the current limit, switch off at once. Near zero, look for an open connector, a fuse, or an enable signal.}
+  \item \textbf{Measure the voltage on the module}, not at the supply (\cref{ch:power}).
+  \item \textbf{Check the temperature} after one minute, with a sensor or an infrared thermometer. Never with a fingertip near bonds.
+\end{steps}
+\end{procedure}
+
+Know the expected values in advance. As an example, the documentation of the RD53A pixel chip asks for \SI{1.8}{\volt} and tells the user to expect about \SI{0.5}{\ampere} after switching on. It also warns that a wrong jumper together with too much voltage may kill the chip~\cite{YARR}. Write such values in the logbook \emph{before} you switch on.
+
+Many modules need cooling even for a short test. If the current looks right but climbs steadily, the chip is heating up. Switch off and improve the cooling.
+
+% =====================================================================
+\paragraph{Clock and commands.}
+
+Every digital chip needs a clock. A missing clock is easy to overlook, because the chip then only draws a little less current than normal and does nothing.
+
+After power, try to \emph{write} a register and \emph{read it back}. If this short test succeeds, power, clock, command line, address and the return path all work.
+
+\begin{itemize}
+  \item \textbf{Reads back correctly:} go on.
+  \item \textbf{Always reads 0 or always 1:} no answer. The line is not connected, or the address is wrong. On modules with several chips, each chip has an address fixed by wire bonds, and it must agree with the configuration file~\cite{YARR}.
+  \item \textbf{Sometimes wrong:} a timing or signal-quality problem. Do not just repeat the command until it works, but go to \cref{sec:ch21-link}.
+  \item \textbf{No way to read back.} Some chips do not allow it. Then change a register that affects the current. CMS used exactly this in the test of its pixel modules: if the analogue current follows the setting, the chip is receiving commands. Each chip was then set to its nominal \SI{24}{\milli\ampere}~\cite{CMSPixel}.
+\end{itemize}
+
+If nothing answers, use the oscilloscope. Look at the clock \emph{at the module}, with a differential probe, then at the command line while the software sends. Compare height and shape with the reference.
+
+% =====================================================================
+\section{The data link}
+\label{sec:ch21-link}
+
+Data come as a fast stream of bits. The receiver must look at the line at the right moment, in the middle of each bit. Between bits the line is changing, and the result is random.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/link_scan}
+  \caption{A link of \SI{160}{\mega\bit\per\second}. Left: many bits drawn on top of each other form an \emph{eye}, and its open middle is the best place to sample. Right: the number of errors while the sampling moment is moved. Made with \toy{link\_scan.py}.}
+  \label{fig:ch21-link}
+\end{figure}
+
+\Cref{fig:ch21-link} shows the two standard tools. The \emph{eye diagram} on the scope shows the quality of the signal. Jitter closes the eye from the sides, and loss closes it from above and below. The \emph{delay scan} uses the receiver itself. Move the sampling moment in small steps, count errors at each, and
+\textbf{choose the middle of the good region}, not the first value that works, because the edge drifts with temperature.
+
+This works for commands too. CMS adjusted the phase of its programming signals in steps of \SI{0.5}{\ns}. The good region was 6--\SI{8}{\ns} wide, and the middle was used~\cite{CMSPixel}.
+
+\paragraph{Bit error rate.}
+
+A link is described by its \emph{bit error rate}. To measure it, the sender produces a known pseudo-random pattern and the receiver compares. If you see no error in $n$ bits, the rate is below
+\begin{equation}
+  \mathrm{BER}<\frac{3}{n}\quad\text{at \SI{95}{\percent} confidence},
+  \label{eq:ch21-ber}
+\end{equation}
+because the Poisson probability of seeing nothing when three are expected is $e^{-3}=\SI{5}{\percent}$~\cite{UNHBER}. The same rule gives a limit of three events in a search without background.
+
+\begin{example}{how long must the test run?}
+To show that the rate is below \num{e-9} takes \num{3e9} bits. At \SI{160}{\mega\bit\per\second} this is \SI{19}{\second}. For \num{e-12} it is \num{3e12} bits, or more than five hours. At \SI{1.28}{\giga\bit\per\second} it is still 39~minutes.
+
+At a rate of \num{e-12} and \SI{1.28}{\giga\bit\per\second}, one error comes every 13~minutes on average. An experiment with ten thousand such links has 13 errors per second. The format must therefore be able to detect errors and recover.
+\end{example}
+
+If the eye is closed, suspect the cable first. In a test of RD53A chips at \SI{1.28}{\giga\bit\per\second}, two of three readout systems worked with a cable loss of \SI{6}{\decibel} and failed at \SI{12}{\decibel} \cite{YARRtalk}. A shorter or better cable often helps more than any change of settings.
+
+% =====================================================================
+\section{Testing every channel}
+\label{sec:ch21-scans}
+
+Almost every front-end chip can test itself with a fake signal, which can be injected either before the amplifier or behind the discriminator (\cref{fig:ch21-inject}). Comparing the two shows where a fault is.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.98\textwidth}{!}{\input{figures/tikz/ch21-inject}}
+  \caption{One channel of a front-end chip with its test inputs. A step $\Delta V$ on a small capacitor sends the charge $C_\mathrm{inj}\Delta V$ through the complete analogue chain. The digital test tells the logic that there was a hit, without using the amplifier.}
+  \label{fig:ch21-inject}
+\end{figure}
+
+\begin{itemize}
+  \item The \textbf{digital scan} sends, say, 100 fake hits behind the discriminator and counts how many come back.
+        Each channel must return exactly 100. This tests the logic, the buffers, the link and the software, but not the amplifier.
+  \item The \textbf{analogue scan} injects 100 charges well above threshold into each amplifier. Again each channel should return 100. Channels that pass the digital but fail the analogue scan have a broken amplifier, or a threshold that is far off.
+\end{itemize}
+
+\paragraph{Masks.} Not all channels are injected at once. The scan uses a \emph{mask} that enables a few channels far apart, then the next few, until all are done. Injecting into everything at once would draw a burst of current and overload the readout, and healthy channels would look dead.
+
+\paragraph{Look at the map.} Always draw the result as a picture of the detector. A single dead channel matters little, but a dead column, a dead block of 128, or a pattern that repeats with the mask points to an element that these channels share.
+
+% =====================================================================
+\section{Pedestals, thresholds and noise}
+\label{sec:ch21-threshold}
+
+\paragraph{Systems with an ADC.}
+
+Take a few thousand events with a random trigger and no signal. The mean of each channel is its pedestal, and the standard deviation is its noise. Then correct for common mode (\cref{sec:ch20-cm}). Plot both against the channel number. You should see a smooth band. A single channel outside it is a fault of this channel, and a step at a chip boundary is a difference between chips.
+
+Finally inject known charges of several sizes and plot the output. The slope is the gain. It should be a straight line until the amplifier saturates.
+
+\paragraph{Systems with a threshold.}
+
+A chip with binary output shows no pulse height, so the noise must be found indirectly, by a \emph{threshold scan}. Inject a charge many times, count the hits, and increase the charge step by step.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/scurve}
+  \caption{A simulated threshold scan. Left: the fraction of hits against the charge, for three channels. Right: thresholds of all channels before and after trimming. Made with \toy{scurve.py}.}
+  \label{fig:ch21-scurve}
+\end{figure}
+
+Without noise the fraction would jump from 0 to 1 at the threshold. Noise smears the step into an \emph{S-curve}, which is the integral of a Gaussian. The charge at \SI{50}{\percent} is the threshold and the width is the noise, so one scan gives you both numbers for each channel, in electrons. The turn-on curve of a trigger (\cref{sec:ch12-turnon}) is described by the same mathematics.
+
+\Cref{fig:ch21-scurve} shows how faults look. A \textbf{noisy} channel has a flat S-curve. A channel with \emph{too little} noise is also suspicious: it has lost its connection to the sensor, so its amplifier sees less capacitance (\cref{sec:ch11-noise}). Broken bonds and missing bumps are found in this way.
+
+\begin{example}{what is the injected charge?}
+The software sets a step in DAC units, which you want to convert to electrons. Suppose that one unit is \SI{0.2}{\milli\volt} and $C_\mathrm{inj}=\SI{8}{\femto\farad}$. A setting of 150 gives $\SI{8}{\femto\farad}\times\SI{30}{\milli\volt}=\SI{0.24}{\femto\coulomb}$, or 1500~electrons.
+
+The capacitor is tiny and known only to several per cent, so all electrons on your axis carry this error. To do better, use X-rays of known energy. A photon of \SI{5.9}{\keV} from $^{55}$Fe makes 1600~electrons in silicon.
+\end{example}
+
+\paragraph{Trimming.}
+
+In a chip with one common threshold, the individual values of the channels spread by some hundred electrons. To equalise them, each channel has a small DAC of its own, the \emph{trim}. In a test of one pixel chip for CMS, the spread fell from 424 to 62~electrons at a threshold of about 3000~\cite{CMSFE}.
+
+Tuning is done in steps that refine each other: first the global threshold, so that the average is right, then the trim of each channel, then a fine step, and finally a threshold scan \emph{to verify}~\cite{YARR}. Go down in stages, for example first to 2000 and then to 1000~electrons. If you start too low, there are so many noise hits that the chip cannot be tuned at all.
+
+\paragraph{Noise occupancy.}
+
+With the threshold set, send many triggers without any injection and count the hits. The fraction of hits per channel and trigger is the \emph{noise occupancy}. For Gaussian noise it depends only on the ratio of threshold to noise: \num{3e-5} at 4, \num{3e-7} at 5, and \num{e-9} at 6 standard deviations, counting one side (\cref{sec:ch03-threshold}).
+
+A few channels will always be much worse. They are \emph{masked}, which means switched off. CMS masked pixels that fired in more than \SI{0.1}{\percent} of events, less than \SI{0.01}{\percent} of all, and kept the rest below \num{e-6}~\cite{CMSPixel}. Keep the list of masked channels and compare it from day to day. If it grows, something is degrading.
+
+\begin{procedure}{from a silent chip to a tuned one}
+\begin{steps}
+  \item \textbf{Load the standard configuration} with a high threshold.
+  \item \textbf{Run a digital scan}, with all masks reset.
+        \expectnote{every channel returns all injections.}
+        \otherwise{if nearly all are wrong, go back to the link. If a block is wrong, check its settings.}
+  \item \textbf{Run an analogue scan} with a large charge.
+        \expectnote{almost every channel returns all injections.}
+  \item \textbf{Run a threshold scan.} Plot the map and the histogram of both threshold and noise.
+        \expectnote{one clear peak in each.}
+        \otherwise{two peaks mean two groups of channels; find out what they have in common.}
+  \item \textbf{Trim} to a comfortable threshold, and repeat the scan.
+        \expectnote{the same mean, a much narrower peak, unchanged noise.}
+  \item \textbf{Measure the noise occupancy} and mask the worst channels.
+  \item \textbf{Lower the threshold} in stages. Repeat steps 4 to 6 until the noise occupancy reaches your limit, then go back one stage.
+  \item \textbf{Save} configuration, masks, plots, temperature and supply currents together.
+\end{steps}
+\end{procedure}
+
+% =====================================================================
+\section{Adding the sensor and timing in}
+\label{sec:ch21-bias}
+
+So far the sensor needed no bias. Now ramp it as described in \cref{ch:power}, with a close look at the current. Then repeat the noise measurement at several voltages.
+
+This tests the complete module. In silicon, the capacitance falls as the sensor depletes, and the noise falls with it. If the noise drops with voltage and becomes flat near the expected depletion voltage, then bias, sensor, bonds and amplifiers all work. If the noise does not change at all, the bias does not reach the sensor. If it rises again at high voltage,
+leakage or small discharges have begun.
+
+% =====================================================================
+\paragraph{Timing in.}
+
+Data wait in a pipeline until the trigger arrives (\cref{sec:ch12-levels}). The trigger is always late by the same time, the \emph{latency}, and the chip must be told how many cells to look back. If the number is wrong, you read out the wrong moment and find empty events. This is the most common reason why a working detector seems to see nothing.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/timing_scan}
+  \caption{Timing in. Left: coincidences of two counters while a delay is added to one. Wide pulses give a flat top. Right: hits against the latency setting of a pipeline. If the clock phase is badly chosen, the hits are shared between two cells. Made with \toy{timing\_scan.py}.}
+  \label{fig:ch21-timing}
+\end{figure}
+
+The right setting is found by a scan (\cref{fig:ch21-timing}), first in coarse and then in fine steps.
+\begin{itemize}
+  \item \textbf{Latency}, in steps of one clock period. First estimate it: add up cables at \SI{5}{\ns\per\metre}, electronics and trigger logic. Then scan around this value. One setting shows hits far above the noise.
+  \item \textbf{Phase}, in steps of one or two nanoseconds. It moves the signal inside the clock period. Choose it so that nearly all hits fall into one cell. Because of time walk, large signals cross the threshold first and small ones later, so the large ones should arrive \emph{early} in the cell.
+\end{itemize}
+
+If the chip can read several consecutive cells for each trigger, use this during the search. Reading ten cells covers ten latencies at once. Afterwards reduce it, since each extra cell adds noise and data.
+
+\begin{example}{a first guess for the latency}
+A scintillator triggers on a muon. The photomultiplier takes \SI{30}{\ns}, \SI{10}{\metre} of cable \SI{50}{\ns}, discriminator and coincidence \SI{25}{\ns}. The FPGA needs 12~periods of \SI{25}{\ns}, or \SI{300}{\ns}, to pass the trigger on, and \SI{5}{\metre} of cable to the module take \SI{25}{\ns}. In total this is \SI{430}{\ns}, or about 17~cells. Scan from 10 to 30.
+
+With an injected pulse of known time, you can check the electronic part of the latency before you use particles.
+\end{example}
+
+Think about the rate when you plan the scan. If only one muon passes every few seconds, each latency setting takes minutes. Use a source and its own trigger, or a large coincidence area, and do not take more data than you need. For the search, 20 events per setting are enough, not 2000.
+
+% =====================================================================
+\section{First particles and data integrity}
+\label{sec:ch21-first}
+
+Now use a radioactive source or cosmic rays (\cref{ch:setups}). With a \textbf{self-trigger}, the chip itself says that some channel fired. This is simple and needs no timing, but you only see what is above threshold, so it cannot measure an efficiency. An \textbf{external trigger} from scintillators is independent, and the efficiency follows directly.
+
+Then check the following.
+\begin{itemize}
+  \item \textbf{The map.} With a source held above the module, the hits should form a smooth spot. Shadows of components on the board are visible and are a good sign. Empty spots that were fine in the analogue scan are disconnected channels.
+  \item \textbf{The amplitude.} The most probable signal should agree with the expectation, for example \num{23000} electrons in \SI{300}{\micro\metre} of silicon. Vary the bias, and it should reach a plateau.
+  \item \textbf{The clusters.} Their typical size should be one or two channels for straight tracks.
+\end{itemize}
+Finally, remove the source and check that the signal goes away.
+
+% =====================================================================
+\paragraph{Data integrity.}
+
+A readout that looks fine for ten events may fail after ten million. The last step is to let it run and to check every event automatically.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch21-event}}
+  \caption{What a block of data contains besides the hits, and what each extra field is for.}
+  \label{fig:ch21-event}
+\end{figure}
+
+\Cref{fig:ch21-event} shows the fields that a good format provides. Your program should test them all.
+\begin{itemize}
+  \item The event number rises by exactly one. A jump means lost events.
+  \item All parts of the detector have the same event number and bunch number. If they differ, the parts are out of step, and all later events are mixtures (\cref{sec:ch12-daq}).
+  \item The checksum is right. Otherwise bits were damaged.
+  \item The number of events equals the number of triggers counted by an independent scaler.
+\end{itemize}
+
+\begin{procedure}{the overnight test}
+\begin{steps}
+  \item \textbf{Start in the afternoon} and watch the first hour. Use a trigger rate higher than you will need later.
+  \item \textbf{Log} supply currents, temperature and humidity every minute, with the same clock as the data.
+  \item \textbf{In the morning, count:} triggers sent, events written, checksum errors, empty events.
+        \expectnote{equal numbers and no errors.}
+        \otherwise{plot the errors against time. A group points to one disturbance, an even spread to the link.}
+  \item \textbf{Compare} pedestals, noise and masks with the evening before.
+        \expectnote{no change beyond that from temperature.}
+  \item \textbf{Test the recovery.} Interrupt the clock, pull a data cable, restart the software. Can you return to a working state without switching everything off?
+\end{steps}
+\end{procedure}
+
+For modules that will sit inside a detector for years, \emph{thermal cycles} are added, since cold and warm strain every bond. The pixel modules of CMS went through ten cycles between $+17$ and \SI{-20}{\celsius} and were tested before and after~\cite{CMSPixel}.
+
+\begin{benchbox}{test the software without the detector}
+Ask for a data \emph{emulator}: a program or a piece of firmware that sends made-up events of known content. Read them with your analysis code. If it finds the wrong channel numbers here, the error is in the software, and you need not look for a hardware fault. Mirrored maps are often found in this way.
+\end{benchbox}
+
+\begin{analysisbox}{calibration scans between fills}
+Large detectors repeat these steps between fills: pedestals, gains, thresholds, delays. The results go into the conditions database and from there into your ntuple (\cref{ch:operation}). ``Bad channel lists'' in the reconstruction are the masks of this chapter. When a threshold is changed in the middle of the year, cluster sizes and efficiencies move, and the
+simulation has to follow. If your efficiency has a step in time, ask for the dates of the threshold tunings.
+\end{analysisbox}
+
+% =====================================================================
+\section{Configurations and versions}
+\label{sec:ch21-config}
+
+A modern front-end chip holds hundreds of global settings and, in a pixel chip, a few bits of trim for each of thousands of pixels. Together with the firmware in the FPGA and the software on the computer, they determine how the data must be interpreted. A run taken with the wrong trims, or with a firmware that was changed in the afternoon, can look perfectly normal and still be useless.
+
+\begin{itemize}
+  \item \textbf{Keep the configuration in a file.} Write every setting into a configuration file, load it with software, and never type settings by hand during data taking. Keep the files under version control together with the scripts (\cref{sec:ch19-auto}).
+  \item \textbf{Read back what you wrote.} Most chips allow their registers to be read. Compare them with the file after loading. A difference means a communication error, a wrong address or, in a radiation environment, a bit flipped by a particle. Large systems repeat this check, or reload the configuration, at regular intervals.
+  \item \textbf{Keep the tuning results.} A threshold tuning produces new trim values. Save them as a new file with date, temperature and module, and never overwrite the old one. You will want to compare them after irradiation, and you may need to go back.
+  \item \textbf{Know which chip you talk to.} Many chips carry a fixed identifier that software can read. Check it against the configuration before loading. Trims loaded onto the wrong module give many noisy and many dead pixels, so that the module looks broken.
+  \item \textbf{Reload after a power cycle.} Chips start with default settings. After a trip or a power cut, reload the configuration and check it, before the next run starts.
+\end{itemize}
+
+Each run should record which versions it was taken with: the firmware (a version number or a checksum of the file), the software (a commit), the configuration (a checksum), the chip identifiers, and the conditions. Write them into the data file and into the run table of \cref{fig:ch25-runs}. If two runs that should agree do not, you can then quickly see what was different.
+
+\begin{procedure}{starting a run with a known configuration}
+\begin{steps}
+  \item \textbf{Read the chip identifiers} and compare them with the configuration files.
+        \otherwise{stop. Find out which module is where before loading anything.}
+  \item \textbf{Load the configuration} and read all registers back.
+        \expectnote{no differences.}
+  \item \textbf{Record the versions}: firmware, software, configuration checksum.
+  \item \textbf{Take a short reference run}, for example a noise or injection scan, and compare with the last one.
+        \expectnote{the same noise and the same number of masked channels.}
+        \otherwise{something changed since the last run. Find it before you take data.}
+  \item \textbf{Start the run}, and note its number with the versions in the logbook.
+\end{steps}
+\end{procedure}
+
+\begin{analysisbox}{configurations in your data}
+The large experiments keep every configuration in a database, keyed by run. Conditions such as thresholds, masked channels and timing constants are read from there by the reconstruction. When a data-taking period has a different efficiency, a configuration change is often the reason: a new threshold tuning, or a firmware update installed in a technical stop. The run registry and the configuration database tell you when it happened.
+\end{analysisbox}
+
+% =====================================================================
+\section{When something goes wrong}
+
+\Cref{tab:ch21-trouble} follows the order of the checks. Take the first line that fits.
+
+\begin{table}[H]
+  \centering
+  \caption{Readout problems, sorted from the bottom to the top of \cref{fig:ch21-ladder}.}
+  \label{tab:ch21-trouble}
+  \begin{troubletable}
+    Current at the limit & Short, wrong cable, wrong jumper & Switch off; measure resistance; compare with the reference \\\addlinespace
+    Current too low & No clock, or chip not configured & Scope on the clock at the module; send the configuration \\\addlinespace
+    No answer to commands & Wrong address, swapped pair, missing termination & Check the address bonds; swap + and $-$; scope \\\addlinespace
+    Answers only sometimes & Sampling at the edge of a bit & Delay scan; choose the middle \\\addlinespace
+    Digital scan fails in one block & Wrong setting or dead shared logic & Map; load the standard configuration \\\addlinespace
+    Digital good, analogue empty & Threshold far too high, analogue supply missing, wrong injection timing & Lower the threshold; measure the analogue voltage; scan the injection delay \\\addlinespace
+    Everything fires & Threshold below the noise & Raise it; then tune in stages \\\addlinespace
+    Noise good, then bad when the lid closes & Lid not connected, or touching something & \Cref{ch:noise} \\\addlinespace
+    Injection works, particles are not seen & Latency, or no bias & Read many cells; check the bias current \\\addlinespace
+    Map is mirrored or in stripes & Wrong channel map in software & Shine a source at one corner; use an emulator \\\addlinespace
+    Works for minutes, then stops & Heating, buffer overflow, memory leak & Log temperature; lower the rate; watch the computer \\\addlinespace
+    Many noisy and many dead pixels at once & Trims of another module loaded & Read the chip identifier; compare with the file \\\addlinespace
+    Noise changes after a trip & Chip restarted with default settings & Reload and read back the configuration \\\addlinespace
+    Two identical setups disagree & Different firmware or software versions & Compare the versions recorded with each run \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Work from the bottom: power, clock, link, digital, analogue, threshold, bias, timing, particles.
+  \item Write down the expected current before you switch on.
+  \item Choose the middle of every working range, never the first value that works.
+  \item Digital injection tests the logic. Analogue injection tests the amplifier as well.
+  \item The S-curve gives threshold and noise. Too little noise means a disconnected channel.
+  \item If the readout works but sees no particles, check the latency first.
+  \item Check event numbers and checksums automatically, and let the system run overnight.
+  \item Load configurations from files, read them back, and record firmware, software and configuration with every run.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:u-level}{On which step?}
+Find the step of \cref{fig:ch21-ladder} at which you would look first. (a) The digital scan is perfect, but the analogue scan returns nothing. (b) Reading a register gives the right value in 7 of 10 attempts. (c) The source scan shows a smooth spot with one empty square of $64\times64$ pixels, and the analogue scan is fine there. (d) The
+self-trigger gives a good map, and the external trigger an empty one.
+\end{exercise}
+
+\begin{exercise}{ex:u-ber}{Zero errors}
+A test at \SI{640}{\mega\bit\per\second} ran for one hour without an error. (a) What limit on the error rate follows? (b) The module sends data for 10~years, $10^7$ seconds each. How many errors must you be prepared for, at this limit?
+\end{exercise}
+
+\begin{exercise}{ex:u-thr}{Choosing a threshold}
+A chip has 26\,000 channels with a noise of 90~electrons and a threshold spread of 60~electrons after trimming. (a) Add both in quadrature and find the threshold at which the average noise occupancy is \num{e-6}. This needs 4.75 standard deviations. (b) How many noise hits per trigger is that? (c) The signal of
+an irradiated sensor is 6000~electrons, sometimes shared between two pixels. Is the threshold safe?
+\end{exercise}
+
+\begin{exercise}{ex:u-scan}{Planning a threshold scan}
+A chip with 80\,000 channels is scanned with 100 injections at 50 charges. The mask enables 1/64 of the channels at a time, and one injection with readout takes \SI{100}{\micro\second}. (a) How long does the scan take? (b) The error of the threshold of one channel is roughly $\sigma/\sqrt{n\,\sigma/\delta}$ for $n$ injections per
+point, noise $\sigma$ and step $\delta$. Evaluate it for $\sigma=90$ and $\delta=50$ electrons. (c) You only need to find dead channels. How would you speed up the scan?
+\end{exercise}
+
+\begin{exercise}{ex:u-lat}{Lost in time}
+In the latency scan of a strip module, you find \SI{55}{\percent} of the hits at setting 132 and \SI{40}{\percent} at 133. (a) What is wrong, and how do you correct it? (b) Would it be acceptable to read both cells for each trigger?
+\end{exercise}
+
+\begin{exercise}{ex:u-toy}{Precision against time (toy)}
+Run \toy{scurve.py} with 20, 100 and 500 injections per point. How does the error of the fitted threshold change? The spread between channels after trimming is 36~electrons. How many injections are enough to check the tuning?
+\end{exercise}
+
+\begin{exercise}{ex:u-config}{After the power cut}
+At a test beam the power fails at 2:10 in the morning. The shifter restarts the system, and data taking continues. In the analysis the efficiency is \SI{99}{\percent} before 2:10 and \SI{93}{\percent} after, with many more noisy pixels. (a) What is the most likely cause? (b) Which records would have found it within minutes? (c) Can the data after 2:10 be saved?
+\end{exercise}
+

@@ -1,0 +1,227 @@
+% !TEX root = ../main.tex
+\chapter{Cherenkov light, timing and particle identification}
+\label{ch:pid}
+
+A tracker tells you the momentum of a particle but not what it is: a pion and a kaon of \SI{3}{\GeV} leave the same curved track. For much of flavour physics this is not good enough, since $B^0\to K^+\pi^-$ and $B^0\to\pi^+\pi^-$ look the
+same until you can tell the two hadrons apart.
+
+Electrons, photons and muons can be identified by how they behave in matter (\cref{ch:matter}). Charged hadrons all behave alike and differ only in mass, so this chapter is about measuring mass.
+
+% =====================================================================
+\section{Mass from speed: time of flight and energy loss}\label{sec:ch07-tof}
+
+From $p=\beta\gamma mc$ it follows that
+\begin{equation}
+  m = \frac{p}{\beta\gamma c} .
+  \label{eq:ch07-mass}
+\end{equation}
+The tracker gives $p$, so any measurement of speed gives the mass. The time of flight, the energy loss, the Cherenkov angle and transition radiation all depend on speed, and they are useful in different ranges.
+
+All of them become harder at high momentum. As momentum rises, every particle approaches the speed of light and the differences vanish. For two masses at the same high momentum,
+\begin{equation}
+  \beta_1-\beta_2 \approx \frac{(m_2^2-m_1^2)c^2}{2p^2} .
+  \label{eq:ch07-dbeta}
+\end{equation}
+Because of the $1/p^2$, doubling the momentum makes the task four times harder. For a pion and a kaon at \SI{10}{\GeV}, the speeds differ by about one part in a thousand.
+
+% =====================================================================
+\paragraph{Time of flight.}
+
+The simplest method is to time the particles over a known path. Over a length $L$, the arrival times differ by
+\begin{equation}
+  \Delta t=\frac{L}{c}\left(\frac1{\beta_1}-\frac1{\beta_2}\right)\approx\frac{Lc\,(m_1^2-m_2^2)}{2p^2} .
+  \label{eq:ch07-tof}
+\end{equation}
+
+\begin{example}{how far does time of flight reach?}
+In ALICE, the time-of-flight detector sits about \SI{3.7}{\metre} from the collision and the total time resolution is about \SI{80}{\pico\second}~\cite{ALICE2014}. Pions and kaons differ by \SI{1300}{\pico\second} at \SI{1}{\GeV}, or 16~standard deviations.
+At \SI{2}{\GeV} the difference is \SI{340}{\pico\second}, or 4.3. At \SI{3}{\GeV} it is \SI{150}{\pico\second}, below 2. The method therefore ends at about \SI{2.5}{\GeV}.
+
+To double this reach, the timing must improve by a factor of four, and much effort goes into detectors with a precision of a few tens of picoseconds.
+\end{example}
+
+The total resolution also includes the error on the start time. In a collider, the bunches are several centimetres long, so a collision can happen a few hundred picoseconds early or late. It is usually best to find the start time from the many other tracks of the same event.
+
+% =====================================================================
+\paragraph{Energy loss.}
+
+The ionisation loss depends on speed (\cref{sec:ionisation}), so it can identify particles. Below about \SI{1}{\GeV}, the $1/\beta^2$ rise separates them well. Where the curves of two particles cross, the method cannot tell them apart.
+
+At higher momentum, in gas, the relativistic rise separates them again. The difference is only ten or twenty per cent, so the measurement needs many samples, as in a TPC (\cref{sec:ch04-tpc}). ALICE reaches up to about \SI{20}{\GeV} in this way, but only statistically: it
+can say how many of the particles are kaons, not which ones~\cite{ALICE2014}.
+
+% =====================================================================
+\section{Cherenkov light}
+\label{sec:ch07-cherenkov}
+
+In a transparent material, light moves at $c/n$, and a fast particle can overtake it. The light it has triggered along its path then adds up to a sharp front, like the bow wave of a boat (\cref{fig:ch07-cone}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.72\textwidth}{!}{\input{figures/tikz/ch07-cone}}
+  \caption{Cherenkov light. Each circle is light emitted earlier on the path. If the particle is faster than the light, the circles share a common front.}
+  \label{fig:ch07-cone}
+\end{figure}
+
+While light travels $ct/n$, the particle covers $\beta ct$. The triangle in the figure gives
+\begin{equation}
+  \cos\theta_\mathrm{c}=\frac{1}{n\beta} .
+  \label{eq:ch07-angle}
+\end{equation}
+From this relation we can read off how such a detector behaves.
+\begin{itemize}
+  \item \textbf{There is a threshold.} No light is made unless $\beta>1/n$.
+  \item \textbf{The angle measures the speed}, and needs no calibration of signal size.
+  \item \textbf{The angle saturates} at $\arccos(1/n)$. Each radiator therefore works only over a limited range of momentum, and $n$ must be chosen to match it.
+\end{itemize}
+
+The light is faint. The number of photons per centimetre and per \si{\eV} of photon energy is~\cite{PDG2024}
+\begin{equation}
+  \frac{\dd^2N}{\dd x\,\dd E}\approx 370\,\sin^2\theta_\mathrm{c}\ \si{\per\cm\per\eV} .
+  \label{eq:ch07-yield}
+\end{equation}
+A good photodetector system gives about $N_\mathrm{pe}\approx\SI{100}{\per\cm}\times L\sin^2\theta_\mathrm{c}$. Scintillation is usually hundreds of times brighter.
+
+\paragraph{Threshold counters.}
+
+The simplest Cherenkov detector only records whether there was light, with $n$ chosen so that pions radiate and kaons do not. In a gas with $n=1.0014$, pions make light above \SI{2.6}{\GeV} and kaons only above \SI{9.3}{\GeV}. Between the two, a particle that makes light is a pion. The weakness is that
+a kaon is identified by the absence of a signal, which a dead channel shows as well.
+
+\paragraph{Ring imaging.}
+
+Much more can be learnt from the angle. A \emph{ring-imaging Cherenkov detector}, or RICH, focuses the light with a curved mirror, so that all photons emitted at the same angle meet on a circle, no matter where along the path they were made (\cref{fig:ch07-rich}). The radius of the ring gives the angle, and with it the type of particle (\cref{fig:ch07-ring}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch07-rich}}
+  \caption{Two ring-imaging designs. Left: a mirror focuses parallel rays onto the same point of the detector. Right: light is trapped in a polished bar by total reflection, which keeps its angle, and is measured outside the tracking volume.}
+  \label{fig:ch07-rich}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/ring}
+  \caption{Simulated hits in a gas RICH for a pion and a kaon of \SI{20}{\GeV}. The radii are 52 and \SI{47}{\mm}. Lines show the expected rings, and grey dots are background. Made with \toy{ring.py}.}
+  \label{fig:ch07-ring}
+\end{figure}
+
+With $N_\mathrm{pe}$ photons, the error on the angle falls as $1/\sqrt{N_\mathrm{pe}}$, until common errors such as the direction of the track take over. In LHCb, a single photon in the first RICH is measured to \SI{1.6}{\milli\radian}~\cite{LHCbRICH}. LHCb uses two radiators with $n=1.0014$ and $1.0005$ to cover a wide range of momentum.
+For a kaon efficiency of about \SI{95}{\percent}, about \SI{10}{\percent} of the pions are mistaken for kaons. With a tighter requirement the numbers are \SI{85}{\percent} and \SI{3}{\percent}~\cite{LHCbRICH}. The analysis has to choose between them.
+
+\begin{example}{why gas for fast particles and quartz for slow ones}
+In quartz, with $n=1.47$, light starts at very low speed: a kaon radiates above \SI{0.46}{\GeV}. The angle soon saturates, however, and above about \SI{4}{\GeV} pions and kaons look the same. In a gas with $n=1.0014$ the kaon threshold is \SI{9.3}{\GeV}, and separation
+continues to several tens of \si{\GeV}. In return, the gas gives little light: $\sin^2\theta_\mathrm{c}$ is at most \num{2.8e-3}, so one metre of gas gives about 28 photoelectrons. In quartz, \SI{2}{\cm} would give over 100.
+\end{example}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/pid_separation}
+  \caption{Left: Cherenkov angle against momentum in a gas. The curves merge at high momentum. Right: where different methods separate pions from kaons, for a time of flight of \SI{80}{\pico\second} over \SI{3.7}{\metre} and angle errors per track of \SI{2.5}{\milli\radian} in quartz and
+  \SI{0.5}{\milli\radian} in gas. The gas curve starts at the kaon threshold. Made with \toy{pid\_separation.py}.}
+  \label{fig:ch07-separation}
+\end{figure}
+
+A gas RICH is metres long, which a compact collider detector cannot afford. The \emph{DIRC} solves this with bars of polished quartz. Total reflection traps the light and leads it to the end of the bar, preserving its angle. The counter is only a few centimetres thick, and the bulky photodetectors sit outside. BaBar invented it, and separated pions from kaons by at least 2.5~standard deviations up to \SI{4}{\GeV}~\cite{PDG2024}. Belle~II uses a relative that measures the arrival time of each photon very precisely.
+
+\paragraph{Cherenkov light in huge volumes.}
+
+Water is cheap and clear, and with $n=1.33$ the angle is \SI{41}{\degree} for fast particles. A tank lined with PMTs sees a ring from each charged particle above threshold. A muon makes a sharp ring, whereas an electron showers, its many secondaries travel in slightly different directions, and the ring is fuzzy. That
+difference separates $\nu_\mu$ from $\nu_e$ interactions (\cref{ch:experiments}). The light also comes at once, and its arrival times show the direction of the particle.
+
+% =====================================================================
+\section{Transition radiation}
+\label{sec:ch07-tr}
+
+Transition radiation depends on $\gamma=E/mc^2$ itself, so it grows just where the other effects fade. When a charged particle crosses the boundary between two materials, its field must rearrange, and it can emit an X-ray. The chance is only a few per cent for each boundary, and the effect needs $\gamma$ above
+about 1000~\cite{PDG2024}.
+
+A \SI{10}{\GeV} electron has $\gamma=\num{20000}$, while a pion of the same energy has 72, so an X-ray points to an electron. A detector uses hundreds of thin foils to get enough photons, followed by a gas rich in xenon, which absorbs X-rays well. The X-ray adds several \si{\keV} to the ionisation signal.
+
+In ATLAS, this is combined with tracking: straw tubes filled with gas lie between foils and fibres, and a track crosses about 35 of them. A high threshold marks the straws that also absorbed an X-ray, and the fraction of such hits separates electrons from pions.
+
+% =====================================================================
+\section{Putting it together}
+\label{sec:ch07-combine}
+
+No single method covers all momenta (\cref{tab:ch07-methods}), so experiments combine them.
+
+\begin{table}[ht]
+  \centering
+  \caption{Methods of identifying charged particles. Ranges are typical.}
+  \label{tab:ch07-methods}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Method & Depends on & Separates & Momentum range \\
+    \midrule
+    Energy loss, low side & $1/\beta^2$ & $\pi$, $K$, $p$ & below about \SI{1}{\GeV} \\
+    Time of flight & $\beta$ & $\pi$, $K$, $p$ & up to 2--\SI{4}{\GeV} \\
+    Cherenkov, quartz & $\beta$ & $\pi$, $K$ & 0.5--\SI{4}{\GeV} \\
+    Cherenkov, gas & $\beta$ & $\pi$, $K$, $p$ & 3--\SI{100}{\GeV} \\
+    Transition radiation & $\gamma$ & $e$ from hadrons & 1--\SI{100}{\GeV} \\
+    Calorimeter shape, $E/p$ & interaction & $e$, $\gamma$, hadrons & above a few \si{\GeV} \\
+    Passing thick absorber & interaction & $\mu$ & above about \SI{3}{\GeV} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The usual way to combine them is a \emph{likelihood}. For each hypothesis $h$, every detector gives the probability $P_i(\text{signal}_i\,|\,h)$ of what it saw, and these are multiplied. The result is quoted as a difference of logarithms, for example
+\begin{equation}
+  \mathrm{DLL}_{K\pi}=\ln\mathcal L(K)-\ln\mathcal L(\pi) .
+\end{equation}
+Large positive values favour the kaon. Cutting harder gives a purer and smaller sample.
+
+A likelihood is not yet a probability. If there are ten times more pions than kaons, even a track that looks like a kaon may well be a pion, so the answer depends on the mixture in \emph{your} sample. With prior fractions $f_h$, Bayes' theorem gives
+\begin{equation}
+  P(K\,|\,\text{signal})=\frac{f_K\,\mathcal L(K)}{\sum_h f_h\,\mathcal L(h)} .
+\end{equation}
+
+\begin{example}{purity at two working points}
+A sample has 10 pions for each kaon. You select kaons with \SI{95}{\percent} efficiency and \SI{10}{\percent} pion misidentification. Out of 100 kaons and 1000 pions, 95 kaons and 100 pions pass. The purity is only \SI{49}{\percent}. With the tighter selection (\SI{85}{\percent} and \SI{3}{\percent}), 85
+kaons and 30 pions pass, for a purity of \SI{74}{\percent}. Losing a tenth of the signal removes more than two thirds of the background.
+\end{example}
+
+\begin{analysisbox}{measure the misidentification, do not simulate it}
+Particle identification depends on details that simulation describes poorly: background hits, the refractive index on that day, and how busy the event was. The efficiencies are therefore taken from data. The decay $D^{*+}\to D^0\pi^+$ with $D^0\to K^-\pi^+$ is ideal, because the charge of the slow pion tells which of the other two particles is the
+kaon, without using particle identification. The result is given as a table in momentum and $\eta$, and often also in the number of tracks. Apply it with the distributions of \emph{your} signal, which differ from those of the calibration sample.
+\end{analysisbox}
+
+\begin{benchbox}{looking after a Cherenkov detector}
+The refractive index of a gas follows its density, so temperature and pressure must be logged all the time. Mirrors must be aligned to a fraction of a milliradian and kept clean. Photon detectors that see single photons also see every light leak, so start each run by checking the dark rate with the detector closed. \Cref{ch:services} covers gas and
+light-tightness.
+\end{benchbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Identifying a hadron means measuring its speed as well as its momentum.
+  \item Speed differences shrink as $1/p^2$, so every method has an upper limit.
+  \item Cherenkov light has a threshold and an angle. The refractive index selects the momentum range.
+  \item Transition radiation depends on $\gamma$ and picks out electrons.
+  \item Likelihoods combine the detectors, but the purity also depends on the mixture in your sample.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:i-tof}{A better clock}
+A future detector measures times to \SI{30}{\pico\second} over \SI{1.2}{\metre}. Up to which momentum can it separate pions from kaons by three standard deviations? Compare it with the ALICE example. What matters more here, path length or timing?
+\end{exercise}
+
+\begin{exercise}{ex:i-water}{Thresholds in water}
+With $n=1.33$, find the smallest \emph{total} energy at which an electron, a muon and a proton emit Cherenkov light. Which important product of neutrino interactions is usually invisible?
+\end{exercise}
+
+\begin{exercise}{ex:i-veto}{Seeing nothing}
+A threshold counter detects on average 4~photoelectrons from a pion and none from a kaon. (a) What fraction of pions gives no signal at all? (b) In a beam with 20 pions for each kaon, what fraction of ``kaons'' selected by seeing nothing are really pions? (c) How many photoelectrons are needed to reduce that fraction to
+\SI{1}{\percent}?
+\end{exercise}
+
+\begin{exercise}{ex:i-mass}{Swapped masses}
+In a $B^0\to K^+\pi^-$ decay, the kaon is wrongly taken to be a pion. Does the reconstructed mass go up or down? Explain why particle identification and the mass window are therefore not independent cuts.
+\end{exercise}
+
+\begin{exercise}{ex:i-toy}{Design a RICH (toy)}
+In \toy{pid\_separation.py}, try $n=1.03$, like aerogel, with an angle error of \SI{2}{\milli\radian} per track. Which gap in \cref{fig:ch07-separation} does it fill?
+\end{exercise}

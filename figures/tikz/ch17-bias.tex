@@ -1,0 +1,15 @@
+\begin{circuitikz}[x=1cm,y=1cm,line width=0.6pt]
+  \ctikzset{bipoles/length=0.95cm}
+  \draw (0,2) node[note,left]{HV in} to[short,o-] (0.5,2) to[R,l=$R_1$] (2.4,2) to[R,l=$R_2$] (4.6,2);
+  \draw (2.4,2) to[C,l_=$C_1$] (2.4,0); \draw (4.6,2) to[C,l_=$C_2$] (4.6,0);
+  \draw (4.6,2) -- (6.6,2);
+  \draw (6.6,0.3) to[D*,l_=detector] (6.6,2);
+  \draw (6.6,0.3) to[C,l_=$C_\mathrm{c}$] (8.6,0.3);
+  \draw (6.6,0.3) to[R,l_=$R_\mathrm{b}$] (6.6,-1.5) node[ground]{};
+  \draw (8.6,-0.2)--(8.6,0.8)--(9.6,0.3)--cycle; \draw (9.6,0.3)--(10.2,0.3) node[note,right]{signal};
+  \draw (0,-0.0) node[note,left]{return} to[short,o-] (2.4,0) -- (4.6,0);
+  \draw (4.6,0) -- (4.6,-1.4) node[ground]{};
+  \draw[bkblue,line width=1.1pt,-{Stealth}] (5.0,0.15)--(5.0,1.6) --(6.2,1.6);
+  \node[note,text=bkink] at (5.6,2.4) {short signal loop};
+  \fill (2.4,2) circle (1.5pt) (4.6,2) circle (1.5pt) (2.4,0) circle (1.5pt) (4.6,0) circle (1.5pt) (6.6,0.3) circle (1.5pt);
+\end{circuitikz}

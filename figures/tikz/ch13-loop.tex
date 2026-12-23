@@ -1,0 +1,6 @@
+\begin{tikzpicture}[x=1cm,y=1cm,blk/.style={draw=bkink,line width=0.7pt,fill=bkblue!8,minimum width=2.6cm,minimum height=0.95cm,align=center,font=\footnotesize}]
+  \node[blk] (r) at (0,0) {raw data}; \node[blk] (c) at (4,0) {reconstruction}; \node[blk] (q) at (8,0) {quality checks}; \node[blk,fill=bkorange!15] (n) at (12.9,0) {your ntuple};
+  \node[blk] (k) at (0,-2) {calibration\\stream}; \node[blk,fill=bkred!10] (d) at (4,-2) {conditions\\database}; \node[blk] (g) at (8,-2) {simulation};
+  \draw[-{Stealth},line width=0.8pt] (r)--(c); \draw[-{Stealth},line width=0.8pt] (c)--(q); \draw[-{Stealth},line width=0.8pt] (q)--(n) node[note,midway,above]{good runs}; \draw[-{Stealth},line width=0.8pt] (r)--(k); \draw[-{Stealth},line width=0.8pt] (k)--(d); \draw[-{Stealth},line width=0.8pt] (d)--(c); \draw[-{Stealth},line width=0.8pt] (d)--(g); \draw[-{Stealth},line width=0.8pt] (g)-|(n);
+  \draw[-{Stealth},line width=0.8pt,dashed] (q.south)--(d.north east);
+\end{tikzpicture}

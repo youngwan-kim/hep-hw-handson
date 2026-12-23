@@ -1,0 +1,31 @@
+% !TEX root = ../main.tex
+\chapter{Where to read more}
+\label{app:reading}
+
+The following books and papers go further than this one. Most libraries have the books.
+
+\section*{Begin here}
+\begin{itemize}
+  \item \textbf{Particle Data Group}, \emph{Review of Particle Physics}~\cite{PDG2024}. The chapters on the passage of particles through matter and on detectors are free, short and up to date, and are the best place to start.
+  \item \textbf{H.~Kolanoski and N.~Wermes}, \emph{Particle Detectors: Fundamentals and Applications}, Oxford University Press, 2020. Covers the physics of Parts I to V in much more depth.
+  \item \textbf{W.\,R.~Leo}, \emph{Techniques for Nuclear and Particle Physics Experiments}, 2nd edition, Springer, 1994. Old, but still very good for a beginner at the bench, with NIM modules, coincidences and photomultipliers.
+\end{itemize}
+
+\section*{By topic}
+\begin{description}[leftmargin=1.2em]
+  \item[Sensors and radiation (\cref{ch:matter,ch:signals,ch:scint}).] G.\,F.~Knoll, \emph{Radiation Detection and Measurement}, 4th edition, Wiley, 2010. Very complete on sources, spectra and scintillators.
+  \item[Gas detectors (\cref{ch:gas}).] F.~Sauli, \emph{Gaseous Radiation Detectors}, Cambridge University Press, 2014, now free to read online. W.~Blum, W.~Riegler and L.~Rolandi, \emph{Particle Detection with Drift Chambers}, 2nd edition, Springer, 2008, for the theory of drift and signals.
+  \item[Silicon and electronics (\cref{ch:silicon,ch:electronics}).] H.~Spieler, \emph{Semiconductor Detector Systems}, Oxford University Press, 2005. The best explanation of noise, and of grounding too. L.~Rossi, P.~Fischer, T.~Rohe and N.~Wermes, \emph{Pixel Detectors}, Springer, 2006.
+  \item[Calorimeters (\cref{ch:calo}).] R.~Wigmans, \emph{Calorimetry}, 2nd edition, Oxford University Press, 2017. A long and detailed book with strong opinions.
+  \item[Electronics at the bench (\cref{ch:pulses}).] P.~Horowitz and W.~Hill, \emph{The Art of Electronics}, 3rd edition, Cambridge University Press, 2015.
+  \item[Noise and grounding (\cref{ch:noise}).] H.\,W.~Ott, \emph{Electromagnetic Compatibility Engineering}, Wiley, 2009. For a short start, Radeka's paper~\cite{Radeka}.
+  \item[Instruments (\cref{ch:instruments}).] Keithley's handbook on low-level measurements~\cite{KeithleyLow}, for everything below a microampere. The PyVISA documentation~\cite{pyvisa} for the first script.
+  \item[Sources and lasers (\cref{ch:sources}).] Knoll again for spectra. The evaluated decay data~\cite{DDEP} are free online, one page per nuclide.
+  \item[Fast timing (\cref{sec:ch26-timing}).] The review of ultra-fast silicon detectors by Sadrozinski, Seiden and Cartiglia~\cite{Sadrozinski}.
+  \item[Fits and efficiencies (\cref{ch:benchdata}).] The statistics chapter of the PDG review~\cite{PDG2024}, then Baker and Cousins~\cite{BakerCousins} on fits to histograms and Brown, Cai and DasGupta~\cite{BrownCai} on efficiencies.
+\end{description}
+
+\section*{About your own experiment}
+Every large collaboration has published a description of its detector. Read the one of yours once in full. For the experiments of \cref{ch:experiments} they are refs.~\cite{CMSRun3,ATLASRun3,LHCbUpgrade,BelleIIPhysics,SuperK2005,MicroBooNE,XENONnT}. Then read the performance paper of the object you use most: tracks, jets, muons or photons.
+
+Do not overlook the \emph{manuals} of your instruments. Many contain excellent introductions, in particular those of refs.~\cite{HamamatsuPMT,KeithleyLow,TekXYZ,TekProbes}. Much practical knowledge is not written down anywhere, so ask your \emph{colleagues} in the laboratory, and make notes.

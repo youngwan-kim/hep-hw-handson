@@ -1,0 +1,8 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[charged,-{Stealth}] (-0.4,0)--(6.6,0) node[note,right]{particle, speed $\beta c$};
+  \foreach \x in {0,1,2,3,4} {\draw[bkblue!55,line width=0.6pt] (\x,0) circle ({(5-\x)*cos(48)});}
+  \draw[bkorange,line width=1.3pt] (5,0)--({5-5*sin(48)*sin(48)},{5*sin(48)*cos(48)}) (5,0)--({5-5*sin(48)*sin(48)},{-5*sin(48)*cos(48)});
+  \draw[bkred,line width=1pt,-{Stealth}] (0,0)--({5*cos(48)*cos(48)},{5*cos(48)*sin(48)}) node[note,above=4pt,fill=white,inner sep=1.5pt,text=bkink]{light, speed $c/n$};
+  \draw[line width=0.6pt] (0.8,0) arc (0:48:0.8); \node[note] at (24:1.12) {$\theta_\mathrm{c}$};
+  \node[note,anchor=west] at (4.2,1.45) {wavefront};
+\end{tikzpicture}

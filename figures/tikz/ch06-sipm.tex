@@ -1,0 +1,11 @@
+\begin{circuitikz}[x=1cm,y=1cm,line width=0.6pt]
+  \ctikzset{bipoles/length=0.75cm}
+  \begin{scope}
+    \foreach \x in {0,...,9} \foreach \y in {0,...,9} \draw[fill=bkblue!8,draw=bkink!60,line width=0.3pt] (0.32*\x,0.32*\y) rectangle +(0.27,0.27);
+    \foreach \x/\y in {2/7,6/3,7/8} \fill[bkred!80] (0.32*\x,0.32*\y) rectangle +(0.27,0.27);
+    \node[note] at (1.6,-0.35) {three cells fired}; \node[note] at (1.6,3.5) {front view};
+  \end{scope}
+  \foreach \i in {0,1,2} {\draw (5.2+1.5*\i,3.0) to[R] (5.2+1.5*\i,1.6) ; \draw (5.2+1.5*\i,0.3) to[D*] (5.2+1.5*\i,1.6); \draw (5.2+1.5*\i,3.0)--(5.2+1.5*\i,3.2); \draw (5.2+1.5*\i,0.3)--(5.2+1.5*\i,0.1);}
+  \draw (5.2,3.2)--(9.6,3.2) node[note,right]{$+V_\mathrm{bias}$}; \draw (5.2,0.1)--(9.6,0.1) node[note,right]{sum signal};
+  \node[note] at (9.05,1.6) {\ldots}; \node[note,anchor=east,align=right] at (4.95,2.3) {quench\\resistor}; \node[note,anchor=east,align=right] at (4.95,0.95) {cell};
+\end{circuitikz}

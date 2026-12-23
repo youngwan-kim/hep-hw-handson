@@ -1,0 +1,13 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[material,fill=bkblue!6] (0,0) rectangle (9,3);
+  \fill[bkorange!35] (0,0) rectangle (9,0.18); \fill[bkink] (0,-0.08) rectangle (9,0); 
+  \fill[black!12] (0,3) rectangle (9,3.12);
+  \foreach \x in {0.6,2.0,3.4,4.8,6.2,7.6} {\fill[bkred!45] (\x,2.82) rectangle (\x+0.6,3.0); \fill[bkink] (\x-0.05,3.12) rectangle (\x+0.65,3.22);}
+  \draw[charged,-{Stealth}] (4.4,4.2)--(4.4,-0.6) node[note,right]{particle};
+  \foreach \y in {0.5,1.0,1.5,2.0,2.5} {\fill[bkred] (4.33,\y) circle (1.4pt); \fill[bkblue] (4.47,\y) circle (1.4pt);}
+  \draw[electron,-{Stealth},line width=0.8pt] (4.2,1.2)..controls (4.1,2.0)..(3.8,2.75); \draw[electron,-{Stealth},line width=0.8pt] (4.6,1.2)..controls (4.7,2.0)..(5.0,2.75);
+  \draw[bkblue,-{Stealth},line width=0.8pt] (4.65,0.9)--(4.65,0.25);
+  \draw[dim] (6.5,3.5)--(7.9,3.5) node[note,midway,above]{pitch};
+  \draw[dim] (-0.3,0)--(-0.3,3) node[note,midway,left]{\SI{300}{\micro\metre}};
+  \node[note,anchor=west] at (9.15,3.2) {metal, to amplifier}; \node[note,anchor=west] at (9.15,2.85) {n$^+$ strip}; \node[note,anchor=west] at (9.15,1.5) {p bulk, depleted}; \node[note,anchor=west] at (9.15,0.0) {p$^+$ and metal, $-V$};
+\end{tikzpicture}

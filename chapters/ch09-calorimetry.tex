@@ -1,0 +1,214 @@
+% !TEX root = ../main.tex
+\chapter{Calorimetry}
+\label{ch:calo}
+
+A tracker measures a particle and lets it go, but a calorimeter destroys it. The particle makes a shower, the shower dies in dense material, and the energy it leaves behind gives a signal.
+
+The method works for neutral particles as well as charged ones, and only muons and neutrinos escape it. It becomes \emph{more} precise with energy, just when trackers become worse, and the depth of the calorimeter needs to grow only as the logarithm of the energy (\cref{sec:emshower}).
+
+This chapter explains what limits the precision, why hadrons are so much harder than electrons, and how combining the calorimeter with the tracker changed the way jets are measured.
+
+% =====================================================================
+\section{Homogeneous and sampling calorimeters}
+\label{sec:ch09-types}
+
+The first choice is whether the absorber and the detector are the same material (\cref{fig:ch09-designs}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.9\textwidth}{!}{\input{figures/tikz/ch09-designs}}
+  \caption{Left: in a homogeneous calorimeter, one material both stops the particle and gives the signal. Right: in a sampling calorimeter, dense absorber alternates with thin active layers.}
+  \label{fig:ch09-designs}
+\end{figure}
+
+In a \textbf{homogeneous} calorimeter, the material that stops the shower also gives the signal. Scintillating crystals are the usual choice (\cref{ch:scint}). The whole shower is seen, so the precision is excellent, but such crystals are expensive, and usually one crystal gives no information about the depth of the shower.
+
+In a \textbf{sampling} calorimeter, absorber plates of lead, steel or tungsten make the shower. Thin active layers of scintillator, liquid argon or silicon between them measure a small part of it, often only a few per cent. The rest is lost in the absorber and must be estimated. This costs precision, but such a calorimeter is affordable, compact and easily divided in depth.
+
+The choice depends on the physics. CMS wanted the best possible mass resolution for $H\to\gamma\gamma$ and chose crystals. ATLAS chose lead and liquid argon, which is stable, resists radiation, and measures the direction of a photon through its segments in depth. Both found the Higgs boson.
+
+% =====================================================================
+\section{Energy resolution}
+\label{sec:ch09-resolution}
+
+The resolution of nearly every calorimeter is written as
+\begin{equation}
+  \frac{\sigma(E)}{E}=\frac{a}{\sqrt E}\oplus\frac{b}{E}\oplus c ,
+  \label{eq:ch09-res}
+\end{equation}
+with $E$ in \si{\GeV} and $\oplus$ meaning addition in quadrature. Each term has its own cause and its own energy range (\cref{fig:ch09-res}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/calo_resolution}
+  \caption{Left: the three terms for a crystal of the CMS barrel in a test beam~\cite{CMSPF2017}. Right: calorimeters get better with energy, a tracker gets worse. The sampling curve uses the ATLAS values~\cite{PDG2024}, the hadron curve those of CMS pions in a test beam~\cite{CMSPF2017}, and the tracker is that of \cref{fig:ch08-fit}. Made with \toy{calo\_resolution.py}.}
+  \label{fig:ch09-res}
+\end{figure}
+
+\paragraph{The stochastic term, $a/\sqrt E$.} The number of particles in a shower, $N$, is proportional to $E$ and fluctuates by $\sqrt N$. In a crystal, nearly all of the shower is seen, and what remains is mainly the statistics of the photoelectrons (\cref{sec:ch06-stat}). In a sampling calorimeter, only the particles that cross an active layer are counted. Thinner plates mean
+more crossings and a smaller $a$. For a fixed total depth it scales roughly as $\sqrt{t/f}$, where $t$ is the plate thickness and $f$ the fraction of the energy seen~\cite{PDG2024}. Typical values are a few per cent for crystals and 8 to \SI{20}{\percent} for sampling.
+
+\paragraph{The noise term, $b/E$.} Electronic noise adds a fixed amount of energy whatever the shower. A shower spreads over several cells, and the noise of all of them adds up. Pile-up acts in the same way, and at the LHC it is often larger than the electronic noise. This term dominates at low energy.
+
+\paragraph{The constant term, $c$.} Any error proportional to the energy ends up here: cells that are calibrated differently, a response that depends on where the particle hits, gaps, energy leaking out at the back, a drifting temperature. At high energy only $c$ remains, and it depends on how carefully the detector is calibrated.
+
+\begin{example}{a photon from a Higgs boson}
+A photon from $H\to\gamma\gamma$ has about \SI{60}{\GeV}. With the CMS test-beam values $a=\SI{2.8}{\percent}$, $b=\SI{0.12}{\GeV}$ and $c=\SI{0.3}{\percent}$, the three terms are
+\[
+  \SI{0.36}{\percent}\;\oplus\;\SI{0.20}{\percent}\;\oplus\;\SI{0.30}{\percent}=\SI{0.51}{\percent} .
+\]
+With two photons, the error on the mass is $\frac{1}{\sqrt2}\times\SI{0.51}{\percent}$, or about \SI{0.45}{\GeV} at \SI{125}{\GeV}. If the calibration were twice as bad, $c=\SI{0.6}{\percent}$ would make the error on the mass \SI{0.64}{\GeV}. In the real detector, the resolution is worse than in the test beam, since the photons first cross the tracker.
+\end{example}
+
+\paragraph{Clusters.}
+
+A shower of one photon covers several cells. In CMS the cells are \SI{2.2}{\cm} wide, equal to one Molière radius \RM. About \SI{90}{\percent} of the energy of a shower lies within this radius (\cref{sec:emshower}), so the central crystal takes most and its neighbours the rest. Because of this sharing, the centre of energy gives the position far better than the cell size, just as charge sharing does in silicon.
+
+Electrons are more difficult, because they radiate in the tracker, and the magnet pulls the electron and its photons apart in $\phi$. One electron then becomes a string of clusters along $\phi$, which must be collected again into a \emph{supercluster}. The missing part depends on the material and is corrected on average.
+
+% =====================================================================
+\section{Why hadrons are harder}
+\label{sec:ch09-hadrons}
+
+\Cref{fig:ch09-res} shows that hadrons are measured ten or more times worse than photons. Better engineering would help only a little, because the cause lies in the shower itself (\cref{sec:hadrons}).
+
+A hadronic shower has two parts. Each collision produces some $\pi^0$, which decay at once into photons and start electromagnetic showers. Their energy is seen fully. The rest of the energy goes into charged hadrons, neutrons and broken nuclei. Of this part, 20 to \SI{40}{\percent} goes into nuclear binding energy and is never seen~\cite{PDG2024}. The calorimeter therefore responds
+differently to the two parts. The ratio of the responses is called $h/e$, and it is usually below one.
+
+This affects both the scale and the resolution.
+\begin{itemize}
+  \item \textbf{The scale bends.} With more energy, there are more generations of collisions, and each has a chance to make $\pi^0$. The electromagnetic fraction $f_\mathrm{em}$, and with it the response to a pion, therefore grows with energy, and the calorimeter is not linear.
+  \item \textbf{The resolution suffers.} $f_\mathrm{em}$ varies strongly from shower to shower. Two pions of the same energy give different signals, because one made an early energetic $\pi^0$ and the other did not.
+\end{itemize}
+
+The average signal of a pion, relative to an electron of the same energy, is
+\begin{equation}
+  \frac{\pi}{e}=f_\mathrm{em}+\frac{h}{e}\left(1-f_\mathrm{em}\right) .
+  \label{eq:ch09-pie}
+\end{equation}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/hadron_response}
+  \caption{A simple model of hadronic response. Left: unless $h/e=1$, the signal per \si{\GeV} changes with energy. Right: fluctuations of the electromagnetic fraction add a nearly constant term to the resolution. The model assumes $1-f_\mathrm{em}=(E/\SI{1}{\GeV})^{-0.18}$ and a spread of 0.12. Made with \toy{hadron\_response.py}.}
+  \label{fig:ch09-had}
+\end{figure}
+
+A calorimeter with $h/e=1$ is \emph{compensating}. One can be built, for example, from uranium or lead with plastic scintillator. The heavy absorber lowers the electromagnetic signal, and the hydrogen in the plastic catches neutrons, which raises the hadronic signal. ZEUS reached $35\%/\sqrt E$ in this way, the best of any large collider detector~\cite{PDG2024}. The price was a modest resolution for
+electrons, $18\%/\sqrt E$. CMS made the opposite choice, with superb crystals in front and a resolution of $110\%/\sqrt E\oplus\SI{9}{\percent}$ for pions~\cite{CMSPF2017}.
+
+A calorimeter that is not compensating can be corrected afterwards. The electromagnetic parts of a shower are dense, so a calorimeter with small cells can recognise them and weight them differently, which is called \emph{software compensation}. Another idea, \emph{dual readout}, measures Cherenkov and scintillation light side by side. Mostly the electrons and positrons are fast enough to make Cherenkov light, so the comparison gives $f_\mathrm{em}$ for each event.
+
+\paragraph{Depth and leakage.}
+
+A hadronic shower may start anywhere. The chance that a hadron passes a depth $x$ without a collision is $e^{-x/\lamI}$. CMS has one interaction length of crystal and almost six of brass in the barrel~\cite{CMSPF2017}. High-energy showers that start late leak out at the back. They give a low tail in the energy, which is a source of false missing energy, and they send particles into the muon system (\cref{ch:muons}).
+
+% =====================================================================
+\section{Jets and particle flow}
+\label{sec:ch09-pf}
+
+In most analyses the quantity of interest is the energy of a jet. A typical jet carries about \SI{60}{\percent} of its energy in charged particles, \SI{30}{\percent} in photons and \SI{10}{\percent} in neutral hadrons~\cite{PDG2024}. If we simply add up the calorimeters, \SI{70}{\percent} of the jet is measured by the least precise instrument we have.
+
+Most particles in a jet are soft, however, and for soft charged particles the tracker is many times more precise. \emph{Particle flow} (\cref{fig:ch09-flow}) reconstructs each particle separately and takes for each the best measurement: the track for charged hadrons, the ECAL for photons, and the HCAL only for the last \SI{10}{\percent}.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch09-flow}}
+  \caption{Particle flow. Tracks are linked to calorimeter clusters. Energy that belongs to a track is replaced by the momentum of the track, and what is left over is assigned to neutral particles.}
+  \label{fig:ch09-flow}
+\end{figure}
+
+\begin{example}{what particle flow can gain}
+Take $15\%/\sqrt E$ for photons and $55\%/\sqrt E$ for neutral hadrons, and treat tracks as perfect. For a jet of energy $E$, the error is
+\[
+  \sigma=\sqrt{0.3\times0.15^2+0.1\times0.55^2}\;\sqrt E=0.19\sqrt E ,
+\]
+as given in~\cite{PDG2024}. If instead the hadron calorimeter measures all \SI{70}{\percent}, the result is $0.47\sqrt E$. The gain is a factor of 2.4, with the same calorimeter. Nearly all of what remains comes from the small neutral part.
+\end{example}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/particle_flow}
+  \caption{Simulated resolution of jets made only of separate particles, with the detector of \cref{fig:ch09-res}. No particle is lost or confused, so real detectors are worse: CMS reaches about \SI{10}{\percent} at \SI{100}{\GeV} and \SI{5}{\percent} at \SI{1}{\TeV}~\cite{CMSJEC}. Made with \toy{particle\_flow.py}.}
+  \label{fig:ch09-jets}
+\end{figure}
+
+\Cref{fig:ch09-jets} shows an ideal case. In a real jet, showers overlap. If a neutral hadron lies on top of a charged one, its energy may be taken as part of the charged shower and be lost. If part of a charged shower is not linked to its track, it is counted twice. This is called \emph{confusion}, and at high jet energies it dominates.
+
+For particle flow, separating particles is therefore more important than the energy resolution, and this calls for a large radius, a strong field, dense absorbers and small cells. CMS had these by design, except for small cells in the HCAL. In the new endcap calorimeter of CMS for the High-Luminosity LHC, \SI{600}{\metre\squared} of silicon and \num{240000} SiPMs give
+an image of each shower in three dimensions~\cite{PDG2024}.
+
+% =====================================================================
+\section{Calibration}
+\label{sec:ch09-calib}
+
+A calorimeter signal is a number from an ADC. Turning it into an energy takes several steps, and each relies on a known reference (\cref{tab:ch09-calib}).
+
+\begin{table}[ht]
+  \centering
+  \caption{Typical references for calibrating calorimeters.}
+  \label{tab:ch09-calib}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Question & Reference & Limits \\
+    \midrule
+    Does the electronics drift? & injected test pulse & does not test the sensor \\
+    Does the sensor drift? & laser or LED light & does not test the scintillation \\
+    Are the cells equal? & $\pi^0\to\gamma\gamma$, symmetry in $\phi$ & low energies only \\
+    Is the scale right? & $Z\to ee$ & electrons, not photons \\
+    Hadrons & isolated tracks, $E/p$ & low energies, overlap \\
+    Jets & $\gamma$ or $Z$ against the jet & extra radiation \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Jets are corrected in several steps. First the energy from pile-up is subtracted. Then a correction from simulation, depending on $p_\mathrm{T}$ and $\eta$, brings the average response to one. A smaller correction then removes the remaining difference between data and simulation, using events in which a jet recoils against a well-measured photon or $Z$~boson. CMS reached an uncertainty below
+\SI{1}{\percent} in the central region for jets above \SI{30}{\GeV}, not counting the uncertainty from the type of jet~\cite{CMSJEC}.
+
+\begin{analysisbox}{why the jet flavour appears in your uncertainties}
+The response depends on what a jet is made of. A gluon jet has more and softer particles than a quark jet, and soft hadrons are measured with a lower response. The correction is an average for a certain mixture. If your signal region has mostly $b$ or gluon jets, while the calibration used $\gamma$+jet events with mostly quark jets, the correction is slightly wrong for you. The resulting \emph{flavour} uncertainty can be reduced only by knowing the mixture in your sample.
+\end{analysisbox}
+
+\begin{analysisbox}{fake missing energy}
+Missing transverse momentum is minus the sum of everything that was seen. Any wrong measurement creates some: a jet pointing at a gap, a dead cell, a noisy channel, a late shower that leaks, a muon that was missed. If your events have missing energy pointing \emph{along} a jet, suspect that jet. Detector experts maintain filters for known noise patterns, and you should apply them.
+\end{analysisbox}
+
+\begin{benchbox}{calibrating a small calorimeter}
+For a block of crystal or a scintillator stack, start with cosmic muons. Their energy loss is known, so the peak gives a first scale in \si{\MeV} per ADC count. Subtract the pedestal first, and measure it regularly, since an offset of the pedestal looks like a non-linear scale. Record the temperature. A beam of electrons at several energies then gives the three terms of \cref{eq:ch09-res}: plot
+$\sigma/E$ against energy, or $(\sigma/E)^2$ against $1/E$, and remember to subtract the energy spread of the beam.
+\end{benchbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Calorimeters improve with energy as $1/\sqrt E$, until the constant term takes over.
+  \item Stochastic, noise and constant terms come from counting, electronics and calibration.
+  \item Hadronic showers have an electromagnetic part that varies. Unless $h/e=1$, the scale bends and the resolution suffers.
+  \item Particle flow measures most of a jet with the tracker. At high energy it is limited by confusion between particles.
+  \item Calibration decides the performance at high energy, so find out which reference was used and how it differs from your signal.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:c-terms}{Reading the terms}
+Using the right-hand plot of \cref{fig:ch09-res}, explain why electron momentum in CMS is measured by combining tracker and ECAL. Which of the two dominates at 10 and at \SI{100}{\GeV}? What changes if the electron radiates heavily in the tracker?
+\end{exercise}
+
+\begin{exercise}{ex:c-fit}{From a test beam}
+Electrons of 10, 40 and \SI{160}{\GeV} give resolutions of \SI{3.32}{\percent}, \SI{1.87}{\percent} and \SI{1.27}{\percent}. Assume there is no noise. Find $a$ and $c$ from the first and last points, and check them with the middle one. Is this a crystal or a sampling calorimeter?
+\end{exercise}
+
+\begin{exercise}{ex:c-linear}{A bent scale}
+Use \cref{eq:ch09-pie} with $h/e=0.5$ and the model of \cref{fig:ch09-had} to find the response at 10 and \SI{100}{\GeV}. The calorimeter was calibrated with \SI{100}{\GeV} pions. What energy does it report for a \SI{10}{\GeV} pion? What does it report for a jet of \SI{100}{\GeV} made of ten such pions?
+\end{exercise}
+
+\begin{exercise}{ex:c-depth}{Depth}
+A hadron calorimeter has a depth of 7 interaction lengths including the ECAL. (a) What fraction of hadrons pass without any collision? (b) What fraction have their first collision in the last two interaction lengths? (c) Which of the two numbers matters more for jets with large mismeasurement?
+\end{exercise}
+
+\begin{exercise}{ex:c-toy}{Particle flow without confusion (toy)}
+In \toy{particle\_flow.py}, replace the crystal ECAL by the sampling one of \toy{calo\_resolution.py}. How much does the jet resolution change? Now improve the hadron calorimeter by a factor of two instead. Which was the better investment?
+\end{exercise}

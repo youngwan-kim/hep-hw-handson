@@ -1,0 +1,118 @@
+% ---------- fonts and language ----------
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{TeX Gyre Pagella}
+\setmathfont{TeX Gyre Pagella Math}
+\usepackage[british]{babel}
+\usepackage{csquotes}
+\usepackage{microtype}
+
+% ---------- tools ----------
+\usepackage{graphicx,booktabs,array,enumitem,caption}
+\usepackage{siunitx}
+\sisetup{range-phrase=--, range-units=single, per-mode=symbol, separate-uncertainty}
+\DeclareSIUnit\clight{\ensuremath{c}}
+\DeclareSIUnit\Xzero{\ensuremath{X_0}}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathmorphing,decorations.pathreplacing,positioning,patterns,fit}
+\usepackage{circuitikz}
+\usepackage[most]{tcolorbox}
+\usepackage[backend=biber,style=numeric-comp,sorting=none,giveninits=true,maxbibnames=4]{biblatex}
+\addbibresource{bib/references.bib}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\usepackage{float}
+\usepackage{pdfpages}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------- colours: the CMS palette, as in the plots ----------
+\definecolor{bkblue}{HTML}{5790FC}
+\definecolor{bkorange}{HTML}{F89C20}
+\definecolor{bkred}{HTML}{E42536}
+\definecolor{bkpurple}{HTML}{964A8B}
+\definecolor{bkink}{HTML}{191919}
+\definecolor{bkmuted}{HTML}{666666}
+\definecolor{bkdark}{HTML}{174F8F}
+
+% ---------- page style ----------
+% equal side margins of 24 mm; for a bound print, add bindingoffset=6mm
+\usepackage[textwidth=162mm,hcentering,top=25mm,bottom=25mm,headsep=7mm,footskip=11mm]{geometry}
+\usepackage[automark]{scrlayer-scrpage}
+\addtokomafont{disposition}{\color{bkdark}}
+\addtokomafont{pageheadfoot}{\normalfont\small\color{bkmuted}}
+\setkomafont{caption}{\small}
+\setkomafont{captionlabel}{\small\bfseries}
+\captionsetup{margin=1em}
+\setlength{\emergencystretch}{1em}
+\setlist{itemsep=0.25em,topsep=0.4em}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.1}
+
+% ---------- TikZ conventions ----------
+\tikzset{
+  charged/.style={draw=bkink,line width=0.9pt},
+  muon/.style={draw=bkblue,line width=1.1pt},
+  hadron/.style={draw=bkorange,line width=1.1pt},
+  electron/.style={draw=bkred,line width=1.1pt},
+  photon/.style={draw=bkink,line width=0.7pt,decorate,decoration={snake,amplitude=1pt,segment length=5pt}},
+  neutral/.style={draw=bkmuted,dashed,line width=0.8pt},
+  dim/.style={draw=bkmuted,line width=0.5pt,{Stealth[length=4pt]}-{Stealth[length=4pt]}},
+  note/.style={font=\footnotesize,text=bkink},
+  material/.style={fill=black!8,draw=black!30},
+}
+
+% ---------- boxes ----------
+\tcbset{bookbox/.style={enhanced,sharp corners,boxrule=0pt,leftrule=3pt,
+  left=8pt,right=8pt,top=5pt,bottom=5pt,before skip=10pt,after skip=10pt,
+  fonttitle=\bfseries,coltitle=bkink,attach title to upper={\par\smallskip}}}
+\newtcolorbox{analysisbox}[1]{bookbox,colback=bkblue!6,colframe=bkblue,title={In your analysis: #1}}
+\newtcolorbox{benchbox}[1]{bookbox,colback=bkpurple!7,colframe=bkpurple,title={At the bench: #1}}
+\newcounter{example}[chapter]
+\renewcommand{\theexample}{\thechapter.\arabic{example}}
+\newtcolorbox{example}[1]{bookbox,colback=black!3,colframe=bkmuted,
+  title={\refstepcounter{example}Worked example \theexample: #1}}
+\newtcolorbox{stopbox}[1]{bookbox,colback=bkred!7,colframe=bkred,leftrule=5pt,title={Stop: #1}}
+\newtcolorbox{procedure}[1]{bookbox,breakable,colback=white,colframe=bkdark,boxrule=0.5pt,leftrule=3pt,title={Procedure: #1}}
+\usepackage{needspace,multicol}\AddToHook{env/procedure/before}{\par\needspace{7\baselineskip}}
+\newlist{steps}{enumerate}{1}
+\setlist[steps]{label=\textbf{\arabic*.},leftmargin=1.6em,itemsep=0.35em}
+\newcommand{\expectnote}[1]{\\\textit{Expect:} #1}
+\newcommand{\otherwise}[1]{ \textit{If not:} #1}
+\newcommand{\rot}{\textit{(rule of thumb)}}
+% troubleshooting table: symptom, likely cause, how to check
+\newenvironment{troubletable}{\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{5.2cm}@{}}
+  \toprule \textbf{Symptom} & \textbf{Likely cause} & \textbf{How to check} \\ \midrule}{\bottomrule\end{tabular}}
+\newtcolorbox{keypoints}{bookbox,colback=bkorange!7,colframe=bkorange,title={Key points}}
+
+% ---------- code listings: roman type, like everything else ----------
+\usepackage{fancyvrb}
+\DefineVerbatimEnvironment{code}{Verbatim}{formatcom=\rmfamily\small,frame=leftline,framerule=1.5pt,
+  rulecolor=\color{bkmuted},xleftmargin=1.2em,framesep=0.8em}
+
+% ---------- exercises ----------
+\newcounter{exercise}[chapter]
+\renewcommand{\theexercise}{\thechapter.\arabic{exercise}}
+\newenvironment{exercise}[2]% {label}{short title}
+  {\par\medskip\noindent\refstepcounter{exercise}\label{#1}\textbf{\theexercise\quad #2.}\enspace}{\par}
+\newcommand{\solution}[1]{\par\medskip\noindent\textbf{Exercise \ref{#1}.}\enspace}
+
+% ---------- notation ----------
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\dEdx}{\ensuremath{\dd E/\dd x}}
+\newcommand{\lamI}{\ensuremath{\lambda_{I}}}
+\newcommand{\Ec}{\ensuremath{E_{\mathrm{c}}}}
+\newcommand{\RM}{\ensuremath{R_{\mathrm{M}}}}
+\newcommand{\toy}[1]{\textit{toys/#1}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\planned}[1]{\begin{quote}\itshape Not yet written. Planned content: #1\end{quote}}
+% room for three-digit page numbers in the contents
+\makeatletter\renewcommand*{\@pnumwidth}{2.1em}\renewcommand*{\@tocrmarg}{3em}\makeatother
+% more room above and below displayed equations (reset by every size change, hence the hooks)
+\newcommand{\eqspacing}[1]{%
+  \setlength{\abovedisplayskip}{#1 plus 3pt minus 2pt}\setlength{\belowdisplayskip}{#1 plus 3pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{#1 plus 3pt minus 2pt}\setlength{\belowdisplayshortskip}{#1 plus 3pt minus 2pt}}
+\AddToHook{cmd/normalsize/after}{\eqspacing{16pt}}
+\AddToHook{cmd/small/after}{\eqspacing{13pt}}
+\AddToHook{begindocument/end}{\normalsize\typeout{equation gap: \the\abovedisplayskip, \the\abovedisplayshortskip}}

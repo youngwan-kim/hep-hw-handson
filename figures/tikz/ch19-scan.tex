@@ -1,0 +1,25 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=5pt]},
+  box/.style={draw=bkdark,fill=bkblue!8,minimum width=2.9cm,minimum height=0.62cm,align=center},
+  bad/.style={draw=bkred,fill=bkred!8,minimum width=2.9cm,minimum height=0.62cm,align=center},
+  ask/.style={draw=bkorange,fill=bkorange!10,minimum width=2.9cm,minimum height=0.62cm,align=center,rounded corners=6pt}]
+  \node[box] (cfg) at (0,0) {read configuration,\\write file header};
+  \node[box] (set) at (0,-1.25) {next point:\\one voltage step};
+  \node[box] (wait) at (0,-2.5) {wait to settle};
+  \node[box] (meas) at (0,-3.75) {measure, write line,\\flush the file};
+  \node[ask] (chk) at (0,-5.0) {current below\\the soft limit?};
+  \node[ask] (done) at (4.6,-5.0) {last point?};
+  \node[bad] (abort) at (-4.6,-5.0) {stop the scan};
+  \node[box] (down) at (0,-6.5) {ramp down slowly,\\output off, close file};
+  \draw[->] (cfg) -- (set);
+  \draw[->] (set) -- (wait);
+  \draw[->] (wait) -- (meas);
+  \draw[->] (meas) -- (chk);
+  \draw[->] (chk) -- node[above] {yes} (done);
+  \draw[->] (chk) -- node[above] {no} (abort);
+  \draw[->] (done.north) |- node[pos=0.25,right] {no} (set.east);
+  \draw[->] (done.south) |- node[pos=0.25,right] {yes} (down.east);
+  \draw[->] (abort.south) |- (down.west);
+  \node[note,text=bkred!80!black,align=center] at (-4.6,-3.6) {error, Ctrl-C,\\lost connection};
+  \draw[->,bkred,dashed] (-4.6,-4.0) -- (abort.north);
+  \node[note,align=left,text=bkmuted] at (4.6,-6.9) {hard limit set in the\\instrument, not only here};
+\end{tikzpicture}

@@ -1,0 +1,164 @@
+% !TEX root = ../main.tex
+\chapter{Running a real detector}
+\label{ch:operation}
+
+A running detector changes every day. It warms up and cools down, channels die, crystals darken, and the beam becomes more intense, so the data you analyse were taken over years under changing conditions.
+
+This chapter explains what radiation and pile-up do to a detector, and how calibrations, quality checks and simulation keep up with the changes. Many of the corrections, weights and uncertainties in your analysis come directly from here.
+
+% =====================================================================
+\section{Radiation damage}
+\label{sec:ch13-radiation}
+
+Damage to the surface and damage to the bulk of a sensor are counted in different units.
+
+\textbf{Surface damage} comes from ionisation. Charge is trapped in insulating layers and changes the behaviour of transistors. It is proportional to the absorbed \emph{dose}, in gray.
+
+\textbf{Bulk damage} comes from atoms knocked out of the crystal. It depends on the type and energy of the particle. To compare, one converts the flux into the number of \SI{1}{\MeV} neutrons that would do the same harm, written $n_\mathrm{eq}/\si{\cm\squared}$ and called the \emph{equivalent fluence} $\Phi$. The innermost pixel layer of CMS receives about \num{2e15} for an integrated luminosity of \SI{300}{\per\femto\barn}~\cite{CMSRun3}.
+
+In silicon (\cref{ch:silicon}), bulk damage shows up as follows.
+
+\paragraph{More leakage current.} It grows strictly in proportion to the fluence and the volume~\cite{PDG2024},
+\begin{equation}
+  \Delta I=\alpha\,\Phi\,V_\mathrm{ol},\qquad \alpha\approx\SI{4e-17}{\ampere\per\cm}\ \text{at \SI{20}{\celsius}} .
+  \label{eq:ch13-alpha}
+\end{equation}
+The rule is so reliable that the current is used to measure the fluence. The extra current adds noise and, above all, heat.
+
+\paragraph{Changed doping.} Defects act like added acceptors. Material that started as n-type loses its donors, passes through a point of almost no doping, and then behaves as p-type, which is called \emph{type inversion}. From then on, the voltage for full depletion rises with the fluence (\cref{fig:ch13-rad}), and at some point the supply cannot follow. Sensors made from p-type silicon do not invert. They collect electrons at the electrodes
+and work even when only partly depleted, so they are now the standard.
+
+\paragraph{Trapping.} Defects catch moving charge. If it is not released in time, the signal is smaller. Above about \num{e15}, this is the most serious effect~\cite{PDG2024}. Thin sensors and higher voltage help, since the charge arrives sooner.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/radiation}
+  \caption{Left: leakage current of a \SI{300}{\micro\metre} sensor against fluence, from \cref{eq:ch13-alpha}. Right: full-depletion voltage in a simple model. Its parameters are chosen to resemble the PDG figure and are not a fit to data. The dotted line marks \SI{800}{\volt}. Made with \toy{radiation.py}.}
+  \label{fig:ch13-rad}
+\end{figure}
+
+\begin{example}{why trackers are cold}
+Take \SI{1}{\cm\squared} of a \SI{300}{\micro\metre} sensor after \num{e15}~$n_\mathrm{eq}/\si{\cm\squared}$. At \SI{20}{\celsius} the current is $\num{4e-17}\times\num{e15}\times0.03=\SI{1.2}{\milli\ampere}$. At \SI{600}{\volt}, the sensor heats itself with \SI{0.7}{\watt} per square centimetre. More heat gives more current, which gives more heat, and without strong cooling the temperature runs away.
+
+By \cref{eq:ch17-temp}, cooling to \SI{-20}{\celsius} reduces the current by a factor of 57, and the power falls to \SI{13}{\milli\watt}. CMS lowered the temperature of its strip tracker from $-15$ to \SI{-20}{\celsius} in 2018, after thermal runaway had been seen in places with poor cooling contact~\cite{CMSRun3}.
+\end{example}
+
+The defects also move. At moderate temperature, some damage heals during the first weeks (\emph{beneficial annealing}), but then other defects slowly combine and make the doping worse (\emph{reverse annealing}). The second process is almost frozen below \SI{0}{\celsius}. Irradiated detectors are therefore kept cold even when they are switched off, and every warm day during maintenance is planned.
+
+Other detectors are damaged in other ways. Crystals and plastics darken (\cref{ch:scint}), gas detectors collect deposits (\cref{ch:gas}), LGADs lose their gain (\cref{sec:ch05-lgad}), and electronics has single-event upsets (\cref{sec:ch11-asic}).
+
+\begin{example}{how often does a bit flip?}
+For the chips of the CMS pixel detector, the probability of an upset corresponds to an area of \SI{2.4e-14}{\cm\squared} for an ordinary memory cell~\cite{CMSPixel}. With \num{5e8} particles per \si{\cm\squared} and second, one cell flips every \SI{23}{\hour}. A chip with 1000 such cells has an upset every 80~seconds. The cells with extra protection are about 100 times better. Regular rewriting of the settings takes care of the rest.
+\end{example}
+
+% =====================================================================
+\section{Pile-up}
+\label{sec:ch13-pileup}
+
+To produce rare processes, the LHC makes many collisions at once. In Run~2 there were on average 34 per crossing, and the detectors now see more than 50~\cite{CMSRun3}. Usually only one of them is interesting, and the others are called \emph{pile-up}.
+
+\textbf{In time.} Particles from all collisions arrive together. Charged particles can be sorted by their vertex, but neutral ones cannot, and they add energy everywhere: to jets, to the isolation of leptons, and to the missing energy.
+
+\textbf{Out of time.} Detectors whose signal lasts longer than \SI{25}{\nano\second} still feel the crossings before (\cref{sec:ch11-shaping}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/pileup}
+  \caption{Left: the chance that another collision lies within \SI{0.5}{\mm} of the interesting one, for a spread of \SI{4}{\cm} along the beam, without and with track times of \SI{30}{\pico\second}. Right: the energy added by pile-up to a jet of radius 0.4, with \SI{0.5}{\GeV} per unit area and collision~\cite{CMSJEC}. Made with \toy{pileup.py}.}
+  \label{fig:ch13-pileup}
+\end{figure}
+
+\begin{example}{a jet in pile-up}
+Each collision adds about \SI{0.5}{\GeV} per unit area in the plane of $\eta$ and $\phi$~\cite{CMSJEC}. A jet of radius 0.4 has the area $\pi\times0.4^2=0.5$. With 56~collisions, it receives $0.5\times0.5\times56=\SI{14}{\GeV}$. For a jet of \SI{30}{\GeV} that is half of its energy, but for one of \SI{500}{\GeV} only \SI{3}{\percent}. Pile-up therefore matters mostly for soft objects.
+\end{example}
+
+Several methods remove it. Charged particles from other vertices are dropped, which takes away about half. The rest is estimated event by event: the energy density $\rho$ is measured between the jets, and $\rho$ times the area of the jet is subtracted. The subtraction is right on average, but pile-up also fluctuates across the event, and that part remains as a worse resolution. Modern methods give each particle a weight that says how likely it is to come from the
+interesting collision.
+
+At the High-Luminosity LHC, with up to 200 collisions, even the vertices merge (\cref{fig:ch13-pileup}, left). The collisions are spread in time as well as in space, however, so the new timing detectors (\cref{sec:ch05-lgad}) can separate them again.
+
+% =====================================================================
+\section{Keeping the calibration up to date}
+\label{sec:ch13-calib}
+
+Alignment, gain, pedestal, drift velocity and beam position all depend on time. These values, the \emph{conditions}, are stored in a database, each with the range of time in which it is valid. A complete, consistent set of them has a name, such as a \emph{global tag}. Two analyses that use the same data with different tags will not get the same result.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch13-loop}}
+  \caption{How calibration enters your data. A small fast stream is used to update the constants before the main reconstruction. The same constants describe the detector in simulation. Problems found by quality checks lead to new constants and a new reconstruction.}
+  \label{fig:ch13-loop}
+\end{figure}
+
+The work is organised as a loop (\cref{fig:ch13-loop}). A small stream of special events is processed at once to update the values that change quickly, and the main reconstruction starts with the new values after a delay of a day or two. Months later, when everything is understood better, all data are processed again. Because of this \emph{reprocessing}, your ntuples come in versions.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/laser_correction}
+  \caption{Simulation of a crystal calorimeter that darkens while the beam is on and recovers when it is off. Left: the response that a laser would measure. Right: the $Z\to ee$ peak before and after the correction. The size of the loss is illustrative. Made with \toy{laser\_correction.py}.}
+  \label{fig:ch13-laser}
+\end{figure}
+
+Without the correction, the peak in \cref{fig:ch13-laser} is shifted and also wider, because the shift changes with time. An uncorrected variation in time always ends up as a worse resolution, and usually in the constant term.
+
+% =====================================================================
+\section{Data quality}
+\label{sec:ch13-dq}
+
+During data taking, people on shift watch hundreds of plots: hit maps, rates, pedestals, currents. Later, experts for each detector decide for every short block of time whether their part worked. CMS calls such a block a \emph{luminosity section}, and it lasts 23~seconds. The result is a list of good blocks. Data outside the list are not used, and their luminosity is not counted.
+
+This is a decision about the detector as a whole. Smaller faults, such as a dead module, a noisy region, or a supply that failed for a week, do not remove a block from the list, so the simulation must describe them. They appear in your data as holes in $\eta$ and $\phi$ for a part of the year.
+
+\begin{analysisbox}{when data and simulation disagree}
+Before you suspect new physics or the generator, plot the disagreement against detector variables: $\eta$, $\phi$, run number, position in the fill, number of vertices. Physics is symmetric in $\phi$ and does not depend on the date. A feature at one $\phi$ therefore points to hardware, a jump at one run number to a change of conditions, and a trend with the number of vertices to pile-up. These few plots find many problems quickly.
+\end{analysisbox}
+
+% =====================================================================
+\section{Simulating the detector}
+\label{sec:ch13-sim}
+
+Almost every analysis relies on simulation, so it helps to know what it contains.
+\begin{enumerate}
+  \item \textbf{Generation.} The collision and the decays, without any detector.
+  \item \textbf{Transport.} Geant4 moves each particle through a detailed model of the detector in small steps, with all the processes of \cref{ch:matter}. Showers are by far the slowest part.
+  \item \textbf{Digitisation.} Energy deposits become signals. This step adds noise, thresholds, charge sharing, pulse shapes, saturation, and the list of dead channels. Pile-up is added by mixing in other collisions.
+  \item \textbf{Reconstruction.} The same software as for data.
+\end{enumerate}
+
+The quality differs from step to step. Electromagnetic showers are described to very high accuracy, while hadronic showers rely on models and are less certain~\cite{PDG2024}. The material is described only as well as every cable has been recorded, and the digitisation is tuned to data. In addition, the simulation is usually made for \emph{one} set of conditions that represents a whole period, while the real detector changed.
+
+The remaining differences are corrected in the analysis. Pile-up is reweighted, so that the number of collisions agrees with data. Energies are smeared if the simulated resolution is too good. Efficiencies are multiplied by \emph{scale factors}, the ratio of data to simulation in a control sample. Each of these corrections describes some property of the detector, and each has a measured uncertainty.
+
+\begin{benchbox}{write down the conditions}
+The same ideas hold for a setup on a table. Record with every run the temperature, humidity, voltages, currents, thresholds, firmware version and the time. Take a pedestal run at the start and the end of each day. Repeat one reference measurement regularly. If it changes, everything since the last good reference is in doubt. \Cref{ch:before} shows a logbook that makes this easy.
+\end{benchbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Bulk damage raises leakage current and depletion voltage, and traps charge. Keeping the sensors cold slows this down.
+  \item Pile-up adds energy mainly to soft objects. Charged particles can be removed by vertex, neutral ones only on average.
+  \item Conditions change with time. An uncorrected drift turns into a worse resolution.
+  \item The good-run list removes large faults. Small ones remain as holes in $\eta$ and $\phi$.
+  \item Simulation is weakest for hadronic showers, for material and for changes in time. Scale factors correct for what remains.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:x-leak}{Measuring fluence with a current meter}
+A strip sensor of \SI{100}{\cm\squared} and \SI{320}{\micro\metre} thickness draws \SI{1.5}{\milli\ampere} at \SI{-20}{\celsius}. (a) What would it draw at \SI{20}{\celsius}? (The factor between the two is 57.) (b) Estimate the fluence. (c) What must be true of the bias voltage for this estimate to be right?
+\end{exercise}
+
+\begin{exercise}{ex:x-pu}{Isolation in pile-up}
+A muon is called isolated if the energy in a cone of radius 0.3 around it is below \SI{10}{\percent} of its $p_\mathrm{T}$. (a) How much energy do 56 collisions add to the cone on average? (b) Is a \SI{30}{\GeV} muon from a $Z$ still isolated? (c) What does removing the charged half of the pile-up change? (d) Why should the correction use $\rho$ rather than the number of vertices?
+\end{exercise}
+
+\begin{exercise}{ex:x-detective}{Detective work}
+Name the most likely cause of each feature: (a) electrons are missing at one $\phi$, over $0<\eta<1.5$, in the second half of the year; (b) the $Z\to ee$ mass falls slowly within a fill and recovers overnight; (c) tracking efficiency is \SI{2}{\percent} lower at the start of each fill; (d) low-$p_\mathrm{T}$ jets are more frequent in data, but only in events with many vertices.
+\end{exercise}
+
+\begin{exercise}{ex:x-toy}{How well must the laser work? (toy)}
+In \toy{laser\_correction.py}, the correction has an error of \SI{0.2}{\percent}. Raise it until the half-width of the corrected peak has grown by \SI{10}{\percent}. Which error can be tolerated? Repeat for a calorimeter with \SI{0.5}{\percent} resolution per electron instead of \SI{1.3}{\percent}.
+\end{exercise}

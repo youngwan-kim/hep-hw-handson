@@ -1,0 +1,302 @@
+% !TEX root = ../main.tex
+\chapter{Gaseous detectors}
+\label{ch:gas}
+
+Gas looks like a poor choice for a detector: it is a thousand times thinner than silicon, so a particle leaves thousands of times less charge
+in it. Yet gas fills the muon systems of the LHC experiments and the main trackers of several others, because it is cheap, can fill
+a room, adds almost no material, and can amplify its own signal. A gas detector also cannot be damaged by radiation in its bulk, since the
+gas is replaced all the time.
+
+This chapter explains how charge is freed, moved and multiplied in gas, and then looks at four families of detector that do it differently.
+
+% =====================================================================
+\section{Charge in a gas}
+
+\paragraph{Clusters.}
+
+A charged particle ionises a gas in separate collisions. In argon at atmospheric pressure, a MIP makes about 25 collisions per centimetre. Some freed electrons are
+energetic enough to ionise again, so each collision leaves a small \emph{cluster}, and the total is about 97 electrons per centimetre~\cite{PDG2024}. \Cref{tab:ch04-gas} compares common gases.
+
+\begin{table}[ht]
+  \centering
+  \caption{Ionisation by a MIP in common gases at \SI{20}{\celsius} and one atmosphere. Approximate values from~\cite{PDG2024}.}
+  \label{tab:ch04-gas}
+  \small
+  \begin{tabular}{@{}lccccl@{}}
+    \toprule
+    Gas & \makebox[1.6cm]{$w$ [\si{\eV}]} & \makebox[2cm]{loss [\si{\keV\per\cm}]} & \makebox[1.7cm]{clusters/cm} & \makebox[1.7cm]{electrons/cm} & Use \\
+    \midrule
+    Helium & 41 & 0.32 & 3.5 & 8 & very light trackers \\
+    Neon & 37 & 1.45 & 13 & 40 & large TPCs \\
+    Argon & 26 & 2.53 & 25 & 97 & the usual choice \\
+    Xenon & 22 & 6.87 & 41 & 312 & absorbing X-rays \\
+    CO$_2$ & 34 & 3.35 & 35 & 100 & quencher \\
+    Isobutane & 26 & 5.67 & 90 & 220 & quencher, flammable \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The number of clusters follows Poisson statistics, so a thin gap can be crossed without any. For a \SI{2}{\mm} argon gap with 5~clusters on average, the chance is $e^{-5}=\SI{0.7}{\percent}$. This sets a basic limit on the efficiency of thin gaps, which
+no electronics can recover.
+
+\paragraph{Choosing a mixture.}
+
+Nearly every detector gas is a mixture of two parts.
+\begin{itemize}
+  \item A \textbf{noble gas}, usually argon. Its atoms cannot absorb small amounts of energy, so the electrons gain speed easily and
+        multiplication starts at a moderate field.
+  \item A \textbf{quencher}, a molecular gas such as CO$_2$ or methane. Its molecules can vibrate and rotate, and so they cool the electrons, which reduces diffusion
+        and often makes the drift \emph{faster}. They also absorb the ultraviolet light emitted in an avalanche, which could otherwise start new avalanches elsewhere.
+\end{itemize}
+The proportions have to be controlled well. In argon with \SI{10}{\percent} methane the drift velocity peaks at about \SI{5}{\cm\per\micro\second} for a field of only
+\SI{125}{\volt\per\cm}~\cite{PDG2024}. At the peak, the speed hardly reacts to small changes in pressure or voltage, so a
+detector that converts time into distance is best operated there.
+
+Oxygen and water must be kept out, because their molecules capture drifting electrons. A large drift chamber must keep oxygen at a few tens of parts per
+million~\cite{PDG2024}, and a leak shows up first as a signal that gets smaller with drift distance.
+
+% =====================================================================
+\section{Amplification}
+\label{sec:ch04-gain}
+
+In a strong enough field, an electron gains so much energy between collisions that it ionises the next atom. The two electrons become four, and so on.
+If $\alpha$ is the number of ionisations per unit length, then
+\begin{equation}
+  \frac{\dd N}{\dd x}=\alpha N \quad\Longrightarrow\quad G=\frac{N}{N_0}=e^{\alpha x}.
+  \label{eq:ch04-gain}
+\end{equation}
+This is an \emph{avalanche}, and $G$ is the \emph{gas gain}. Since $\alpha$ itself depends steeply on the field and on the density of the gas, the gain reacts strongly to voltage, pressure
+and temperature. \Cref{sec:ch17-op} shows how to live with that.
+
+\paragraph{Fluctuations.}
+
+Each avalanche is a random process in which the early steps matter most: an electron that ionises a little earlier than usual ends with a much larger avalanche. The final size from \emph{one} electron
+follows roughly an exponential distribution, so a tiny avalanche is as normal as an average one (\cref{fig:ch04-avalanche}). With 100 primary electrons, the
+fluctuations average out to \SI{10}{\percent}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/avalanche}
+  \caption{Distribution of the amplified charge, for one and for 100 primary electrons. A single electron gives less than a tenth of the average charge
+  in \SI{9}{\percent} of cases. Toy simulation of random doubling, made with \toy{avalanche.py}.}
+  \label{fig:ch04-avalanche}
+\end{figure}
+
+\paragraph{Modes of operation.}
+
+What happens at higher voltage depends on how large the avalanche becomes.
+\begin{itemize}
+  \item \textbf{Ionisation mode}, gain 1. Only the original charge is collected.
+  \item \textbf{Proportional mode}, gains of roughly \num{e3} to \num{e5}. The output is proportional to the original charge, so \dEdx\ can be measured.
+  \item \textbf{Saturated and streamer modes.} The avalanche's own charge distorts the field. Signals become large and nearly equal in size, so proportionality is lost.
+  \item \textbf{Spark.} Near \num{e8} electrons, known as the Raether limit, the avalanche can form a conducting channel between the electrodes~\cite{PDG2024}. The charge stored on the
+        electrodes then flows through it and can destroy the detector.
+\end{itemize}
+A heavily ionising particle starts with more electrons, so it reaches the limit at a lower gain. A chamber that is stable with cosmic muons may therefore spark in a hadron beam.
+
+% =====================================================================
+\section{Wires}
+\label{sec:ch04-wire}
+
+The classic way to have a high gain near the readout and none elsewhere is a thin wire. Around a wire of radius $a$ in a tube of radius $b$, the field is
+\begin{equation}
+  E(r)=\frac{V}{r\ln(b/a)} .
+  \label{eq:ch04-wire}
+\end{equation}
+It is weak in most of the tube and enormous at the wire (\cref{fig:ch04-tube}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.86\textwidth}{!}{\input{figures/tikz/ch04-tube}}
+  \caption{A drift tube. Electrons from the track drift to the wire and multiply only in the last few wire radii. The arrival time of the first electrons gives the distance
+  $r$ between track and wire.}
+  \label{fig:ch04-tube}
+\end{figure}
+
+\begin{example}{the field in an ATLAS drift tube}
+The muon drift tubes of ATLAS have an inner radius of \SI{14.6}{\mm} and a wire of \SI{50}{\micro\metre} diameter at \SI{3080}{\volt}~\cite{ATLASMDT}. Here
+$\ln(b/a)=\ln(584)=6.4$. At the wall, $E=\SI{0.33}{\kilo\volt\per\cm}$, enough to make electrons drift. At the wire surface, $E=\SI{190}{\kilo\volt\per\cm}$,
+nearly 600 times more. The field has already fallen by half one wire radius away from the surface, so the whole avalanche, a gain of \num{20000}, happens within a few hundredths of a millimetre.
+\end{example}
+
+\paragraph{The ion tail.}
+
+The electrons of the avalanche are created right next to the wire and travel almost no distance. By the rule of \cref{sec:ch03-ramo} they induce little signal, and most of it comes from the positive ions moving away.
+It rises quickly while the ions are in the strong field near the wire, then continues for a long time as a small tail. The electronics must cut this
+tail off, or the next pulse will sit on top of it.
+
+\paragraph{From time to distance.}
+
+A group of wires alone gives a position to about the wire spacing. A \emph{drift chamber} does far better with fewer wires, by measuring \emph{when} the charge arrives. If the moment of the
+collision is known, the drift time gives the distance to the wire. What limits the precision depends on the distance (\cref{fig:ch04-drift}).
+\begin{itemize}
+  \item Close to the wire, it matters where the nearest clusters happen to lie along the track. With few clusters the nearest one may be far from the point of closest approach.
+  \item Far from the wire, diffusion takes over, growing as the square root of the distance.
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/drift_tube}
+  \caption{Position error in a simulated tube of \SI{14.6}{\mm} radius. Higher pressure gives more clusters and less diffusion. The model has a constant drift
+  speed and perfect electronics, so a real tube does worse. Made with \toy{drift\_tube.py}.}
+  \label{fig:ch04-drift}
+\end{figure}
+
+Both improve at higher pressure, which is why ATLAS operates its tubes at \SI{3}{\bar}. The measured resolution, averaged over the tube, is about \SI{82}{\micro\metre}~\cite{ATLASMDT}. A chamber several metres wide can thus
+locate a muon to less than a tenth of a millimetre, provided the drift velocity is known. Since that depends on temperature,
+pressure and the magnetic field, it is calibrated continuously from the data.
+
+A track passing on the left of a wire gives the same time as one on the right. This \emph{left--right ambiguity} is solved by shifting the next layer by half a cell.
+
+% =====================================================================
+\section{Time projection chambers}
+\label{sec:ch04-tpc}
+
+A \emph{time projection chamber}, or TPC, takes the drift idea to its limit, with one large volume of gas, a uniform field, and readout only at the ends (\cref{fig:ch04-tpc}). The electrons freed along the track drift to the end plates, where pads record
+two coordinates, and the arrival time gives the third. The result is a three-dimensional picture of everything in the volume, with almost no material in the way.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.92\textwidth}{!}{\input{figures/tikz/ch04-tpc}}
+  \caption{A time projection chamber, cut along the beam. Electrons drift to the end plates. Pads give two coordinates and the drift time gives the third.}
+  \label{fig:ch04-tpc}
+\end{figure}
+
+Without a magnetic field, diffusion spreads the charge by a few millimetres over one metre of drift, which would blur the picture. The magnetic field is therefore put \emph{parallel} to the electric field.
+Electrons moving sideways are then bent into small circles and cannot wander far, and sideways diffusion is reduced by up to a factor of ten~\cite{PDG2024}. The same magnet serves to measure momentum.
+
+Each track is sampled many times. The TPC of ALICE has 159 pad rows~\cite{ALICE2014}, so it can measure \dEdx\ very well. The resolution improves with the number of samples $N$, their thickness $t$ in
+centimetres and the pressure $P$ in bar, roughly as~\cite{PDG2024}
+\begin{equation}
+  \sigma_{\dd E/\dd x}\approx0.41\,N^{-0.43}(tP)^{-0.32} .
+  \label{eq:ch04-dedx}
+\end{equation}
+For 159 samples of \SI{1}{\cm} this predicts \SI{4.6}{\percent}. ALICE measured about \SI{5.2}{\percent} in proton collisions~\cite{ALICE2014}.
+
+A TPC is slow. Electrons need tens of microseconds to drift out, during which many LHC bunch crossings occur, and the ions are thousands of times slower still. If they return from the
+amplification region into the drift volume, their charge bends the paths of later electrons. Older TPCs block them with a gate of wires, which limits the rate to a few kilohertz. The upgraded ALICE chamber
+reads out continuously, using stacks of foils (\cref{sec:ch04-rpc}) that let less than \SI{1}{\percent} of the ions back~\cite{PDG2024}.
+
+\paragraph{The liquid version.}
+
+With liquid argon in place of the gas, the detector becomes a thousand times denser and can also be the \emph{target}, which is what neutrino physics needs. A MIP frees so many electrons, several thousand per millimetre, that no
+amplification is needed. In return, the argon must be extremely pure and the drift is slow, as the example in \cref{ch:signals} showed. About \SI{30}{\percent} of the electrons from a MIP recombine with ions before they can escape, at the usual
+field of \SI{500}{\volt\per\cm}~\cite{PDG2024}. The fraction is higher for dense tracks, so the energy scale depends on \dEdx\ and must be corrected for it.
+
+% =====================================================================
+\section{Planar chambers: RPCs and micro-pattern detectors}
+\label{sec:ch04-rpc}
+
+A trigger needs speed more than precision. If the gap is thin and the field is high \emph{everywhere}, the avalanche starts the instant the particle passes, with no drift first, but
+any avalanche can then become a spark.
+
+A \emph{resistive plate chamber}, or RPC, solves this with plates made of a poor conductor, such as bakelite or glass (\cref{fig:ch04-rpc}). When an avalanche reaches the plate, its charge cannot flow away
+quickly. The field at that spot collapses and the discharge starves, while the rest of the chamber stays active. The fast signal itself passes straight through the plates by induction, and is picked up by strips outside.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.9\textwidth}{!}{\input{figures/tikz/ch04-rpc}}
+  \caption{Cross-section of a resistive plate chamber. The plates stop sparks, and the readout strips sit outside, insulated from the high voltage.}
+  \label{fig:ch04-rpc}
+\end{figure}
+
+A \SI{2}{\mm} gap gives a time resolution of about \SI{1}{\nano\second}, easily enough to identify the right bunch crossing~\cite{PDG2024}. The time error comes from where the first cluster happens to form, so smaller gaps are faster.
+A small gap also has a lower efficiency, so the \emph{multigap} RPC stacks many thin gaps to have both. It is used for time-of-flight systems, such as that of ALICE with a total resolution of about
+\SI{80}{\pico\second}~\cite{ALICE2014}.
+
+The resistive plates limit the rate, because the spot needs time to recharge after an avalanche. At high rate the voltage across the gas drops and efficiency is lost. The traditional gas is also a strong greenhouse gas, and
+finding a replacement is an active field of work.
+
+% =====================================================================
+\paragraph{Micro-pattern detectors.}
+
+Wires cannot be placed much closer than a millimetre, because they repel each other and move. They also collect positive ions around them, which lower the gain at high rate. With methods from the circuit-board industry, the amplification region can be made microscopic instead. \Cref{fig:ch04-mpgd} shows the two most common designs.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch04-mpgd}}
+  \caption{Two micro-pattern detectors, not to scale. In a GEM the avalanche happens inside holes in a foil. In a Micromegas it happens in a thin gap below a mesh.}
+  \label{fig:ch04-mpgd}
+\end{figure}
+
+\begin{itemize}
+  \item A \textbf{GEM} (gas electron multiplier) is a plastic foil \SI{50}{\micro\metre} thick, coated with copper on both sides and pierced with many small holes. A voltage across the foil creates a field
+        of 50--\SI{70}{\kilo\volt\per\cm} inside them~\cite{PDG2024}, and each hole acts as a tiny amplifier. Three foils in a row share the gain, so none is close to sparking.
+  \item A \textbf{Micromegas} has a fine mesh about \SI{0.1}{\mm} above the readout. Electrons drift through the mesh and multiply in the gap below. Most of the ions are caught by the mesh at once.
+\end{itemize}
+
+Because ions travel only a short way, these detectors withstand more than a hundred times the rate of wire chambers~\cite{PDG2024}. They reach position resolutions well below \SI{100}{\micro\metre} and are now used in the muon upgrades of the LHC experiments and as the end plates of TPCs. \Cref{tab:ch04-choose} compares the families of this chapter.
+
+\begin{table}[ht]
+  \centering
+  \caption{Choosing a gas detector. Typical values collected from~\cite{PDG2024,ATLASMDT,ALICE2014}.}
+  \label{tab:ch04-choose}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Type & Position & Time & Best for \\
+    \midrule
+    Drift tube or chamber & \SI{100}{\micro\metre} & up to \SI{1}{\micro\second} drift & precise muon tracking \\
+    TPC & \SI{100}{\micro\metre} per point at best & tens of \si{\micro\second} drift & 3D tracking and \dEdx \\
+    RPC & about a centimetre & \SI{1}{\nano\second} & muon trigger \\
+    Multigap RPC & centimetres & below \SI{100}{\pico\second} & time of flight \\
+    GEM, Micromegas & below \SI{100}{\micro\metre} & several \si{\nano\second} & high rates \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Ageing}
+
+The gas is replaced, but the surfaces age. In the avalanche, molecules break up and can form a solid deposit on wires and foils, and silicone from sealants and oils is a known cause. A thicker wire has a lower field,
+so the gain drops, and deposits on a cathode can cause currents that never stop. In good conditions a wire can collect a few coulombs per centimetre before it degrades~\cite{PDG2024}.
+
+\begin{benchbox}{starting a gas chamber}
+Flush the chamber with several volumes of gas before applying high voltage, since air left inside gives low and unstable signals \rot. Check the flow at the outlet as well as the inlet, since the difference is a leak.
+Raise the voltage slowly and watch the current (\cref{ch:power}), then find the plateau with a source or cosmic rays. Some mixtures are flammable or can displace the air in a small room, so learn the safety rules
+first (\cref{ch:before,ch:services}).
+\end{benchbox}
+
+\begin{analysisbox}{muon efficiency maps}
+The holes in a muon $\eta$--$\phi$ efficiency map mostly have hardware names: the gaps where support structures and cables pass, a chamber with a broken wire plane, a region with a high-voltage trip. They come and go with time, so
+efficiency is measured separately for each data-taking period. Signals with two nearby muons need extra care, because the chambers were designed for single tracks: two muons in the same drift cell give
+only one time, the earlier one.
+\end{analysisbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Gas gives about 100 electrons per centimetre, so it needs internal gain.
+  \item Gain depends exponentially on the field, and is sensitive to voltage, pressure and temperature.
+  \item Drift chambers turn a time into a distance, so the drift velocity must be calibrated continuously.
+  \item TPCs give 3D pictures with little material but are slow, whereas RPCs give fast signals with modest position resolution.
+  \item Micro-pattern detectors remove the ions quickly and stand high rates.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:g-eff}{Thin gaps}
+(a) What is the highest possible efficiency of a \SI{1}{\mm} argon gap? (b) How many such gaps are needed for more than \SI{99}{\percent}, if one hit is enough?
+(c) In a real RPC, only clusters that form in the far part of the gap grow large enough to be seen. How does this change your answers?
+\end{exercise}
+
+\begin{exercise}{ex:g-gain}{A steep dependence}
+In a parallel gap with $\alpha x=10$, what is the gain? By what factor does it change if $\alpha$ rises by \SI{5}{\percent}? What does this tell you about the required mechanical precision of the gap?
+\end{exercise}
+
+\begin{exercise}{ex:g-tpc}{Temperature in a TPC}
+A TPC drifts electrons over \SI{2.5}{\metre}. If the drift velocity changes by \SI{0.1}{\percent}, how large is the position error for the longest drift? How would you
+notice it, and correct it, using tracks?
+\end{exercise}
+
+\begin{exercise}{ex:g-choice}{Choosing a detector}
+Choose a gas detector for each task and give your reason: (a) triggering on muons over \SI{1000}{\metre\squared} at low rate; (b) the region closest to the beam in a forward muon system; (c) tracking
+thousands of soft hadrons in heavy-ion collisions at a moderate rate.
+\end{exercise}
+
+\begin{exercise}{ex:g-toy}{Pressure and resolution (toy)}
+In \toy{drift\_tube.py}, set the pressure to 1 and \SI{3}{\bar} in turn and change \textit{NTHR}, the number of electrons needed to fire. What happens near the wire, and why? What would force a real system
+to use a high threshold?
+\end{exercise}

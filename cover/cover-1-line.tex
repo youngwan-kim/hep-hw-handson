@@ -1,0 +1,25 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{cover-style}
+% One line: track, sensor, amplifier, pulse, bits
+\begin{document}
+\begin{tikzpicture}
+\coverpage\covertitle
+\def\y{112}
+% sensor
+\draw[wire] (29,\y-24) rectangle (35,\y+24);
+% the signal: input, amplifier with feedback capacitor
+\draw[wire] (32,\y) -- (66,\y);
+\draw[wire] (66,\y-13) -- (66,\y+13) -- (88,\y) -- cycle;
+\draw[wire] (57,\y) -- (57,\y+25) -- (75.5,\y+25) (78.5,\y+25) -- (97,\y+25) -- (97,\y);
+\draw[wire] (75.5,\y+19.5) -- (75.5,\y+30.5) (78.5,\y+19.5) -- (78.5,\y+30.5);
+\fill[ink] (57,\y) circle (1) (97,\y) circle (1);
+% pulse (t/tau) exp(1-t/tau), then the bits 1 0 1 1 0 0 1 0, in one stroke
+\draw[wire] (88,\y) -- (106,\y)
+  -- plot[domain=0:44,samples=150] ({106+\x},{\y+50*(\x/5)*exp(1-\x/5)})
+  -- (156,\y) |- (162,\y+13) |- (168,\y) |- (180,\y+13) |- (192,\y) |- (198,\y+13) |- (212,\y);
+% the particle
+\draw[track] (-3,\y+35) -- (32,\y) -- (50,\y-18);
+\foreach \i in {0,...,3} \fill[accent] ({53.5+3.5*\i},{\y-21.5-3.5*\i}) circle ({0.75-0.13*\i});
+\fill[accent] (32,\y) circle (1.9);
+\end{tikzpicture}
+\end{document}

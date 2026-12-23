@@ -1,0 +1,28 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]}]
+  % bench with mat
+  \draw[fill=black!12,draw=black!45] (0,0) rectangle (9.6,0.22);
+  \draw[fill=bkblue!25,draw=bkblue] (2.4,0.22) rectangle (8.8,0.34);
+  \node[bkblue] at (7.6,0.6) {dissipative mat};
+  \draw[black!45,line width=1.6pt] (0.5,0)--(0.5,-1.5) (9.1,0)--(9.1,-1.5);
+  % module in its carrier
+  \draw[fill=bkorange!30,draw=bkorange] (4.2,0.34) rectangle (5.8,0.5);
+  \node at (5,0.78) {module};
+  % person (schematic)
+  \draw[thick] (1.1,2.55) circle (0.3) (1.1,2.25)--(1.1,0.75) (1.1,1.95)--(2.5,1.15)--(3.7,0.75);
+  \draw[fill=bkpurple,draw=bkpurple] (2.33,1.12) rectangle (2.57,1.36);
+  \node[bkpurple] at (3.3,1.5) {wrist strap};
+  % connection of the strap
+  \draw[bkpurple,thick] (2.45,1.12)--(2.45,-0.42);
+  \draw[bkpurple,thick,fill=white] (2.3,-0.42) rectangle (2.6,-1.0);
+  \node[right,bkpurple] at (2.65,-0.71) {\SI{1}{\mega\ohm}};
+  \draw[bkpurple,thick] (2.45,-1.0)--(2.45,-1.6);
+  % mat connection
+  \draw[bkblue,thick] (8.4,0.22)--(8.4,-0.42);
+  \draw[bkblue,thick,fill=white] (8.25,-0.42) rectangle (8.55,-1.0);
+  \draw[bkblue,thick] (8.4,-1.0)--(8.4,-1.6);
+  % common ground
+  \draw[thick] (2.45,-1.6)--(8.4,-1.6);
+  \fill (5.4,-1.6) circle (1.6pt);
+  \draw[thick] (5.4,-1.6)--(5.4,-1.9) (5.1,-1.9)--(5.7,-1.9) (5.2,-2.0)--(5.6,-2.0) (5.3,-2.1)--(5.5,-2.1);
+  \node[right] at (5.85,-1.95) {one common point, at earth};
+\end{tikzpicture}

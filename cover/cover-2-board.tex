@@ -1,0 +1,46 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{cover-style}
+% The event as a circuit board
+\usepackage{luacode}
+\begin{luacode*}
+-- Trace: starts on the inner ring at direction d*45 deg with sideways offset o,
+-- runs straight for a, sideways at 45 deg for b (sign = side), then straight to ring R.
+local cx, cy, r0 = 112, 114, 15
+function trace(d, o, a, b, R, style)
+  local t = d*math.pi/4
+  local function pt(u, v)
+    return string.format("(%.3f,%.3f)", cx+u*math.cos(t)-v*math.sin(t), cy+u*math.sin(t)+v*math.cos(t))
+  end
+  local u0 = math.sqrt(r0^2-o^2)
+  if style == "hot" then u0 = 0 end
+  local u1 = math.sqrt(r0^2-o^2)+a
+  local k = math.abs(b)/math.sqrt(2)
+  local v2 = o+b/math.sqrt(2)
+  local ue = math.sqrt(R^2-v2^2)
+  tex.sprint(string.format("\\draw[%s] %s -- %s -- %s -- %s;", style, pt(u0,o), pt(u1,o), pt(u1+k,v2), pt(ue,v2)))
+  tex.sprint(string.format("\\pad{%s}{%s}", pt(ue,v2), style=="hot" and "accent" or "ink"))
+end
+function board()
+  local R = {31, 48, 66, 86}
+  local T = {
+   {0,-4,10,-12,3},{0,0,0,0,2},{0,4,20,14,4},
+   {1,-4,6,-10,2},{1,0,0,0,4},{1,4,14,16,3},
+   {2,-4,22,-14,4},{2,0,0,0,1},{2,4,8,12,3},
+   {3,-4,8,-10,2},{3,4,4,7,1},
+   {4,-4,18,-16,4},{4,0,0,0,3},{4,4,6,10,2},
+   {5,-4,8,-14,3},{5,0,0,0,4},{5,4,4,7,1},
+   {6,-4,12,-10,2},{6,0,0,0,3},{6,4,16,16,4},
+   {7,-4,6,-8,2},{7,0,0,0,3},{7,4,24,14,4}}
+  for _,x in ipairs(T) do trace(x[1],x[2],x[3],x[4],R[x[5]],"wire") end
+  trace(3,0,22,12,R[4],"hot")
+end
+\end{luacode*}
+\begin{document}
+\begin{tikzpicture}[hot/.style={track}]
+\newcommand\pad[2]{\filldraw[draw=#2,fill=navy,line width=1.6pt] #1 circle (1.9);}
+\coverpage\covertitle
+\foreach \r in {15,31,48,66,86} \draw[thin rule,line width=0.9pt] (112,114) circle (\r);
+\directlua{board()}
+\fill[accent] (112,114) circle (2.4);
+\end{tikzpicture}
+\end{document}

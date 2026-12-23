@@ -1,0 +1,187 @@
+% !TEX root = ../main.tex
+\chapter{Front-end electronics}
+\label{ch:electronics}
+
+A MIP in silicon gives about \SI{3.7}{\femto\coulomb} in a few nanoseconds. The chain of electronics that turns this into a number in a computer is easy to ignore when all goes well, but it decides the lowest energy you can see, the time of each hit, and how many hits are lost when the detector is busy.
+
+This chapter follows the signal through the chain (\cref{fig:ch11-chain}). No experience with electronics is needed beyond Ohm's law and the capacitor. Noise was introduced in \cref{sec:ch03-fano}; here we see where it comes from and what can be done about it.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch11-chain}}
+  \caption{The readout chain. The sketch under each block shows what its output looks like. The front end often sits on a single chip next to the sensor.}
+  \label{fig:ch11-chain}
+\end{figure}
+
+% =====================================================================
+\section{The charge-sensitive amplifier}
+\label{sec:ch11-csa}
+
+The quantity we want is the charge $Q$, the integral of a short current. The simplest idea is to collect it on the capacitance of the detector, $C_\mathrm{d}$, and measure the voltage $Q/C_\mathrm{d}$. This does not work well, because the signal is tiny and changes whenever $C_\mathrm{d}$ changes, for instance with the bias voltage.
+
+The \emph{charge-sensitive amplifier} solves both problems (\cref{fig:ch11-csa}). It is an inverting amplifier with a large gain $A$ and a small capacitor $C_\mathrm{f}$ from its output back to its input. When charge arrives, the output moves so as to hold the input at nearly constant voltage, and in doing so it pulls the charge onto $C_\mathrm{f}$. The output step is
+\begin{equation}
+  V_\mathrm{out}\approx-\frac{Q}{C_\mathrm{f}} ,\qquad\text{if } A\,C_\mathrm{f}\gg C_\mathrm{d} .
+  \label{eq:ch11-csa}
+\end{equation}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.62\textwidth}{!}{\input{figures/tikz/ch11-csa}}
+  \caption{Charge-sensitive amplifier. The charge from the detector ends up on the feedback capacitor $C_\mathrm{f}$. The resistor $R_\mathrm{f}$ slowly removes it, so that the amplifier is ready for the next signal.}
+  \label{fig:ch11-csa}
+\end{figure}
+
+The detector capacitance has dropped out, and the gain is set by one small, well-made capacitor. This also suggests how to calibrate it: send a known voltage step $V$ through a small capacitor $C_\mathrm{inj}$ into the input, and you inject the charge $C_\mathrm{inj}V$. Almost every readout chip has this \emph{charge injection} built in (\cref{ch:bringup}).
+
+\begin{example}{the size of the signals}
+With $C_\mathrm{f}=\SI{100}{\femto\farad}$, the \SI{3.7}{\femto\coulomb} of a MIP gives a step of \SI{37}{\milli\volt}. For a strip with $C_\mathrm{d}=\SI{20}{\pico\farad}$, the condition $AC_\mathrm{f}\gg C_\mathrm{d}$ asks for a gain $A$ well above 200. If $A$ were only 200, half the charge would stay on the detector and would leak to its neighbours. For this reason a strip next to a hit can show a small signal of its own.
+\end{example}
+
+% =====================================================================
+\section{Shaping}
+\label{sec:ch11-shaping}
+
+The output of the preamplifier is a step with a long tail. The next hit would sit on top of it, and the output carries noise at all frequencies. The \emph{shaper} deals with both. It is a filter that turns the step into a short pulse whose height is proportional to the charge.
+
+The classic shaper is called CR--RC$^n$. One stage blocks slow changes, and $n$ stages remove fast ones. More stages give a more symmetric pulse that returns to zero sooner (\cref{fig:ch11-pulse}, left).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/pulse_shapes}
+  \caption{Left: pulses of CR--RC$^n$ shapers with the same peaking time. Right: three particles, marked by grey pins, seen with fast and slow shaping. With the slow shaper, the second particle can hardly be recognised, and its measured height is wrong. Made with \toy{pulse\_shapes.py}.}
+  \label{fig:ch11-pulse}
+\end{figure}
+
+A short pulse is less likely to overlap with the next one, as the right of \cref{fig:ch11-pulse} shows. At the LHC, a pulse longer than \SI{25}{\nano\second} mixes with the neighbouring crossings, which is called \emph{out-of-time pile-up}. On the other hand, the sensor needs time to deliver its charge, and the noise also depends on the length of the pulse.
+
+% =====================================================================
+\section{Noise and the best shaping time}
+\label{sec:ch11-noise}
+
+Three sources of noise were listed in \cref{sec:ch03-fano}. With a shaping time $\tau$ they combine to~\cite{PDG2024}
+\begin{equation}
+  \mathrm{ENC}^2 \;=\; \underbrace{k_1\,I\,\tau}_{\text{shot}}
+  \;+\;\underbrace{k_2\,C^2}_{1/f}
+  \;+\;\underbrace{k_3\,\frac{C^2}{g_\mathrm{m}\,\tau}}_{\text{thermal}} ,
+  \label{eq:ch11-enc}
+\end{equation}
+where $I$ is the leakage current, $C$ the total capacitance at the input, and $g_\mathrm{m}$ the \emph{transconductance} of the input transistor, which grows with the power it is given. The constants depend on the shaper and the technology.
+
+The terms can be understood one by one.
+\begin{itemize}
+  \item \textbf{Shot noise.} The leakage current is made of single electrons. During $\tau$, about $I\tau/e$ of them arrive, and this number fluctuates by its square root, so a longer $\tau$ means more noise.
+  \item \textbf{Thermal noise.} The input transistor behaves like a noisy resistor and produces a random voltage. On a capacitance $C$, a voltage $v$ looks like a charge $Cv$. Averaging for longer reduces it.
+  \item \textbf{$1/f$ noise.} It has equal power in each decade of frequency, so moving the filter does not help.
+\end{itemize}
+
+Since one term rises with $\tau$ and one falls, there is a best value in between, where the two are equal (\cref{fig:ch11-noise}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/noise_shaping}
+  \caption{Noise against shaping time from the PDG formula. Left: a silicon strip of \SI{20}{\pico\farad} after irradiation, with \SI{1}{\micro\ampere} of leakage current. Right: the same strip when new, and a pixel of \SI{0.2}{\pico\farad}. Made with \toy{noise\_shaping.py}.}
+  \label{fig:ch11-noise}
+\end{figure}
+
+\begin{example}{how radiation changes the best choice}
+A new strip with \SI{1}{\nano\ampere} of leakage has its minimum noise of 270~electrons at \SI{1.7}{\micro\second}. The LHC cannot wait that long. At \SI{50}{\nano\second} the noise is 820~electrons, nearly all thermal. After irradiation, the current is 1000 times higher. The minimum moves to \SI{54}{\nano\second}, with 1100~electrons. Radiation damage thus hurts a slow system far more than a fast one, and the fast shaping that the LHC requires anyway also protects against leakage current.
+\end{example}
+
+For the designer, \cref{eq:ch11-enc} says to keep the capacitance small, with short strips, small pixels, and the amplifier right next to the sensor, since each centimetre of cable adds about a picofarad. It also pays to spend power in the input transistor, if it can be cooled. Noise, speed and power can be traded for each other, but they cannot all be good at once.
+
+% =====================================================================
+\section{From pulse to number}
+\label{sec:ch11-digit}
+
+\paragraph{The discriminator.}
+
+The simplest way to digitise is to ask whether the pulse crosses a threshold. This takes little power and only one bit, and the resolution is that of \cref{eq:ch03-sqrt12}. Such \emph{binary} readout is used where channels are many and space is small.
+
+Since a larger pulse stays above the threshold for longer, the same circuit can also measure the size of the pulse at almost no cost. The \emph{time over threshold} is counted with a clock and gives a rough measure of the charge, usually with a few bits. It allows charge sharing to be used and time walk to be corrected (\cref{sec:ch03-time}).
+
+On a chip with thousands of channels, small differences between transistors give each channel its own effective threshold. Their spread adds to the noise. Each channel therefore has a few bits of adjustment, its \emph{trim} value. Setting these is a standard step in commissioning a module, described in \cref{ch:bringup}.
+
+\paragraph{The ADC.}
+
+An analogue-to-digital converter (ADC) measures the height. With $n$ bits it has $2^n$ steps. A step of width $\Delta$ adds an error of $\Delta/\sqrt{12}$, so the step should be somewhat smaller than the noise, but there is no use in making it much finer.
+
+The range is harder to choose, because it must reach from the noise to the largest signal.
+
+\begin{example}{a calorimeter needs two scales}
+A calorimeter cell should see \SI{50}{\MeV} as well as \SI{1.5}{\TeV}. The ratio is \num{30000}, which needs 15~bits. A fast ADC with 15~true bits takes much power, but the calorimeter does not \emph{need} \SI{50}{\MeV} precision at \SI{1}{\TeV}, since the constant term alone is several \si{\GeV}. The signal is therefore sent through amplifiers with two or three different gains, each followed by a 12-bit ADC, and the largest one that is not saturated is recorded.
+The switch from one gain to the next can leave a small step in the energy scale.
+\end{example}
+
+\paragraph{Sampling and the TDC.}
+
+Many systems digitise the shaped pulse several times, for example every \SI{25}{\nano\second}. Fitting the known pulse shape to the samples gives height and time together, and can separate overlapping pulses. The sampling must be fast enough: at least twice the highest frequency in the pulse (the \emph{Nyquist} criterion). Otherwise high frequencies appear as false low ones, so a filter must remove them \emph{before} the ADC.
+
+If only the time matters, a \emph{time-to-digital converter} (TDC) records when the threshold was crossed, relative to the clock of the accelerator. Its step is as short as \SI{25}{\pico\second} in modern systems.
+
+% =====================================================================
+\section{Waiting for the trigger}
+\label{sec:ch11-buffer}
+
+The numbers cannot all be sent out. A pixel detector has more than 100~million channels and 40~million crossings per second, and even one bit for each would be some \num{e15} bits per second. Zero suppression and buffering bring this down.
+
+\textbf{Zero suppression.} Only channels above threshold are read out, together with their address and time. Since fewer than one pixel in a thousand is hit, this saves a large factor, but all information below threshold is lost.
+
+\textbf{Buffering.} The data stay on the chip until the trigger has decided (\cref{ch:trigger}). At the LHC this takes some microseconds. If the trigger says yes, the data of that crossing are sent out, and otherwise they are overwritten.
+
+Buffers are finite, and hits arrive at random. If more hits come than a buffer can hold, some are lost. In the innermost pixel layer of CMS, the loss is a few per cent at the highest rates~\cite{CMSRun3}. Since this loss grows with \emph{luminosity}, it is worst at the start of a fill.
+
+% =====================================================================
+\section{Custom chips, FPGAs and links}
+\label{sec:ch11-asic}
+
+Near the sensor, limits on space, power and radiation call for a chip made for the purpose, an \emph{ASIC}. Design and tests take years, and an error found late costs months, but one chip can contain hundreds or thousands of channels, and it can be made radiation-hard. Modern chips with very small transistors tolerate doses up to about \SI{5}{\mega\gray}~\cite{PDG2024}.
+
+Besides the slow damage from dose, one heavily ionising particle can flip a memory cell, a \emph{single-event upset}. Nothing is broken, but a setting is now wrong, or the logic is stuck. Important registers are therefore stored three times, with a majority vote, and others are rewritten regularly. The first version of a chip used in the CMS pixel upgrade could lock up in a way that only switching the power off and on would cure~\cite{CMSPixel}.
+
+Away from the beam, \emph{FPGAs} are used instead, chips whose logic can be rewritten by loading new \emph{firmware}. They receive the data, check them and do fast calculations with fixed delay. Firmware changes during the life of an experiment, so it belongs to the conditions of your data just like a calibration.
+
+Data leave the detector through optical fibres, which carry \SI{5}{\giga\bit\per\second} or more, are thin, and do not conduct, so they cannot form ground loops (\cref{ch:noise}). Sending data costs power as well, and because the links can become the bottleneck, chips compress the data before sending them.
+
+\begin{benchbox}{know your pedestal, noise and gain}
+Three numbers describe every channel: its output with no signal, the spread of that output, and the output for a known charge. If the noise is higher than expected, \cref{eq:ch11-enc} helps to find out why. Disconnect the sensor: if the noise falls, capacitance or leakage current is to blame. Lower the temperature: if it falls, it was leakage. Changing the shaping time moves shot and thermal noise in opposite directions. If nothing helps,
+the noise comes from outside, which is the subject of \cref{ch:noise}.
+\end{benchbox}
+
+\begin{analysisbox}{electronics in your ntuple}
+Several familiar effects come from the electronics. A lower hit efficiency at the start of a fill is a full buffer. A jump in the energy scale at one particular energy is a change of gain. A cluster that is cut short has lost channels to zero suppression. Energy that is too low in a busy event, or too high just after one, is out-of-time pile-up on a slow shaper. A block of channels that share one fault, such as 128 in a row, usually belongs to one chip.
+\end{analysisbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item The charge-sensitive amplifier gives a step $Q/C_\mathrm{f}$ that does not depend on the detector capacitance.
+  \item Shaping shortens pulses and filters noise. Shot noise grows with shaping time, and thermal noise falls.
+  \item Noise grows with capacitance, so the amplifier belongs close to the sensor.
+  \item Discriminator, time over threshold and ADC offer increasing detail for increasing power.
+  \item Zero suppression and buffers make the data rate possible, and both can lose information for good.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:e-csa}{Sharing the charge}
+An amplifier has $A=1000$ and $C_\mathrm{f}=\SI{100}{\femto\farad}$. What fraction of the charge reaches $C_\mathrm{f}$ for a pixel of \SI{0.2}{\pico\farad} and a strip of \SI{20}{\pico\farad}? The fraction is $AC_\mathrm{f}/(AC_\mathrm{f}+C_\mathrm{d}+C_\mathrm{f})$.
+\end{exercise}
+
+\begin{exercise}{ex:e-cable}{One metre of cable}
+A strip of \SI{20}{\pico\farad} is read out through \SI{1}{\metre} of cable with \SI{100}{\pico\farad\per\metre}. The thermal noise was 800~electrons without the cable. What is it now? Compare it with the signal of a \SI{300}{\micro\metre} sensor.
+\end{exercise}
+
+\begin{exercise}{ex:e-opt}{The best shaping time}
+Show from \cref{eq:ch11-enc} that the best shaping time is $\tau=C\sqrt{k_3/(k_1 I g_\mathrm{m})}$. By how much does it change if the leakage current grows by a factor of 100? What happens to the minimum noise, if the $1/f$ term is ignored?
+\end{exercise}
+
+\begin{exercise}{ex:e-adc}{Number of bits}
+A silicon strip has \num{1000} electrons of noise, and signals up to ten MIPs (\num{230000} electrons) must be measured. Choose a step that adds less than \SI{5}{\percent} to the noise. How many bits are needed?
+\end{exercise}
+
+\begin{exercise}{ex:e-toy}{Pile-up on a pulse (toy)}
+In \toy{pulse\_shapes.py}, place two equal pulses \SI{25}{\nano\second} apart. How short must the peaking time be, with $n=2$, to keep the second maximum within \SI{5}{\percent} of its true value? Compare with $n=4$.
+\end{exercise}

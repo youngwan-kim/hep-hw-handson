@@ -1,0 +1,16 @@
+\begin{circuitikz}[font=\footnotesize,scale=0.92,transform shape,>={Stealth[length=4pt]}]
+  \ctikzset{bipoles/length=0.85cm,capacitors/scale=0.75}
+  % step generator
+  \draw (0,0) rectangle (1.7,1.1); \draw[bkred,thick] (0.25,0.25)--(0.8,0.25)--(0.8,0.85)--(1.45,0.85); \node[below] at (0.85,0) {voltage step $\Delta V$};
+  \draw (1.7,0.55) to[C,l=$C_\mathrm{inj}$] (3.6,0.55) -- (4.6,0.55);
+  \draw (3.9,0.55)--(3.9,1.5); \draw (3.2,1.5) rectangle (4.6,2.1); \node at (3.9,1.8) {sensor}; \fill (3.9,0.55) circle (1.6pt);
+  \draw (4.6,0)--(4.6,1.1)--(5.6,0.55)--cycle; \node[below] at (5.1,-0.05) {amplifier};
+  \draw (5.6,0.55)--(6.6,0.55); \draw (6.6,-0.15)--(6.6,0.85)--(7.7,0.35)--cycle; \node[below] at (7.15,-0.2) {discriminator};
+  \draw (6.1,0.05)--(6.6,0.05); \draw (6.1,0.05)--(6.1,-1.0); 
+  \draw (3.6,-1.6) rectangle (5.8,-1.0); \node at (4.7,-1.3) {global DAC}; \draw (6.4,-1.6) rectangle (8.8,-1.0); \node at (7.6,-1.3) {channel trim};
+  \draw (5.8,-1.3)--(6.1,-1.3)--(6.1,-1.0) (6.1,-1.3)--(6.4,-1.3);
+  \draw (7.7,0.35)--(8.6,0.35); \draw (8.6,-0.1) rectangle (9.8,0.8); \node at (9.2,0.35) {mask}; \draw (9.8,0.35)--(10.5,0.35); \draw (10.5,-0.1) rectangle (11.9,0.8); \node at (11.2,0.35) {counter};
+  % digital injection
+  \draw[->,bkorange,thick] (9.2,1.75)--(9.2,0.8); \node[above,bkorange!80!black] at (9.2,1.75) {digital test enters here};
+  \draw[->,bkred,thick] (0.85,1.75)--(0.85,1.15); \node[above,bkred] at (0.95,1.75) {analogue test enters here};
+\end{circuitikz}

@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=1.75cm,y=1cm]
+  \foreach \t in {0,...,4} \draw[black!20] (\t,-2.1)--(\t,2.1);
+  \foreach \t/\n/\e in {0/1/{E_0},1/2/{E_0/2},2/4/{E_0/4},3/8/{E_0/8},4/16/{E_0/16}} {
+     \node[note] at (\t,-2.4) {\t};
+     \node[note] at (\t+0.0,2.75) {\n}; \node[note] at (\t,2.35) {$\e$};}
+  \node[note,anchor=east] at (-0.75,2.75) {particles}; \node[note,anchor=east] at (-0.75,2.35) {energy each};
+  \node[note,anchor=east] at (-0.75,-2.4) {generation};
+  \draw[electron] (-0.7,0)--(0,0);
+  % gen 1
+  \draw[electron] (0,0)--(1,1); \draw[photon] (0,0)--(1,-1);
+  % gen 2
+  \draw[electron] (1,1)--(2,1.5); \draw[photon] (1,1)--(2,0.5);
+  \draw[electron] (1,-1)--(2,-0.5); \draw[electron] (1,-1)--(2,-1.5);
+  % gen 3
+  \foreach \y in {1.5,-0.5,-1.5} {\draw[electron] (2,\y)--(3,\y+0.25); \draw[photon] (2,\y)--(3,\y-0.25);}
+  \draw[electron] (2,0.5)--(3,0.75); \draw[electron] (2,0.5)--(3,0.25);
+  % gen 4
+  \foreach \y in {1.75,0.75,0.25,-0.25,-1.25} {\draw[electron] (3,\y)--(4,\y+0.12); \draw[photon] (3,\y)--(4,\y-0.12);}
+  \foreach \y in {1.25,-0.75,-1.75} {\draw[electron] (3,\y)--(4,\y+0.12); \draw[electron] (3,\y)--(4,\y-0.12);}
+  \node[note] at (4.35,0) {$\cdots$};
+  \draw[electron] (5.0,0.6)--(5.5,0.6) node[note,right]{$e^\pm$};
+  \draw[photon] (5.0,0.1)--(5.5,0.1) node[note,right]{$\gamma$};
+\end{tikzpicture}

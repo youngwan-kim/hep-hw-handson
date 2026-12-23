@@ -1,0 +1,10 @@
+\begin{tikzpicture}[font=\footnotesize,x=1.05cm]
+  \foreach \y/\n in {1.5/CMS,0/ATLAS} \node[left] at (-0.1,\y) {\textbf{\n}};
+  % CMS
+  \draw[fill=bkblue!25] (0,1.1) rectangle (1.1,1.9); \draw[fill=black!20] (1.1,1.1) rectangle (2.95,1.9); \draw[fill=bkorange] (2.95,1.1) rectangle (3.3,1.9); \draw[fill=bkred!18] (3.3,1.1) rectangle (7.5,1.9);
+  \node at (0.55,1.5) {tracker}; \node at (2.0,1.5) {calorimeters}; \node at (5.4,1.5) {iron with muon chambers}; \node[above] at (3.12,1.9) {coil, \SI{3.8}{\tesla}};
+  % ATLAS
+  \draw[fill=bkblue!25] (0,-0.4) rectangle (1.15,0.4); \draw[fill=bkorange] (1.2,-0.4) rectangle (1.35,0.4); \draw[fill=black!20] (1.45,-0.4) rectangle (4.5,0.4); \draw[fill=bkred!18] (4.7,-0.4) rectangle (12.5,0.4); \draw[fill=bkorange!45] (4.7,-0.4) rectangle (9.75,0.4);
+  \node at (0.57,0) {tracker}; \node at (2.97,0) {calorimeters}; \node at (7.2,0) {air, with toroid coils}; \node at (11.1,0) {muon chambers}; \node[below] at (1.28,-0.4) {coil, \SI{2}{\tesla}};
+  \draw[->] (0,-1.2)--(13.0,-1.2); \foreach \x in {0,2,...,12} \draw (\x,-1.13)--(\x,-1.27) node[below] {\x}; \node[below] at (6.5,-1.65) {distance from the beam [m]};
+\end{tikzpicture}

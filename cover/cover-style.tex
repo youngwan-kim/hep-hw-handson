@@ -1,0 +1,27 @@
+% Shared set-up for the cover drafts. Units are mm; (0,0) is the bottom left
+% corner of an A4 page. Build one with: lualatex cover-1-line.tex
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\usetikzlibrary{calc}
+\definecolor{navy}{HTML}{0B1B33}
+\definecolor{ink}{HTML}{F3F0E8}      % off-white lines and title
+\definecolor{quiet}{HTML}{93A3BC}    % subtitle and author
+\definecolor{faint}{HTML}{2A3D5E}    % grids and rings
+\definecolor{accent}{HTML}{E42536}   % the red of the plots
+\definecolor{signalcolour}{HTML}{FFD54A} % yellow, for pulses
+\tikzset{
+  x=1mm,y=1mm,
+  wire/.style={draw=ink,line width=1.6pt,line cap=round,line join=round},
+  track/.style={draw=accent,line width=2.2pt,line cap=round},
+  signal/.style={draw=signalcolour,line width=1.1pt,line cap=round,line join=round},
+  thin rule/.style={draw=faint,line width=0.6pt},
+}
+\newcommand\coverpage{%
+  \useasboundingbox (0,0) rectangle (210,297);
+  \clip (0,0) rectangle (210,297);
+  \fill[navy] (-1,-1) rectangle (211,298);}
+\newcommand\covertitle{%
+  \node[anchor=base west,inner sep=0,text=ink,font=\fontsize{42}{42}\selectfont] at (24,252) {Particle Detectors};
+  \node[anchor=base west,inner sep=0,text=ink,font=\fontsize{42}{42}\selectfont] at (24,234) {in Practice};
+  \node[anchor=base west,inner sep=0,text=quiet,font=\fontsize{16}{16}\selectfont] at (24,219) {An Introduction for HEP Analysts};
+  \node[anchor=base west,inner sep=0,text=quiet,font=\fontsize{14}{14}\selectfont] at (24,22) {SNUCMS Group};}

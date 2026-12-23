@@ -1,0 +1,13 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},q/.style={draw=bkdark,fill=bkblue!8,align=center,minimum height=0.85cm,text width=3.6cm},o/.style={draw=bkorange,fill=bkorange!12,align=center,minimum height=0.85cm,text width=4.6cm}]
+  \node[q] (a) at (0,0) {Does it vanish with the input disconnected?};
+  \node[q] (b) at (0,-1.7) {Is it there with the bias off?};
+  \node[q] (c) at (0,-3.4) {Do all channels move together?};
+  \node[q] (d) at (0,-5.1) {Does it have a fixed frequency?};
+  \node[o] (a2) at (7,0) {the readout itself: its supply, its configuration};
+  \node[o] (b2) at (7,-1.7) {bias: ripple, leakage current, small discharges};
+  \node[o] (c2) at (7,-3.4) {pickup or supply: grounding, shield, loops};
+  \node[o] (d2) at (7,-5.1) {find the device that runs at this frequency};
+  \node[o] (e2) at (0,-6.8) {random noise: capacitance, leakage, temperature};
+  \draw[->] (a)--(a2) node[midway,above] {no}; \draw[->] (b)--(b2) node[midway,above] {no}; \draw[->] (c)--(c2) node[midway,above] {yes}; \draw[->] (d)--(d2) node[midway,above] {yes};
+  \draw[->] (a)--(b) node[midway,right] {yes}; \draw[->] (b)--(c) node[midway,right] {yes}; \draw[->] (c)--(d) node[midway,right] {no}; \draw[->] (d)--(e2) node[midway,right] {no};
+\end{tikzpicture}

@@ -1,0 +1,389 @@
+% !TEX root = ../main.tex
+\chapter{Five bench guides}
+\label{ch:guides}
+
+This last chapter contains complete guides, from a box on the table to a first result, for the four kinds of detector you are most likely to meet. A fifth guide covers the time resolution of a fast sensor, which more and more groups measure. Each guide has a list of things to have ready, a wiring diagram, a sequence of steps, and a table of typical results.
+
+The reasons behind the steps are given in the sections they refer to. The numbers are examples, so replace them before you begin by those of \emph{your} device, from its datasheet or from the group that built it. If a value is missing, ask for it and do not guess.
+
+\begin{stopbox}{before each of these guides}
+Read \cref{ch:before}. High voltage, sources and compressed gas are used here. Work with someone who knows the setup the first time, and make sure that your training for sources is valid.
+\end{stopbox}
+
+% =====================================================================
+\section{A silicon module}
+\label{sec:ch26-silicon}
+
+\textbf{The goal:} a strip or pixel module that has been shown to work, with a map of its bad channels and a signal from a source. \textbf{Time:} one day for the first module, an hour for the tenth \rot.
+
+\textbf{Have ready:} the module's datasheet and earlier IV curve; HV supply with \si{\nano\ampere} resolution; filter; LV supply with sense wires; dry, dark box with temperature and humidity sensors; a $^{90}$Sr source with a collimator; a scintillator for the trigger. \Cref{fig:ch26-silicon} shows the wiring, and \cref{tab:ch26-silicon} what to expect.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch26-silicon}}
+  \caption{Silicon module test.}
+  \label{fig:ch26-silicon}
+\end{figure}
+
+\begin{procedure}{a silicon module from box to signal}
+\begin{steps}
+  \item \textbf{Unpack and inspect} on a protected bench (\cref{sec:ch15-esd}). Photograph the module.
+        \expectnote{all bonds standing, no scratches.}
+  \item \textbf{Mount it} on the cooled support. Connect the temperature sensor first and read it.
+        \expectnote{room temperature.}
+  \item \textbf{Close the box and flush} until the humidity is stable (\cref{sec:ch22-cooling}).
+        \expectnote{below \SI{10}{\percent}.}
+  \item \textbf{Take an IV curve} with the LV off, if the module allows it, in steps of \SI{10}{\volt} (\cref{sec:ch17-iv}).
+        \expectnote{the earlier curve, corrected for temperature.}
+        \otherwise{stop at ten times the expected current. Check humidity and light, and repeat slowly.}
+  \item \textbf{Ramp down.} Switch on the LV and follow \cref{sec:ch21-power}.
+        \expectnote{supply currents as in the manual.}
+  \item \textbf{Configure, then run digital and analogue scans} (\cref{sec:ch21-scans}).
+        \expectnote{more than \SI{99}{\percent} of the channels answer.}
+  \item \textbf{Measure the noise} at 0, 50, 100, \dots\ volts, up to the operating voltage.
+        \expectnote{the noise falls and becomes flat near full depletion.}
+        \otherwise{a constant high noise means that no bias arrives. Check filter and bond of the bias line.}
+  \item \textbf{Make the list of bad channels:} dead, noisy, disconnected.
+  \item \textbf{Set the threshold or the pedestals} at the operating voltage.
+  \item \textbf{Place the source} above the module and the scintillator below. Find the latency (\cref{sec:ch21-bias}).
+        \expectnote{a round spot in the hit map.}
+  \item \textbf{Record the cluster charge} at several voltages.
+        \expectnote{a Landau peak that stops growing above depletion.}
+  \item \textbf{Remove the source, ramp down, switch off,} and write the summary.
+\end{steps}
+\end{procedure}
+
+\begin{table}[ht]
+  \centering
+  \caption{Typical results for a good silicon module, \SI{300}{\micro\metre} thick, not irradiated.}
+  \label{tab:ch26-silicon}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+    \toprule
+    Quantity & Healthy & Why \\
+    \midrule
+    Current at \SI{20}{\celsius} & agrees with the earlier curve; often a few \si{\nano\ampere\per\cm\squared} \rot & leakage follows volume and temperature \\\addlinespace
+    Full depletion & where the noise becomes flat, usually below \SI{100}{\volt} & capacitance falls until depletion (\cref{sec:ch05-why}) \\\addlinespace
+    Most probable charge & about \num{23000} electrons & a MIP in \SI{300}{\micro\metre} \\\addlinespace
+    Signal to noise & 15 or more for strips \rot & noise of 1000 to 1500 electrons \\\addlinespace
+    Cluster size & 1 to 2 & charge sharing (\cref{sec:ch05-strips}) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Possible mistakes.} Electrons from $^{90}$Sr include many slow ones that deposit more than a MIP and stop, so the trigger scintillator must be \emph{behind} the module to select the fast ones. If you see the source on only one side of the module, look for a shadow from the board before you suspect the sensor.
+
+% =====================================================================
+\section{A scintillation counter}
+\label{sec:ch26-scint}
+
+\textbf{The goal:} a counter with known efficiency for muons, ready to serve as a trigger. \textbf{Time:} half a day per counter \rot.
+
+\textbf{Have ready:} scintillator plate, light guide if needed, photomultiplier with base or SiPM with amplifier, optical grease or cement, reflecting foil, black paper and tape, HV supply, oscilloscope, discriminator, scaler. See \cref{fig:ch26-scint,tab:ch26-scint}.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.97\textwidth}{!}{\input{figures/tikz/ch26-scint}}
+  \caption{Scintillation counter with a photomultiplier. With a SiPM, the base is replaced by a small amplifier board, and the HV by some tens of volts.}
+  \label{fig:ch26-scint}
+\end{figure}
+
+\begin{procedure}{a counter from plate to plateau}
+\begin{steps}
+  \item \textbf{Clean the surfaces} with mild soap and water. Many solvents, for example acetone, craze plastic. Do not touch the polished faces.
+  \item \textbf{Couple} the light sensor with a thin layer of optical grease.
+        \expectnote{no air bubbles.}
+        \otherwise{light is reflected at each bubble. Clean and repeat.}
+  \item \textbf{Wrap loosely in reflecting foil,} so that an air gap remains for total reflection. Keep foil away from a photocathode at high voltage.
+  \item \textbf{Wrap in black,} in two or three layers, with extra care at corners and around the tube.
+  \item \textbf{Check the polarity} on the base and connect the signal cable to the scope at \SI{50}{\ohm}. Never run a tube with an open anode.
+  \item \textbf{Ramp in steps} in a dim room, starting several hundred volts below the typical value. At the lowest voltage with visible pulses, do the lamp test (\cref{sec:ch22-dark}).
+        \expectnote{no change with the light.}
+  \item \textbf{Look at the pulses} at the typical voltage.
+        \expectnote{fast negative pulses, rise of a few nanoseconds, 10 to some \SI{100}{\milli\volt} high. No echoes.}
+        \otherwise{echoes: termination. Long tail or a double pulse: base or light guide.}
+  \item \textbf{Set the threshold} well above the noise, for example \SI{30}{\milli\volt}. Note the rate.
+  \item \textbf{Place it between two working counters} and record the efficiency against voltage (\cref{sec:ch24-eff}).
+        \expectnote{a steep rise and a flat top above \SI{95}{\percent}.}
+        \otherwise{a lower top: geometry, bad coupling or old scintillator.}
+  \item \textbf{Choose the voltage} 50 to \SI{100}{\volt} above the beginning of the plateau \rot, and record the single rate there.
+  \item \textbf{Scan the position.} Move the small counters along the plate.
+        \expectnote{less light far from the sensor, but full efficiency everywhere.}
+  \item \textbf{Label the counter} with voltage, polarity, threshold and date.
+\end{steps}
+\end{procedure}
+
+\paragraph{With a SiPM instead.}
+
+The steps are the same, with these differences.
+\begin{itemize}
+  \item \textbf{Voltage.} Take an IV curve in the dark. The current rises sharply at the breakdown voltage. Operate a few volts above it, inside the range of the datasheet. Set the voltage limit to the maximum rating, because even one volt too many matters here.
+  \item \textbf{Calibration.} Dark counts show steps of one, two, three cells (\cref{sec:ch06-sipm}). Their spacing is the gain. Plotted against the voltage, it gives a straight line that meets zero at breakdown.
+  \item \textbf{Threshold.} Dark pulses have mostly one or two cells. A threshold of some five cells removes most of them, while a muon gives tens of photoelectrons in a good counter.
+  \item \textbf{Temperature.} Record it. Compensate the voltage if the room changes by more than a few degrees (\cref{sec:ch17-op}).
+  \item \textbf{Light.} Room light does not destroy a SiPM as it does a PMT, but it draws a large current. Keep a current limit.
+\end{itemize}
+
+\begin{table}[ht]
+  \centering
+  \caption{Typical results for a good plastic scintillator, \SI{1}{\cm} thick.}
+  \label{tab:ch26-scint}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+    \toprule
+    Quantity & Healthy & Why \\
+    \midrule
+    Energy of a muon & about \SI{2}{\MeV} & \SI{2}{\MeV\per\cm} for a MIP \\\addlinespace
+    Single rate, $30\times\SI{15}{\cm}$ & tens to a few hundred hertz \rot & 6 to \SI{8}{\hertz} of muons, the rest is radioactivity and noise \\\addlinespace
+    Pulse width & 5 to \SI{20}{\ns} & decay time of plastic, plus cable \\\addlinespace
+    Height spectrum & peak separated from the noise & if not, the coupling is poor \\\addlinespace
+    Dark current of the PMT & nanoamperes, stable after one or two hours & recovers from room light~\cite{HamamatsuPMT} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{A gas chamber}
+\label{sec:ch26-gas}
+
+\textbf{The goal:} a chamber that holds its gas and voltage, with a measured gain. The example is a small triple-GEM detector. The sequence follows the quality control of the CMS muon chambers~\cite{GE11QC}, and a wire chamber needs the same steps with other values. \textbf{Time:} several days, mostly waiting.
+
+\textbf{Have ready:} argon and CO$_2$, 70:30, not flammable; mixer, flow meters, two bubblers; pressure gauge; HV supply with \si{\nano\ampere} resolution and fast trip; divider with the electric drawing; amplifier; $^{55}$Fe or X-ray tube. The setup is shown in \cref{fig:ch26-gas}.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch26-gas}}
+  \caption{Test of a small GEM chamber.}
+  \label{fig:ch26-gas}
+\end{figure}
+
+\begin{procedure}{a gas chamber from assembly to gain}
+\begin{steps}
+  \item \textbf{Before assembly, test each foil} for leakage in a dry atmosphere.
+        \expectnote{for the CMS foils: below \SI{1}{\nano\ampere} at \SI{600}{\volt} in nitrogen, or above \SI{20}{\giga\ohm} at a humidity below \SI{50}{\percent}.}
+        \otherwise{dust in a hole is the usual cause. Clean it in the clean room; never blow with your mouth.}
+  \item \textbf{Close the chamber and test for leaks} (\cref{sec:ch22-gas}).
+  \item \textbf{Flush with pure CO$_2$,} at least five volumes.
+  \item \textbf{Ramp slowly in pure CO$_2$.} Here the avalanche needs a much higher voltage, so the electrical circuit is tested without gas gain.
+        \expectnote{the current follows Ohm's law, $I=V/R$, with the resistance of the divider, within \SI{3}{\percent}. Very few pulses on the output.}
+        \otherwise{a bend upwards means a leakage current or discharges. Steps or spikes: lower the voltage and wait.}
+  \item \textbf{Ramp down, change to Ar/CO$_2$} and flush again, best overnight. Check the oxygen.
+  \item \textbf{Ramp again,} first to half of the operating value, then in steps of \SI{50}{\volt} with a pause at each. Set the trip a few microamperes above the divider current.
+        \expectnote{quiet current.}
+  \item \textbf{Look for signals} of the source on the scope, from the last foil or from the strips.
+        \expectnote{pulses of equal height from $^{55}$Fe, growing with voltage.}
+  \item \textbf{Record the spectrum} and find both peaks (\cref{fig:ch24-fe}).
+  \item \textbf{Measure the gain.} Count the rate $R$ of X-rays, then measure the current $I$ on the readout. With $n_\mathrm{p}$ primary electrons, $G=I/(R\,n_\mathrm{p}\,e)$.
+        \expectnote{a straight line of $\log G$ against voltage.}
+  \item \textbf{Scan across the chamber.}
+        \expectnote{a uniform gain, within some ten to twenty per cent \rot.}
+  \item \textbf{Write down air pressure and temperature} with each point, and correct (\cref{eq:ch17-pt}).
+\end{steps}
+\end{procedure}
+
+\begin{example}{the gain from a current}
+X-rays from $^{55}$Fe are absorbed at a rate of \SI{5}{\kilo\hertz}, and each makes 227 electrons. The readout current is \SI{1.8}{\nano\ampere}. Then
+\begin{equation*}
+  G=\frac{\SI{1.8e-9}{\ampere}}{\SI{5000}{\per\second}\times227\times\SI{1.6e-19}{\coulomb}}=\num{9.9e3}.
+\end{equation*}
+No amplifier calibration is needed. Since \SI{1.8}{\nano\ampere} is a small current, first measure the current without the source and subtract it, and wait until the cable is quiet (\cref{ch:noise}).
+\end{example}
+
+\textbf{A sparking chamber} is not always lost. Lower the voltage by some hundred volts, wait for an hour, and go up in small steps. Dust often burns away. If the resistance of a foil sector has fallen to kilo-ohms, however, it has a short, and more voltage will only make it worse. \textbf{Never} raise the trip limit to make the trips go away.
+
+% =====================================================================
+\section{An ASIC with an FPGA readout}
+\label{sec:ch26-fpga}
+
+\textbf{The goal:} a tested digital readout chain that takes data from a multi-channel chip. It works for any detector, and most of the difficulty is in firmware, software and cables. \textbf{Time:} days to weeks.
+
+\textbf{Have ready:} manuals of chip and board; matching versions of firmware and software; a configuration file that has worked; adapter and cables of the correct type; a second, working chip; LV supplies; an oscilloscope with a differential probe.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch26-fpga}}
+  \caption{FPGA readout. An emulator and a loop-back let you test each part without the others.}
+  \label{fig:ch26-fpga}
+\end{figure}
+
+Start from the computer and work \emph{towards} the chip (\cref{fig:ch26-fpga}), so that at each stage the parts already tested are known to be good. \Cref{tab:ch26-fpga} helps to locate a fault.
+
+\begin{procedure}{an FPGA readout from computer to chip}
+\begin{steps}
+  \item \textbf{Write down all versions:} firmware, software, operating system, driver. Make sure that they belong together.
+  \item \textbf{Power the board without anything attached.} Load the firmware.
+        \expectnote{the lamp for ``configured'' lights up; the computer finds the board.}
+        \otherwise{check the programming cable, the jumpers for the start mode, the network address or the driver.}
+  \item \textbf{Read the version register} of the firmware from the software.
+        \expectnote{the number you have just loaded. Now computer, driver and firmware talk to each other.}
+  \item \textbf{Check the clock.} Most firmware has a status bit for ``clock locked''.
+        \expectnote{locked, also after ten minutes.}
+        \otherwise{the external clock is missing, has the wrong frequency, or the wrong input is selected.}
+  \item \textbf{Read from the emulator} and analyse the data with your own program.
+        \expectnote{exactly the known pattern.}
+  \item \textbf{Loop back.} Connect output to input at the end of the cable, and run a bit error test (\cref{sec:ch21-link}).
+        \expectnote{zero errors, for as long as \cref{eq:ch21-ber} demands.}
+  \item \textbf{Measure the voltages at the connector} for the chip. Only now connect the working reference chip.
+        \expectnote{the normal supply current.}
+  \item \textbf{Follow \cref{ch:bringup}} from ``clock and commands'' to the threshold scan, with the reference chip.
+  \item \textbf{Exchange the chip} for the new one, with the power off. Repeat.
+  \item \textbf{Raise the trigger rate} until events are lost. Compare with the calculated limit of the link.
+        \expectnote{losses are \emph{reported}, by a busy signal or by a counter.}
+        \otherwise{losing events silently is a fault, even at a low rate.}
+  \item \textbf{Run overnight} (\cref{sec:ch21-first}) and store versions and configuration with the data.
+\end{steps}
+\end{procedure}
+
+\begin{example}{what rate can the link carry?}
+A chip has one link of \SI{160}{\mega\bit\per\second}. Each event has \SI{64}{\bit} of header and trailer, and \SI{24}{\bit} per hit, with 20~hits on average. This gives \SI{544}{\bit} per event. The limit is $160\times10^6/544=\SI{294}{\kilo\hertz}$. In practice you should stay well below, since triggers arrive at random and the buffer must hold the
+peaks (\cref{sec:ch11-buffer}). If you see losses at \SI{20}{\kilo\hertz}, the link is not the reason, so look at the computer and the network.
+\end{example}
+
+\begin{table}[ht]
+  \centering
+  \caption{Locating the fault from three tests.}
+  \label{tab:ch26-fpga}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    Emulator & Loop-back & Reference chip & Look at \\
+    \midrule
+    fails & -- & -- & software, driver, firmware version \\
+    good & fails & -- & cable, adapter, input settings of the FPGA \\
+    good & good & fails & chip power, configuration, clock to the chip \\
+    good & good & good & the new chip itself \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{A timing measurement}
+\label{sec:ch26-timing}
+
+\textbf{The goal:} the time resolution of a fast silicon sensor, such as an LGAD (\cref{sec:ch05-lgad}), with electrons from a $^{90}$Sr source. \textbf{Time:} two days for the first result, mostly for the analysis \rot.
+
+\textbf{Have ready:} three sensors of the same kind, or two and a reference of known resolution; a fast amplifier for each, with a bandwidth well above the rise time of the pulse; a digitizer or oscilloscope with at least \SI{10}{GS/s} and several gigahertz of bandwidth (\cref{sec:ch18-digi}); a $^{90}$Sr source with a collimator and a trigger behind the stack (\cref{ch:sources}); a cooled, dark box; and the analysis of \cref{sec:ch25-wave}. \Cref{fig:ch26-timing} shows the setup.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch26-timing}}
+  \caption{Timing test with three sensors stacked in the beam of a collimated $^{90}$Sr source. A scintillator behind the stack triggers the digitizer.}
+  \label{fig:ch26-timing}
+\end{figure}
+
+Since the true arrival time is unknown, only differences between devices can be measured. The spread of $t_1-t_2$ contains both resolutions: $\sigma_{12}^2=\sigma_1^2+\sigma_2^2$. With three devices, the three differences give three equations, from which each resolution follows:
+\begin{equation}
+  \sigma_1^2=\tfrac12\left(\sigma_{12}^2+\sigma_{13}^2-\sigma_{23}^2\right),
+  \label{eq:ch26-three}
+\end{equation}
+and likewise for the others. Two devices of the same kind also work, but then you have to assume that their resolutions are equal.
+
+\begin{procedure}{a timing measurement from setup to resolution}
+\begin{steps}
+  \item \textbf{Measure the floor of the readout} with a split generator pulse, as in the procedure of \cref{sec:ch18-digi}.
+        \expectnote{a few picoseconds, far below the sensor.}
+        \otherwise{the resolution of the sensor cannot be measured. Check bandwidth, sampling rate and range.}
+  \item \textbf{Take IV curves} of all three sensors in the closed box, and note the breakdown of each (\cref{sec:ch17-iv}).
+  \item \textbf{Align the stack} with the collimator, using a ruler and the hit rate in each sensor.
+        \expectnote{coincidences in all three at a rate of order ten per second or more.}
+  \item \textbf{Set the bias} of each sensor for a similar gain, and the digitizer range so that the largest pulses are not clipped.
+        \expectnote{most probable heights of some tens of millivolts, noise of a few millivolts.}
+  \item \textbf{Look at the waveforms} before taking data (\cref{sec:ch25-wave}). Check the baseline window, the timing of the pulses within the record, and the fraction that is clipped.
+  \item \textbf{Take data}: some thousand coincidences per bias point, with the temperature logged.
+  \item \textbf{Select events} with a pulse in all three, above the noise and below the clipping level. Write down the cuts before you look at the result.
+  \item \textbf{Scan the constant fraction} in the analysis, and choose the value with the smallest spread of the differences.
+  \item \textbf{Fit the core} of each difference with a Gaussian, and solve \cref{eq:ch26-three}.
+        \expectnote{positive squares. A negative $\sigma^2$ means the errors are larger than the differences, or that the devices are not independent.}
+  \item \textbf{Repeat} at several bias voltages, and keep one point as the reference that you measure again at the end.
+\end{steps}
+\end{procedure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/lgad_timing}
+  \caption{Simulated timing of three LGADs with pulses of \SI{60}{\milli\volt} most probable height, \SI{2}{\milli\volt} noise and an assumed intrinsic term of \SI{25}{\pico\second}. Left: resolution of one device against the constant fraction. Right: the time difference of two devices at the best fraction. Made with \toy{lgad\_timing.py}.}
+  \label{fig:ch26-timing-res}
+\end{figure}
+
+\Cref{fig:ch26-timing-res} shows what to expect. The time difference of two devices has a spread of \SI{38}{\pico\second}, or \SI{27}{\pico\second} each. The best fraction is low, around \SI{25}{\percent}, where the pulse is steepest compared with the noise, and the result is flat over a wide range. A fixed threshold of \SI{10}{\milli\volt} without walk correction gives \SI{35}{\pico\second}. With the third device given twice the noise, \cref{eq:ch26-three} returns 26, 28 and \SI{34}{\pico\second}, within a picosecond of the true values of the simulation. \Cref{tab:ch26-timing} lists what a real measurement should give.
+
+\begin{table}[H]
+  \centering
+  \caption{Typical results for a good LGAD of about \SI{50}{\micro\metre}, not irradiated.}
+  \label{tab:ch26-timing}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+    \toprule
+    Quantity & Healthy & Why \\
+    \midrule
+    Floor of the readout & a few \si{\pico\second} & split-pulse test; must be far below the sensor \\\addlinespace
+    Rise time & some hundred \si{\pico\second} & thin sensor and fast amplifier \\\addlinespace
+    Time resolution & 30 to \SI{40}{\pico\second} at good gain~\cite{CartigliaPoS,Sadrozinski} & jitter and the non-uniform ionisation \\\addlinespace
+    Best constant fraction & 20 to \SI{50}{\percent}, flat around the best value & steepest part of the edge \\\addlinespace
+    Three-device check & positive, consistent $\sigma_i^2$ & \cref{eq:ch26-three} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Possible mistakes.} A laser gives a much better resolution than $^{90}$Sr, since it has no fluctuations of the ionisation (\cref{sec:ch23-light}), so quote the source result for the sensor. All three devices must also be independent, because a common amplifier supply or a shared ground can add a correlated jitter that cancels in the differences and makes every device look better than it is. To test this, plot the noise of two channels against each other with the detectors off. Correlated noise shows up as a tilted cloud, as in \cref{sec:ch20-hunt}.
+
+% =====================================================================
+\section{The common method}
+\label{sec:ch26-common}
+
+All five guides follow the same method.
+
+\begin{enumerate}
+  \item Know the expected value before each step.
+  \item Test the setup without the detector first.
+  \item Change one thing at a time, from the safe side.
+  \item Test the chain with a known signal before you search for an unknown one.
+  \item Measure something twice, in two independent ways.
+  \item Write it down.
+\end{enumerate}
+
+You will recognise much of this from analysis work, where expected values come from the simulation, control regions test the method without the signal, injected signals test the fit, and cross-checks repeat the measurement in another way.
+
+\begin{analysisbox}{using this in an analysis}
+Some habits from this part are useful even if you never work on hardware again. When a plot looks strange, ask which piece of equipment could have caused it, and look at the time of the events. When you use a correction, find out which measurement it came from. When you need help, go to the people who run the detector with a run number, a channel number and a plot, which will make it much easier for them to answer.
+\end{analysisbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Silicon: IV curve, noise against bias, then a source. Dry and dark first.
+  \item Counter: coupling, wrapping, lamp test, plateau.
+  \item Gas: tightness, pure CO$_2$ test, flush, slow ramp, $^{55}$Fe.
+  \item FPGA and chip: work from the computer towards the chip, with emulator, loop-back and a reference.
+  \item Timing: measure the floor of the readout first, then use three devices and a constant fraction.
+  \item Replace every number in these guides by that of your own device.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:g-silicon}{Two curves}
+For a silicon module, the noise of all strips is 1800 electrons, independent of the bias from 0 to \SI{200}{\volt}. The supply shows a current of \SI{0}{\nano\ampere} at all voltages. Give three possible faults and the order in which you would check them.
+\end{exercise}
+
+\begin{exercise}{ex:g-pmt}{A counter that never reaches the plateau}
+The efficiency of a counter rises to \SI{80}{\percent} and stays there while the single rate grows strongly. Name two causes that have nothing to do with the photomultiplier, and one that has. Describe a test for each.
+\end{exercise}
+
+\begin{exercise}{ex:g-sipm}{Breakdown from a straight line}
+The distance between the dark-count peaks of a SiPM is 10.2, 15.1 and \SI{19.9}{\milli\volt} at bias voltages of 27.0, 28.0 and \SI{29.0}{\volt}. (a) Find the breakdown voltage. (b) The room warms by \SI{5}{\celsius}, and the breakdown voltage rises by \SI{21.5}{\milli\volt\per\celsius}. By how much does the gain at \SI{28}{\volt} change?
+\end{exercise}
+
+\begin{exercise}{ex:g-gas}{Is it the divider}
+The divider of a chamber has \SI{4.7}{\mega\ohm}. At \SI{3000}{\volt} in CO$_2$ the current is \SI{638}{\micro\ampere}, and at \SI{4500}{\volt} it is \SI{1010}{\micro\ampere}. Is the chamber healthy, with a tolerance of \SI{3}{\percent}? What do you do next?
+\end{exercise}
+
+\begin{exercise}{ex:g-time}{Three differences}
+Three sensors give spreads of the time differences of $\sigma_{12}=\SI{45}{\pico\second}$, $\sigma_{13}=\SI{52}{\pico\second}$ and $\sigma_{23}=\SI{50}{\pico\second}$. (a) Find the resolution of each. (b) A colleague measured only devices 1 and 2 and quoted $45/\sqrt2$ for each. By how much was each wrong? (c) In another measurement, the equation gives a negative $\sigma_1^2$. Name two possible reasons.
+\end{exercise}
+
+\begin{exercise}{ex:g-own}{Write your own guide}
+Choose a detector in your laboratory. Write a guide of one page, with a list, a wiring diagram, at most twelve steps with expected values, and a table of typical results. Give it to a colleague who has never used the device, and watch without helping. If they have to ask something, add the answer to the guide.
+\end{exercise}

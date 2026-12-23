@@ -1,0 +1,248 @@
+% !TEX root = ../main.tex
+\chapter{Scintillators and photodetectors}
+\label{ch:scint}
+
+Some materials glow when a charged particle passes through. The flash is faint and short, but it is the basis of the second
+great family of detectors, which turn energy into \emph{light} first and into charge afterwards.
+
+The two steps can then be optimised separately. The scintillator can be large, cheap and of any shape, or very dense, as the physics requires, while the photodetector is small and fast. Most of the light is lost between
+them, and much of this chapter is about how many photons survive, because their number decides how good the detector is.
+
+% =====================================================================
+\section{Scintillating materials}
+
+Every scintillator must solve the same problem: it has to emit light that it does not absorb itself. A material that emits at a certain energy usually absorbs at the same energy, and then the light never gets out. Organic and
+inorganic scintillators solve this in different ways.
+
+\subsection{Organic scintillators}
+
+In plastics and liquids, the light comes from single molecules with rings of carbon atoms. The base material emits in the ultraviolet, where it is opaque, so about \SI{1}{\percent} of a dye is added, which takes over the energy
+and emits at a longer wavelength. A second dye shifts it again, to blue at about \SI{425}{\nano\metre}, where the plastic is transparent over metres~\cite{PDG2024}. Each step lowers the energy of the light a little, until it can no longer be absorbed.
+
+The process takes only a few nanoseconds, and about one photon is emitted per \SI{100}{\eV} deposited. Plastic is cheap, easily shaped, and contains much hydrogen, so it also responds to neutrons. Its weakness is low
+density, so it cannot absorb high-energy photons efficiently.
+
+Dense ionisation makes less light than expected, since crowded excited molecules disturb each other. \emph{Birks' law} describes this,
+\begin{equation}
+  \frac{\dd L}{\dd x} = L_0\,\frac{\dd E/\dd x}{1+k_\mathrm{B}\,\dd E/\dd x},
+  \label{eq:ch06-birks}
+\end{equation}
+with $k_\mathrm{B}\approx\SI{0.126}{\mm\per\MeV}$ for polystyrene~\cite{PDG2024}. A MIP loses about \SI{0.2}{\MeV\per\mm} and is hardly affected, but a slow proton losing \SI{10}{\MeV\per\mm} gives less than half the light. The energy scale of slow protons is therefore
+a source of uncertainty in neutrino detectors.
+
+\subsection{Inorganic crystals}
+
+In a crystal, the light comes from the lattice or from a few added atoms with energy levels inside the band gap. Energy moves through the crystal to these \emph{luminescent centres}, and they emit light too low in
+energy to be absorbed by the rest. Crystals are dense and made of heavy elements, so they stop photons and electrons in a short distance.
+
+\begin{table}[ht]
+  \centering
+  \caption{Some scintillators~\cite{PDG2024}. Light yield is relative to NaI(Tl). Crystal values are for \SI{1.5}{X_0} cubes, with the photodetector efficiency removed. The plastic entry gives typical values.}
+  \label{tab:ch06-scint}
+  \small
+  \begin{tabular}{@{}lcccccl@{}}
+    \toprule
+    Material & Density & $X_0$ & Decay time & Emission & Light & Remark \\
+     & [\si{\gram\per\cm\cubed}] & [\si{\cm}] & [\si{\nano\second}] & [\si{\nano\metre}] & yield & \\
+    \midrule
+    NaI(Tl) & 3.67 & 2.59 & 245 & 410 & 100 & absorbs water \\
+    CsI(Tl) & 4.51 & 1.86 & 1220 & 550 & 165 & bright but slow \\
+    BGO & 7.13 & 1.12 & 300 & 480 & 21 & dense \\
+    LSO(Ce) & 7.40 & 1.14 & 40 & 402 & 85 & dense, fast, costly \\
+    PbWO$_4$ & 8.30 & 0.89 & 10--30 & 420 & 0.4 & very dense, dim \\
+    Plastic & about 1.0 & about 40 & a few & 425 & --- & cheap, any shape \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+No material in \cref{tab:ch06-scint} is best at everything. CMS chose lead tungstate, the \emph{dimmest} on the list, because the calorimeter had to be compact and fast, and at high energies there are enough photons anyway. Belle chose CsI(Tl) for its light, because its photons have low energies
+and its collision rate allowed a slow crystal.
+
+The light yield also depends on temperature. For PbWO$_4$ it changes by \SI{-2.5}{\percent} per degree~\cite{PDG2024}. To keep the energy scale stable to a fraction of a per cent, the crystals must be held at a constant temperature to within a few hundredths of a degree.
+
+Noble liquids scintillate as well. Liquid argon emits at \SI{128}{\nano\metre}, deep in the ultraviolet, where glass is opaque, so the light is usually shifted to blue by a thin coating before it is detected. In argon and xenon detectors the light marks the \emph{time} of the event, and the slowly drifting
+charge gives its position.
+
+% =====================================================================
+\section{Getting the light out}
+\label{sec:ch06-light}
+
+Light is emitted in all directions, and most of it must be reflected many times before it finds the photodetector (\cref{fig:ch06-counter}). Light that hits the surface at a shallow angle is totally reflected; the rest escapes unless a reflective wrapping sends it back.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.6\textwidth}{!}{\input{figures/tikz/ch06-counter}}
+  \caption{Two ways to read out a scintillator. Direct readout collects more light. A wavelength-shifting fibre brings light from a large area to a small sensor, at the cost of photons.}
+  \label{fig:ch06-counter}
+\end{figure}
+
+Light spread over many directions cannot be squeezed from a large surface into a small one without loss, a result known as Liouville's theorem, and no light guide can beat it. A \emph{wavelength-shifting fibre} gets round it by absorbing the blue light and
+emitting green light again \emph{inside} the fibre, where part of it is trapped and led away. Only a few per cent survive, but that is enough for tile calorimeters and large neutrino detectors, where the fibres can be thin, cheap and kilometres long in total.
+
+\begin{example}{counting photons in a plastic counter}
+A MIP crosses \SI{1}{\cm} of plastic and deposits about \SI{2}{\MeV}. At one photon per \SI{100}{\eV} this gives \num{20000} photons. Suppose \SI{10}{\percent} reach the photocathode, and it converts \SI{25}{\percent} of
+them. The result is 500~photoelectrons, with a statistical spread of $1/\sqrt{500}=\SI{4.5}{\percent}$.
+
+Now read the same tile with a fibre that delivers \SI{0.5}{\percent} of the light to a SiPM of \SI{30}{\percent} efficiency. Then 30~photoelectrons remain, with a spread of \SI{18}{\percent}. That is still plenty to see the particle,
+and it matters little for measuring energy, since the Landau fluctuations of one tile are larger.
+\end{example}
+
+% =====================================================================
+\section{Photomultiplier tubes}
+\label{sec:ch06-pmt}
+
+Detecting a single photon means making a current from one electron. A \emph{photomultiplier tube} (PMT) does it in vacuum (\cref{fig:ch17-pmt}).
+\begin{enumerate}
+  \item A photon strikes the \emph{photocathode}, a thin layer that gives up electrons easily, and releases one electron. The chance of this is the \emph{quantum efficiency}, typically about \SI{25}{\percent} in the blue.
+  \item An electric field pulls the electron to the first \emph{dynode}. It arrives with about \SI{100}{\eV} and knocks out several more, roughly five.
+  \item This repeats at about ten dynodes. The gain is $5^{10}\approx\num{e7}$.
+\end{enumerate}
+The result is about \SI{1.6}{\pico\coulomb} from a single photon, easily seen on an oscilloscope. The gain depends steeply on the voltage (\cref{ch:power}).
+
+Most of the uncertainty in the gain comes from the first dynode. If it gives five electrons on average, the number fluctuates by $\sqrt5$, and everything after multiplies this error. This is summed up in the \emph{excess noise factor} $f_N$, introduced below.
+
+PMTs are fast (about \SI{1}{\nano\second}), have very little noise, and can be huge: the tubes of Super-Kamiokande are \SI{50}{\cm} across. Their great weakness is that electrons travelling through vacuum are bent by any magnetic field. Even that of the Earth can change the gain, and inside
+a collider magnet an ordinary PMT is useless. \emph{Microchannel plates}, which replace the dynodes by narrow glass channels, work in stronger fields and reach about \SI{20}{\pico\second}, but at a high price.
+
+% =====================================================================
+\section{Silicon photomultipliers}
+\label{sec:ch06-sipm}
+
+Photons also free electrons in silicon. An ordinary photodiode has no gain, so it needs hundreds of photons to be seen above the noise. In \emph{Geiger mode}, with the voltage raised \emph{above} the breakdown voltage of the diode, a single free electron
+starts an avalanche that does not stop by itself. A resistor in series stops it: the current through the resistor lowers the voltage across the diode until the avalanche dies, and the diode then recharges.
+
+Such a diode gives the same pulse for one photon or for ten, so it cannot count. The \emph{silicon photomultiplier}, or SiPM, puts a thousand or more of them side by side and adds their signals (\cref{fig:ch06-sipm}). The sum counts how many cells fired.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.86\textwidth}{!}{\input{figures/tikz/ch06-sipm}}
+  \caption{A SiPM. Each small cell is a diode in Geiger mode with its own quench resistor. All cells are connected in parallel, and the output is proportional to the number that fired.}
+  \label{fig:ch06-sipm}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/sipm_spectrum}
+  \caption{Simulated charge spectrum of a SiPM with faint flashes of 2.5 detected photons on average. Each peak is a whole number of cells. Crosstalk of \SI{15}{\percent} moves events from lower to higher peaks. Made with \toy{sipm\_spectrum.py}.}
+  \label{fig:ch06-spectrum}
+\end{figure}
+
+Every cell gives nearly the same charge, so the peaks for 0, 1, 2, \ldots\ cells in \cref{fig:ch06-spectrum} stand apart. The distance between peaks is the gain, which means that a SiPM can be calibrated from its own spectrum.
+
+SiPMs are small, cheap and insensitive to magnetic fields, and because they also need only 30--\SI{60}{\volt} they are replacing PMTs in many places. They have faults of their own.
+\begin{itemize}
+  \item \textbf{Dark counts.} Heat also frees electrons, and each starts a pulse that looks exactly like a photon. The rate is 10 to \SI{100}{\kilo\hertz} per square millimetre at room temperature~\cite{PDG2024}. It halves for every \SI{10}{\celsius} of cooling~\cite{onsemiSiPM}. Radiation damage raises it enormously.
+  \item \textbf{Crosstalk.} An avalanche emits a few infrared photons, and one may fire a neighbouring cell. One photon then looks like two.
+  \item \textbf{Afterpulses.} A charge trapped in the avalanche is released a little later and fires the same cell again.
+  \item \textbf{Saturation.} A cell that has fired cannot fire again until it has recharged. With $M$ cells and $N$ photons that would otherwise be detected, the number fired is~\cite{onsemiSiPM}
+        \begin{equation}
+          N_\mathrm{fired}=M\left(1-e^{-N/M}\right).
+          \label{eq:ch06-sat}
+        \end{equation}
+        The response is already \SI{5}{\percent} low when $N$ is a tenth of $M$ (\cref{fig:ch06-saturation}).
+\end{itemize}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/sipm_saturation}
+  \caption{Saturation of a SiPM. The output can never exceed the number of cells. Large signals must be corrected, and near the limit the correction becomes unreliable. Made with \toy{sipm\_saturation.py}.}
+  \label{fig:ch06-saturation}
+\end{figure}
+
+\begin{example}{counting photons without trusting the gain}
+Crosstalk and afterpulses raise the average charge, so dividing it by the gain gives too many photons. Both need a first avalanche, however, so they cannot change the number of \emph{empty} events. For Poisson statistics the probability of seeing nothing is $P_0=e^{-\mu}$, so
+\[
+  \mu = -\ln P_0 .
+\]
+In the simulation of \cref{fig:ch06-spectrum}, the plain average is 2.94 cells, while the empty events give $\mu=2.50$, which is the true value. Their ratio measures the crosstalk: $2.94/2.50=1.18=1/(1-0.15)$. (With a real device, first subtract the dark counts.) The same method works for PMTs.
+\end{example}
+
+% =====================================================================
+\section{Resolution and efficiency}
+\label{sec:ch06-stat}
+
+If $N$ photoelectrons are detected, the relative spread of the signal is~\cite{PDG2024}
+\begin{equation}
+  \frac{\sigma}{N}=\sqrt{\frac{f_N}{N}} ,
+  \label{eq:ch06-stat}
+\end{equation}
+where the excess noise factor $f_N\geq1$ describes fluctuations of the gain. Since $N$ is proportional to the energy, this gives a resolution that improves as $1/\sqrt E$. It is one part of the \emph{stochastic term} of calorimeters (\cref{ch:calo}). \Cref{fig:ch06-stat}, left, shows this limit.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/photostat}
+  \caption{Left: photon statistics set a limit on resolution. Right: the chance of missing a particle when at least 1, 3 or 5 photoelectrons are required. Made with \toy{photostat.py}.}
+  \label{fig:ch06-stat}
+\end{figure}
+
+The same statistics sets the efficiency of a counter (\cref{fig:ch06-stat}, right). If you require at least three photoelectrons to be safe from dark counts, the average must be above 8.4 for \SI{99}{\percent} efficiency. A design with ``3 photoelectrons on average'' would miss \SI{42}{\percent} of the particles. How many photons become photoelectrons depends on the photodetector, and \cref{tab:ch06-photo} compares the common ones.
+
+\begin{table}[ht]
+  \centering
+  \caption{Photodetectors compared. Typical values from~\cite{PDG2024}.}
+  \label{tab:ch06-photo}
+  \small
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+     & PMT & MCP-PMT & APD & SiPM \\
+    \midrule
+    Efficiency & 15--\SI{25}{\percent} & 1--\SI{10}{\percent} & about \SI{70}{\percent} & 15--\SI{40}{\percent} \\
+    Gain & \num{e5}--\num{e7} & \num{e3}--\num{e7} & tens to hundreds & \num{e5}--\num{e6} \\
+    Single-photon timing & \SI{200}{\pico\second} & \SI{20}{\pico\second} & cannot see one photon & \SI{50}{\pico\second} \\
+    Voltage & 500--\SI{3000}{\volt} & 500--\SI{3500}{\volt} & \SI{400}{\volt} and up & 30--\SI{60}{\volt} \\
+    Magnetic field & no & limited & yes & yes \\
+    Main weakness & magnetic field & price & needs many photons & dark counts \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{Ageing and damage}
+
+Under radiation, most scintillators continue to emit light but become less \emph{transparent}. In plastics, broken molecules absorb blue light, and part of the damage heals over weeks~\cite{PDG2024}. In crystals, defects form \emph{colour centres} that absorb light.
+
+The loss builds up during a run and partly recovers between runs, and an energy measurement needs to follow this hour by hour. The CMS crystals are therefore flashed with a laser through optical fibres during data taking, and the change in response gives a correction for every crystal.
+
+\begin{benchbox}{testing a counter}
+First check for light leaks: cover the counter with a black cloth, switch the room light off and on, and compare the currents or rates. Never expose a PMT to room light with its high voltage on. Then find the single-photoelectron peak with a faint light pulser, and find the high-voltage plateau with a source or
+cosmic muons (\cref{ch:power}). Fingerprints on plastic cause tiny cracks that spoil the surface, so wear gloves. \Cref{ch:guides} has the full walk-through.
+\end{benchbox}
+
+\begin{analysisbox}{energy scale against time}
+If the $Z\to ee$ mass peak drifts during a run or differs between the first and last period of a year, the likely reason is the transparency of the crystals or the gain of their photodetectors. The laser corrects most of it, and calibration with $Z\to ee$ and $\pi^0\to\gamma\gamma$ decays removes the rest. As a result, electron energies
+in your ntuple change with each reprocessing, and electrons and photons have scale corrections that depend on time and $\eta$.
+\end{analysisbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item A scintillator must be transparent to its own light, which is achieved with dyes and dopants.
+  \item Plastics are fast and cheap, crystals are dense, and no material is best at everything.
+  \item Most of the light is lost on the way, and the number of photoelectrons that remain decides resolution and efficiency.
+  \item PMTs are quiet but fail in magnetic fields. SiPMs work in them, but have dark counts, crosstalk and saturation.
+  \item Empty events give the true light level, whatever the gain and crosstalk.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:l-birks}{Quenching}
+Using Birks' law with $k_\mathrm{B}=\SI{0.126}{\mm\per\MeV}$, find the fraction of light lost for (a) a MIP at \SI{0.2}{\MeV\per\mm} and (b) a slow proton at \SI{10}{\MeV\per\mm}. What would happen to a neutrino energy measurement that ignored this?
+\end{exercise}
+
+\begin{exercise}{ex:l-pmt}{A PMT pulse}
+A PMT with a gain of \num{e7} detects one photon. The pulse lasts \SI{5}{\nano\second} and goes into \SI{50}{\ohm}. Estimate its height in millivolts, treating it as a rectangle. Could you see it on an oscilloscope?
+\end{exercise}
+
+\begin{exercise}{ex:l-dark}{Dark counts}
+A SiPM of \SI{9}{\mm\squared} has \SI{50}{\kilo\hertz\per\mm\squared} of dark counts and \SI{10}{\percent} crosstalk. (a) What is the rate at a threshold of half a photoelectron? (b) About how large is it at 1.5? (c) What happens to both at \SI{30}{\celsius} lower temperature?
+\end{exercise}
+
+\begin{exercise}{ex:l-choose}{Choosing}
+Choose a scintillator and a photodetector, with reasons, for: (a) a trigger counter of \SI{1}{\metre\squared} outside any magnetic field; (b) an electromagnetic calorimeter in a \SI{4}{\tesla} magnet at the LHC; (c) measuring \SI{662}{\keV} gamma rays in the laboratory.
+\end{exercise}
+
+\begin{exercise}{ex:l-toy}{Crosstalk from data (toy)}
+Run \toy{sipm\_spectrum.py} with several crosstalk values. Show that the ratio of variance to mean also measures crosstalk. Why might you still prefer the method of empty events? When does that method fail?
+\end{exercise}

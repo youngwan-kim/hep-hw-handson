@@ -1,0 +1,15 @@
+\begin{tikzpicture}[font=\footnotesize,y=0.72cm]
+  \draw[->] (0,-1.5)--(0,4.0) node[above] {voltage [V]};
+  \foreach \y in {-1,0,1,2,3} \draw (0.08,\y)--(-0.08,\y) node[left] {$\y$};
+  \draw[black!40] (0,0)--(12.6,0);
+  % NIM
+  \draw[bkblue,line width=2.4pt] (1.2,-0.8)--(3.2,-0.8); \draw[bkblue,line width=2.4pt] (1.2,0)--(3.2,0);
+  \node[right] at (3.2,-0.8) {true}; \node[above right] at (3.2,0) {false}; \node at (2.4,4.1) {\textbf{NIM}}; \node at (2.4,-1.8) {\SI{50}{\ohm}};
+  % TTL
+  \fill[bkorange!50] (5.2,0) rectangle (7.2,0.8); \fill[bkorange!50] (5.2,2.0) rectangle (7.2,3.5);
+  \node[right] at (7.2,2.75) {true}; \node[right] at (7.2,0.4) {false}; \node at (6.4,4.1) {\textbf{TTL inputs}}; \node at (6.4,-1.8) {high impedance};
+  % LVDS
+  \draw[bkred,thick] (9.4,1.025)--(10.2,1.025)--(10.35,1.375)--(11.2,1.375)--(11.35,1.025)--(12.1,1.025);
+  \draw[bkblue,thick] (9.4,1.375)--(10.2,1.375)--(10.35,1.025)--(11.2,1.025)--(11.35,1.375)--(12.1,1.375);
+  \node at (10.8,4.1) {\textbf{LVDS}}; \node at (10.8,1.95) {difference of two wires}; \node at (10.8,0.5) {\SI{0.35}{\volt} swing}; \node at (10.8,-1.8) {\SI{100}{\ohm} between wires};
+\end{tikzpicture}

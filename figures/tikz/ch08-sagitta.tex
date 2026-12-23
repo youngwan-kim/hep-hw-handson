@@ -1,0 +1,11 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \x in {0.7,1.3,1.9,2.6,3.7,4.8,5.9,7.0} \draw[line width=1.6pt,bkdark!35] (\x,-0.5)--(\x,2.3);
+  \draw[muon,-{Stealth}] (0,0) parabola (7.6,2.166);
+  \draw[black!60,dashed] (0.0,0)--(7.0,1.8375);
+  \foreach \x in {0.7,1.3,1.9,2.6,3.7,4.8,5.9,7.0} \fill[bkred] (\x,{0.0375*\x*\x}) circle (2pt);
+  \draw[dim] (3.5,0.46)--(3.5,0.919); \node[note,fill=white,inner sep=1pt] at (3.15,1.2) {$s$};
+  \draw[dim] (0,-0.75)--(7.0,-0.75) node[note,midway,fill=white,inner sep=2pt]{$L$};
+  \fill (0,0) circle (2pt); \node[note,anchor=east] at (-0.15,0) {collision};
+  \node[note,anchor=west] at (7.7,2.1) {track}; \node[note,anchor=west] at (7.25,0.3) {detector layers}; 
+  \draw[line width=0.6pt] (8.3,1.2) circle (0.14); \fill (8.3,1.2) circle (1.2pt); \node[note,anchor=west] at (8.5,1.2) {$B$};
+\end{tikzpicture}

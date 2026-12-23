@@ -1,0 +1,10 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]},bx/.style={draw=bkdark,fill=bkblue!8,minimum width=2.1cm,minimum height=1.1cm,align=center}]
+  \node[bx] (s) at (0,0) {sensor}; \node[bx] (f) at (2.9,0) {front-end\\chip}; \node[bx] (a) at (6.0,0) {adapter\\card}; \node[bx] (g) at (9.1,0) {FPGA\\board}; \node[bx] (p) at (12.2,0) {computer};
+  \draw[thick] (s)--(f); 
+  \draw[->] ([yshift=3pt]f.east)--([yshift=3pt]a.west); \draw[<-] ([yshift=-3pt]f.east)--([yshift=-3pt]a.west);
+  \draw[->] ([yshift=3pt]a.east)--([yshift=3pt]g.west); \draw[<-] ([yshift=-3pt]a.east)--([yshift=-3pt]g.west);
+  \draw[->] ([yshift=3pt]g.east)--([yshift=3pt]p.west); \draw[<-] ([yshift=-3pt]g.east)--([yshift=-3pt]p.west);
+  \node (hv) at (0,-1.6) {HV}; \node (lv) at (2.9,-1.6) {LV}; \node (pw) at (9.1,-1.6) {power, clock}; \node (tr) at (9.1,1.6) {trigger}; \node (cf) at (12.2,-1.6) {configuration files};
+  \draw[->] (hv)--(s); \draw[->] (lv)--(f); \draw[->] (pw)--(g); \draw[->] (tr)--(g); \draw[->] (cf)--(p);
+  \node at (4.45,0.95) {data $\rightarrow$}; \node at (4.45,-0.95) {$\leftarrow$ clock, commands};
+\end{tikzpicture}

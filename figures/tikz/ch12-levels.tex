@@ -1,0 +1,7 @@
+\begin{tikzpicture}[x=1cm,y=1cm,blk/.style={draw=bkink,line width=0.7pt,fill=bkblue!8,minimum width=2.9cm,minimum height=1.0cm,align=center,font=\footnotesize}]
+  \node[blk] (d) at (0,0) {detector}; \node[blk] (b) at (4.4,0) {pipeline buffers\\on the detector}; \node[blk] (e) at (8.8,0) {event builder\\and farm}; \node[blk,fill=bkorange!15] (s) at (12.6,0) {storage};
+  \node[blk,fill=bkred!10] (l) at (4.4,-2.1) {level 1: hardware\\about \SI{4}{\micro\second}}; \node[blk,fill=bkred!10] (h) at (8.8,-2.1) {high level: software\\hundreds of \si{\milli\second}};
+  \draw[-{Stealth},line width=3.2pt,bkdark!55] (d)--(b); \draw[-{Stealth},line width=1.8pt,bkdark!55] (b)--(e); \draw[-{Stealth},line width=0.9pt,bkdark!55] (e)--(s);
+  \draw[-{Stealth},line width=0.8pt] (d.south)|-(l.west) node[note,pos=0.75,above]{coarse data}; \draw[-{Stealth},line width=0.8pt] (l)--(b) node[note,midway,right]{accept}; \draw[-{Stealth},line width=0.8pt] (h)--(e) node[note,midway,right]{accept};
+  \node[note] at (2.2,0.75) {\SI{40}{\mega\hertz}}; \node[note] at (6.6,0.75) {\SI{110}{\kilo\hertz}}; \node[note] at (10.85,0.75) {\SI{5}{\kilo\hertz}};
+\end{tikzpicture}

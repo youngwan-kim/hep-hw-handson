@@ -1,0 +1,67 @@
+\documentclass[11pt,a4paper,twoside=semi,open=any,bibliography=totoc,numbers=noenddot,sfdefaults=false]{scrbook}
+\input{preamble}
+\hypersetup{pdftitle={Particle Detectors in Practice},pdfauthor={Claude, supervised by Youngwan Kim}}
+
+\title{Particle Detectors in Practice}
+\subtitle{An Introduction for HEP Analysts}
+\author{\raisebox{-0.12em}{\includegraphics[height=0.95em]{figures/claude-logo.pdf}}\hspace{0.3em}Claude
+  {\normalsize\color{bkmuted}supervised by} Youngwan Kim\textsuperscript{1}\\[0.6em]
+  \normalsize\textsuperscript{1}\,Research Institute of Basic Sciences, Seoul National University}
+\date{Draft, December 2026}
+
+\begin{document}
+\raggedbottom
+% the cover is an unnumbered sheet in front of page i
+\hypersetup{pageanchor=false}
+\includepdf[pages=1,pagecommand={\thispagestyle{empty}}]{cover/cover-9-schematic-stack.pdf}
+\frontmatter
+\hypersetup{pageanchor=true}
+\setcounter{page}{1}
+\maketitle
+\tableofcontents
+
+\mainmatter
+\part{Foundations}
+\include{chapters/ch01-overview}
+\include{chapters/ch02-matter}
+\include{chapters/ch03-signals}
+\part{Sensor technologies}
+\include{chapters/ch04-gas}
+\include{chapters/ch05-silicon}
+\include{chapters/ch06-scintillators}
+\include{chapters/ch07-pid}
+\part{Detector systems}
+\include{chapters/ch08-tracking}
+\include{chapters/ch09-calorimetry}
+\include{chapters/ch10-muons}
+\part{From signal to data}
+\include{chapters/ch11-electronics}
+\include{chapters/ch12-trigger}
+\include{chapters/ch13-operation}
+\part{Putting it together}
+\include{chapters/ch14-experiments}
+\part{In the lab}
+\include{chapters/ch15-before}
+\include{chapters/ch16-craft}
+\include{chapters/ch17-power}
+\include{chapters/ch18-pulses}
+\include{chapters/ch19-instruments}
+\include{chapters/ch20-noise}
+\include{chapters/ch21-bringup}
+\include{chapters/ch22-services}
+\include{chapters/ch23-sources}
+\include{chapters/ch24-setups}
+\include{chapters/ch25-benchdata}
+\include{chapters/ch26-bench-guides}
+
+\appendix
+\crefalias{chapter}{appendix}
+\include{appendices/tables}
+\include{appendices/checklists}
+\include{appendices/glossary}
+\include{appendices/solutions}
+\include{appendices/reading}
+
+\backmatter
+\printbibliography
+\end{document}

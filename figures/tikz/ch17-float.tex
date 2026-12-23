@@ -1,0 +1,16 @@
+\begin{tikzpicture}[x=1cm,y=1cm,blk/.style={draw=bkink,fill=white,line width=0.7pt,minimum height=1.5cm,minimum width=1.5cm,align=center,font=\footnotesize},
+  gnd/.pic={\draw[line width=0.7pt] (0,0)--(0,-0.25) (-0.25,-0.25)--(0.25,-0.25) (-0.16,-0.34)--(0.16,-0.34) (-0.07,-0.43)--(0.07,-0.43);}]
+  \foreach \s/\t in {0/{common ground: a loop},7.2/{floating return: no loop}} {
+  \begin{scope}[xshift=\s cm]
+    \node[blk] (s) at (0,0) {HV\\supply}; \node[blk] (d) at (4.4,0) {detector};
+    \draw[bkred,line width=0.9pt] (s.20)--(d.160) node[note,midway,above,text=bkink]{HV};
+    \draw[line width=0.9pt] (s.-20)--(d.-160) node[note,midway,above]{return};
+    \node[note] at (2.2,1.35) {\t};
+    \draw[line width=0.7pt] (d.south)--(4.4,-1.2); \pic at (4.4,-1.2) {gnd};
+    \draw[black!35,line width=2pt] (-0.6,-1.75)--(5.0,-1.75);
+    \node[note,below] at (2.2,-1.8) {building earth};
+  \end{scope}}
+  \draw[line width=0.7pt] (0,-0.75)--(0,-1.2); \pic at (0,-1.2) {gnd};
+  \draw[bkorange,line width=1.3pt,-{Stealth}] (0.75,-1.5)--(3.6,-1.5)--(3.6,-0.55)--(0.95,-0.55) ;
+  \node[note] at (2.2,-1.03) {hum current};
+\end{tikzpicture}

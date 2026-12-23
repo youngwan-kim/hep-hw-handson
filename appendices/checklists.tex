@@ -1,0 +1,255 @@
+% !TEX root = ../main.tex
+\chapter{Bench checklists}
+\label{app:checklists}
+
+These pages are meant to be printed and kept at the setup. They remind you of steps explained in the text, and they do not replace
+the datasheet or your local safety rules.
+
+\newcommand{\tick}{$\mdlgwhtsquare$}
+\section*{First high-voltage ramp {\normalfont(\cref{ch:power})}}
+
+\noindent Device: \hrulefill\quad Date: \rule{2.6cm}{0.4pt}\quad Name: \rule{2.6cm}{0.4pt}
+
+\medskip\noindent
+Operating voltage: \rule{1.8cm}{0.4pt}\quad Absolute maximum: \rule{1.8cm}{0.4pt}\quad Polarity: \rule{1cm}{0.4pt}
+
+\medskip\noindent
+Expected current: \rule{1.8cm}{0.4pt}
+
+\medskip\noindent\textbf{Supply alone}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Polarity checked on the front panel
+  \item Voltage limit set just above the operating voltage
+  \item Ramp rate set; charging current $C\,\dd V/\dd t$ estimated: \rule{1.8cm}{0.4pt}
+  \item Ramped with nothing connected; current offset: \rule{1.8cm}{0.4pt}
+\end{itemize}
+\textbf{Cable and filter}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Open cable end insulated and out of reach
+  \item Every part rated for the voltage
+  \item Ramped without the detector; current unchanged after settling
+  \item Ramped down; $V_\mathrm{mon}$ is zero; output off
+\end{itemize}
+\textbf{Detector}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Current limit: \rule{1.8cm}{0.4pt}\quad Trip time: \rule{1.8cm}{0.4pt}
+  \item Dark box closed; gas or dry air stable; low voltage on
+  \item Detector connected with the output off
+  \item First step of a few volts: current small
+  \item Ramped in steps; current settled at each one
+  \item Held at the operating voltage; current stable
+  \item Curve, temperature and humidity written in the logbook
+\end{itemize}
+\textbf{When you finish}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Ramped down, output off, $V_\mathrm{mon}$ at zero \emph{before} touching any connector
+\end{itemize}
+
+\clearpage
+\section*{Bringing up a readout {\normalfont(\cref{ch:bringup})}}
+
+\noindent Device: \hrulefill\quad Date: \rule{2.6cm}{0.4pt}\quad Name: \rule{2.6cm}{0.4pt}
+
+\medskip\noindent\textbf{Before power}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Reference module and a configuration that worked: \rule{1.8cm}{0.4pt}
+  \item Software and firmware versions noted: \rule{1.8cm}{0.4pt}
+  \item Wrist strap on; cables and jumpers compared with a photograph
+  \item Resistance of each supply line to ground: \rule{1.8cm}{0.4pt}
+  \item Voltage and current limits set; voltage at the cable end measured
+\end{itemize}
+\medskip\noindent\textbf{From the bottom to the top}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Current after switching on: expected \rule{1.8cm}{0.4pt}, found \rule{1.8cm}{0.4pt}
+  \item Temperature stable after one minute
+  \item Register written and read back
+  \item Delay scan done; setting in the middle of the good range: \rule{1.8cm}{0.4pt}
+  \item Bit error test: \rule{1.8cm}{0.4pt} bits without error
+  \item Digital scan: all channels answer
+  \item Analogue scan: channels missing: \rule{1.8cm}{0.4pt}
+  \item Threshold scan: mean \rule{1.8cm}{0.4pt}, spread \rule{1.8cm}{0.4pt}, noise \rule{1.8cm}{0.4pt}
+  \item Noise occupancy below the limit; number of masked channels: \rule{1.8cm}{0.4pt}
+\end{itemize}
+\medskip\noindent\textbf{With the sensor}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Bias ramped; current as expected; noise falls with the bias
+  \item Latency found: \rule{1.8cm}{0.4pt}; phase set so that one cell holds nearly all hits
+  \item Source seen; gone when the source is removed
+\end{itemize}
+\medskip\noindent\textbf{Final tests}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Event numbers and checksums tested by a program
+  \item Ran overnight; triggers sent: \rule{1.8cm}{0.4pt}, events written: \rule{1.8cm}{0.4pt}
+  \item Configuration, masks and plots saved together
+\end{itemize}
+\clearpage
+\section*{Finding a noise source {\normalfont(\cref{ch:noise})}}
+
+\noindent Device: \hrulefill\quad Date: \rule{2.6cm}{0.4pt}\quad Name: \rule{2.6cm}{0.4pt}
+
+\medskip\noindent\textbf{Expected noise}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Expected noise calculated: \rule{1.8cm}{0.4pt}\quad Measured: \rule{1.8cm}{0.4pt}
+  \item Method of measurement fixed; same number of events each time
+\end{itemize}
+\medskip\noindent\textbf{First measurements}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Histogram of one channel: Gaussian, two peaks, or long tails
+  \item Spectrum: lines at \rule{1.8cm}{0.4pt}, \rule{1.8cm}{0.4pt}, \rule{1.8cm}{0.4pt}
+  \item Two channels plotted against each other: round or tilted
+\end{itemize}
+\medskip\noindent\textbf{Narrowing it down}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item HV ramped down, then off: noise \rule{1.8cm}{0.4pt}
+  \item Input disconnected with the power off: noise \rule{1.8cm}{0.4pt}
+  \item Other devices switched off one by one
+  \item Links off, or trigger rate changed: noise \rule{1.8cm}{0.4pt}
+\end{itemize}
+\medskip\noindent\textbf{Usual causes}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item More than one connection to earth
+  \item Everything on one power strip
+  \item Lid closed, with metal on metal at all sides
+  \item Cable shields connected where they enter the box
+  \item Short, thick strap between detector and amplifier
+  \item Supply exchanged for a linear one or a battery
+  \item Safety earth connected on every plug
+\end{itemize}
+\medskip\noindent\textbf{At the end}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Change undone and repeated: the effect follows
+  \item Foil and tape replaced by a permanent repair
+  \item Cause, photograph and final noise in the logbook
+\end{itemize}
+\clearpage
+\section*{Shift at a test beam {\normalfont(\cref{ch:setups})}}
+
+\noindent Run period: \hrulefill\quad Date and time: \rule{3cm}{0.4pt}\quad Crew: \rule{3cm}{0.4pt}
+
+\medskip\noindent\textbf{Taking over}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Talked with the crew before; open problems: \hrulefill
+  \item Read the logbook of the last 24 hours
+  \item Know the plan for this shift and what comes next
+  \item Know whom to call: \hrulefill
+  \item Emergency stop, exits and beam interlock shown to every member
+\end{itemize}
+\medskip\noindent\textbf{Every run}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Run number, purpose and settings in the run table
+  \item Particle, momentum and rate: \rule{1.8cm}{0.4pt}
+  \item Event counters of all systems agree
+  \item Hit map, cluster charge and correlation plot as in the reference run
+  \item Files written and growing; free disk space
+\end{itemize}
+\medskip\noindent\textbf{Every hour}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item HV and LV currents: \rule{1.8cm}{0.4pt}
+  \item Temperature, humidity, gas flow
+  \item Number of events compared with the plan
+\end{itemize}
+\medskip\noindent\textbf{If something is wrong}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Stop the run. Write down the time and what you see
+  \item Change one thing only, and note it
+  \item After 30 minutes without success, call the expert
+\end{itemize}
+\medskip\noindent\textbf{Handing over}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Reference point repeated once during the shift
+  \item Summary written: done, not done, strange
+  \item Stayed until the next crew has finished its first run
+\end{itemize}
+
+\clearpage
+\section*{Automated scan {\normalfont(\cref{ch:instruments})}}
+
+\noindent Script and version: \hrulefill\quad Device: \rule{3cm}{0.4pt}\quad Date: \rule{2.6cm}{0.4pt}
+
+\medskip\noindent\textbf{Before the detector is connected}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Voltage limit set in the instrument: \rule{1.8cm}{0.4pt}\quad Current limit: \rule{1.8cm}{0.4pt}
+  \item No other program talks to the instrument
+  \item Scan run on a resistor; logged values follow Ohm's law
+  \item Interrupted with Ctrl-C: slow ramp to zero, output off
+  \item Soft limit triggered once on purpose: same result
+\end{itemize}
+\textbf{Setting up the scan}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Settings read from a configuration file under version control
+  \item Waiting time chosen from a measured settling curve: \rule{1.8cm}{0.4pt}
+  \item Autorange off; integration over whole power-line cycles
+  \item For CV: open correction done with these cables
+  \item File header complete: device, instruments, limits, temperature, version
+\end{itemize}
+\textbf{With the detector}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item First ramp done by hand, with the checklist for high voltage
+  \item Short scan to a low voltage as expected
+  \item Someone present for the whole first scan
+\end{itemize}
+\textbf{Afterwards}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Front panel checked: voltage zero, output off
+  \item Raw file read-only and copied; file name in the logbook
+\end{itemize}
+
+\clearpage
+\section*{Using a radioactive source {\normalfont(\cref{ch:sources})}}
+
+\noindent Source number: \rule{2.2cm}{0.4pt}\quad Nuclide: \rule{2.2cm}{0.4pt}\quad Activity today: \rule{2.2cm}{0.4pt}\quad Name: \hrulefill
+
+\medskip\noindent\textbf{Before taking the source}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item My registration and training are valid
+  \item Detector, trigger and DAQ work; holder mounted
+  \item Activity corrected for age; expected rate: \rule{1.8cm}{0.4pt}
+  \item Background run taken; rate: \rule{1.8cm}{0.4pt}
+\end{itemize}
+\textbf{Placing it}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Signed out; number and container checked; no visible damage
+  \item Handled with tweezers or holder; window not touched
+  \item Active side towards the detector; nothing unplanned in between
+  \item Distance and collimator noted: \rule{1.8cm}{0.4pt}
+  \item High voltage down before the dark box was opened
+\end{itemize}
+\textbf{Measuring}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Rate within a factor of two of the expected one
+  \item Recorded rate compared with the trigger rate
+  \item Sign on the box: source inside, name, telephone
+\end{itemize}
+\textbf{Finishing}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Source in its container, returned to the store and signed in
+  \item Second background run taken; times in the logbook
+\end{itemize}
+
+\clearpage
+\section*{Timing measurement {\normalfont(\cref{sec:ch26-timing})}}
+
+\noindent Devices: \hrulefill\quad Date: \rule{2.6cm}{0.4pt}\quad Temperature: \rule{2cm}{0.4pt}
+
+\medskip\noindent\textbf{Readout alone}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Split-pulse test; jitter of one channel: \rule{1.8cm}{0.4pt}
+  \item Repeated at the amplitude of real pulses: \rule{1.8cm}{0.4pt}
+  \item Bandwidth limiter off; at least three samples on the rising edge
+\end{itemize}
+\textbf{Sensors}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item IV curve of each sensor; operating voltages below breakdown: \hrulefill
+  \item Stack and collimator aligned; rate of coincidences: \rule{1.8cm}{0.4pt}
+  \item Largest pulses not clipped; baseline visible before each pulse
+  \item Noise of each channel: \hrulefill
+\end{itemize}
+\textbf{Analysis}
+\begin{itemize}[label=\tick,itemsep=0.1em]
+  \item Cuts written down before looking at the result
+  \item Crossing searched only inside the signal window
+  \item Constant fraction scanned; value chosen: \rule{1.8cm}{0.4pt}
+  \item $\sigma_{12}$, $\sigma_{13}$, $\sigma_{23}$: \hrulefill
+  \item $\sigma_1$, $\sigma_2$, $\sigma_3$ with errors: \hrulefill
+  \item Reference point repeated at the end and unchanged
+\end{itemize}

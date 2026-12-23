@@ -1,0 +1,277 @@
+% !TEX root = ../main.tex
+\chapter{Four experiments, four designs}
+\label{ch:experiments}
+
+We now have all the pieces: sensors, systems, electronics, trigger and calibration. This chapter looks at how they are combined in complete experiments, which can look very different from each other.
+
+A detector is designed for a particular physics question, within limits of space, money and time. If you know the question, you can often predict the detector, and from the detector you can predict which
+measurements will be strong and where to expect the largest systematic errors. We compare four kinds of experiment, with two examples of most of them.
+
+% =====================================================================
+\section{Six questions that shape a detector}
+\label{sec:ch14-six}
+
+\begin{enumerate}
+  \item \textbf{Where does the interaction happen?} At a known point, as in a collider, or anywhere in a large volume?
+  \item \textbf{What comes out, and with which energy?} This decides the size, the magnet and the depth of the calorimeter.
+  \item \textbf{What must be told apart?} Photons from jets, kaons from pions, electrons from muons?
+  \item \textbf{How often does it happen, and how often does anything else happen?} This decides speed, trigger and radiation hardness.
+  \item \textbf{What imitates the signal?} This decides much of the rest of the design.
+  \item \textbf{What do you know before the event?} The energy of the beams, or the time of the beam pulse, can replace a detector.
+\end{enumerate}
+
+\begin{table}[ht]
+  \centering
+  \caption{Four answers. The numbers are orders of magnitude, and details and sources follow in the text.}
+  \label{tab:ch14-six}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}*{4}{>{\raggedright\arraybackslash}p{2.5cm}}@{}}
+    \toprule
+     & General purpose & Flavour & Neutrino & Dark matter \\
+    \midrule
+    Examples & ATLAS, CMS & LHCb, Belle II & Super-K, MicroBooNE & XENONnT, LZ \\\addlinespace
+    Where & a known point & a known point & anywhere inside & anywhere inside \\\addlinespace
+    Energies & \si{\GeV} to \si{\TeV} & \SI{50}{\MeV} to \SI{100}{\GeV} & \SI{100}{\MeV} to \SI{10}{\GeV} & a few \si{\keV} \\\addlinespace
+    Tell apart & $\gamma$, $e$, $\mu$, jets, $b$ & $\pi$, $K$, $p$ & $e$, $\mu$, $\pi^0$ & electron or nucleus \\\addlinespace
+    Main background & other collisions, jets & other $b$ decays, combinations & cosmic rays, $\pi^0$ & radioactivity \\\addlinespace
+    Design follows & the magnet & decay length, identity & mass, clean medium & purity, shielding \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:ch14-six} shows the answers side by side. Each column summarises one of the sections below.
+
+% =====================================================================
+\section{General-purpose detectors: CMS and ATLAS}
+\label{sec:ch14-gpd}
+
+Both experiments were built for the same collisions and the same physics: the Higgs boson, and anything new at the TeV scale. Both must therefore cover almost the full solid angle and measure everything. They look different because they began with different magnets (\cref{fig:ch14-radii}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch14-radii}}
+  \caption{Barrels of CMS and ATLAS to the same scale, simplified. Magnet dimensions from ref.~\cite{PDG2024}, outer sizes from refs.~\cite{CMSRun3,ATLASRun3}.}
+  \label{fig:ch14-radii}
+\end{figure}
+
+\textbf{CMS chose one strong solenoid.} With \SI{3.8}{\tesla}, the momentum of muons can be measured well inside the tracker, and the iron that returns the field holds the muon chambers. To keep material away from the photons, the calorimeters had to fit \emph{inside} the coil, in a radius of 3.15~metres~\cite{CMSPF2017}. This was possible
+with lead tungstate, which has $X_0=\SI{0.89}{\cm}$, but it leaves less than six interaction lengths for the hadron calorimeter in the barrel~\cite{CMSPF2017}, and the two calorimeters respond to hadrons quite differently.
+
+\textbf{ATLAS chose toroids.} Muons are measured in the air outside, without help from the tracker, and over a large angle. This makes the detector huge: \SI{25}{\metre} high and \SI{44}{\metre} long, but only \SI{7000}{\tonne}, half the weight of the smaller CMS~\cite{ATLASRun3,CMSRun3}. The tracker needs its own solenoid, a thin one of
+\SI{2}{\tesla}, placed \emph{before} the calorimeter. The calorimeter can be deep, and its argon is divided into layers that show how a shower develops. The disadvantages are more material in front of the calorimeter and a weaker field in the tracker.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/two_designs}
+  \caption{Calorimeter resolution in beam tests, drawn from the formulas listed in ref.~\cite{PDG2024}. CMS is better for photons and ATLAS for hadrons. Made with \toy{two\_designs.py}.}
+  \label{fig:ch14-calo}
+\end{figure}
+
+As a result, CMS is better for photons and ATLAS for hadrons (\cref{fig:ch14-calo}).
+
+\begin{example}{two photons from a Higgs boson}
+Take two photons of \SI{60}{\GeV}. The formulas give a resolution of \SI{0.71}{\percent} for CMS and \SI{1.44}{\percent} for ATLAS. The mass contains the square root of both energies, so its relative error is smaller by $\sqrt2$: \SI{0.6}{\GeV} and \SI{1.3}{\GeV} at a mass of \SI{125}{\GeV}. (The example in \cref{ch:calo} found \SI{0.51}{\percent} for the same crystals. It used the values of one test beam, while \cref{fig:ch14-calo} uses the rounder values of ref.~\cite{PDG2024}.)
+
+The real difference between the two experiments is much smaller than this factor of two. In the detector, photons convert in the tracker material, crystals lose transparency, and the calibration is never perfect (\cref{ch:operation}). The angle between the photons also matters, and to know it one must find the right vertex. A formula from a beam test is only the best that can be hoped for.
+\end{example}
+
+Both experiments make up for their weaker side in the reconstruction. CMS measures jets mostly with its tracker, by particle flow (\cref{ch:calo}), which works well because the strong field separates the particles and the crystals are fine. ATLAS corrects the response of hadrons cell by cell with the shape of the shower~\cite{PDG2024}. In the end, the two reach
+similar physics, and a discovery seen by both is unlikely to be an artefact of one design.
+
+% =====================================================================
+\section{Flavour experiments: LHCb and Belle II}
+\label{sec:ch14-flavour}
+
+Flavour experiments study hadrons with $b$ and $c$ quarks. A $b$ hadron lives about \SI{1.5}{\pico\second}. The experiment must find the place of its decay, identify the particles that come out, and collect a very large number of decays. LHCb and Belle~II do this in quite different ways (\cref{fig:ch14-flavour}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch14-flavour}}
+  \caption{Two flavour experiments, strongly simplified and not to scale. 1:~vertex detector. 2:~Cherenkov detectors. 3:~dipole magnet. 4:~tracker. 5:~calorimeters. 6:~muon system. The \SI{1.5}{\tesla} coil of Belle~II is drawn in orange around the calorimeter.}
+  \label{fig:ch14-flavour}
+\end{figure}
+
+\textbf{LHCb} uses the LHC. There, $b$ quarks are produced mostly in pairs, and often both fly close to the beam in the same direction. LHCb is therefore a single arm that covers $2<\eta<5$~\cite{LHCbUpgrade}. The high momentum helps: a $B^0$ of \SI{100}{\GeV} has $\beta\gamma=19$ and flies about \SI{9}{\milli\metre}, so the decay is far outside
+the collision (\cref{fig:ch14-flight}). To see it, pixel sensors are moved to only \SI{5.1}{\milli\metre} from the beam once the beams are stable. On the other hand, dozens of other particles come from the same collision, and their momentum is so high that kaons and pions need two Cherenkov detectors, for 2.6 to \SI{100}{\GeV}~\cite{LHCbUpgrade}.
+
+\textbf{Belle II} uses electrons and positrons of 7 and \SI{4}{\GeV}~\cite{BelleIIPhysics}. Their total energy is just enough to make a pair of $B$ mesons and \emph{nothing else}. The event is clean, and its energy is well known. The two energies differ because in a symmetric collider the mesons would almost stand still. With unequal beams they are boosted, by
+$\beta\gamma=0.28$, and fly \SI{0.13}{\milli\metre} on average. To resolve such short distances, the first pixels are at \SI{14}{\milli\metre}, and the goal is a vertex resolution of \SI{50}{\micro\metre}~\cite{BelleIIPhysics}. \Cref{tab:ch14-flavour} compares the strengths of the two.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/flight_distance}
+  \caption{Where a $B^0$ decays, with its lifetime from ref.~\cite{PDGB0}. The boost makes a difference of more than sixty. Made with \toy{flight\_distance.py}.}
+  \label{fig:ch14-flight}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{What each flavour experiment does better, and why.}
+  \label{tab:ch14-flavour}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{7.6cm}@{}}
+    \toprule
+    Task & Better & Reason \\
+    \midrule
+    Decays to charged tracks only & LHCb & huge production rate, long flight path \\\addlinespace
+    Following fast oscillations & LHCb & long flight path gives precise decay times \\\addlinespace
+    Decays with photons or $\pi^0$ & Belle II & little background in the calorimeter \\\addlinespace
+    Decays with neutrinos & Belle II & known initial energy; the whole event is seen \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{example}{a neutrino found by subtraction}
+Belle~II can reconstruct one $B$ meson completely. All remaining particles must come from the other one. If these are only a single muon with 2.0 of the available \SI{5.3}{\GeV}, then something invisible took the rest. This needs a detector without holes, \emph{hermetic}, since a lost photon looks like a neutrino. LHCb sees only a part of the
+solid angle, and does not know the energy of the colliding quarks. It uses the direction of flight of the $B$ instead.
+\end{example}
+
+\textbf{Triggers.} Belle~II selects at most \SI{30}{\kilo\hertz} in hardware~\cite{BelleIIPhysics}, which is enough for nearly all $B$ pairs. In LHCb, soft hadrons from $b$ decays cannot be picked out with simple hardware, so the detector is read out completely for all 30~million visible crossings per second, \SI{4}{\tera\byte} each second, and graphics processors
+reconstruct the tracks~\cite{LHCbUpgrade}.
+
+% =====================================================================
+\section{Neutrino detectors}
+\label{sec:ch14-neutrino}
+
+Neutrinos almost never interact, so a neutrino detector needs thousands of tonnes of a material that is affordable in such amounts. The interaction can happen anywhere, so all the mass must be watched. Filling it with sensors would be too expensive, so they sit on the surface and look in. The medium must carry a signal over many metres, as light or as charge (\cref{fig:ch14-neutrino}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch14-neutrino}}
+  \caption{Two ways to watch a large volume from its edges. Not to scale: the water tank is about fifteen times wider than the argon chamber shown.}
+  \label{fig:ch14-neutrino}
+\end{figure}
+
+\paragraph{Water.}
+
+Super-Kamiokande holds \SI{50000}{\tonne} of pure water under a mountain, seen by \num{11146} photomultipliers of \SI{50}{\cm}~\cite{SuperK2005}. A charged particle above the Cherenkov threshold makes a cone of light, and the cone makes a ring on the wall. The arrival times, good to \SI{2.5}{\ns} per tube, give the position, and the amount of light gives the energy.
+
+The type of neutrino is recognised from the ring. A $\nu_\mu$ makes a muon, which travels straight and gives a sharp ring, while a $\nu_e$ makes an electron, which showers and gives a fuzzy one (\cref{fig:ch14-rings}). The probability of a mistake is below \SI{1}{\percent}~\cite{SuperK2005}. The discovery of neutrino oscillations relied on this distinction.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/cherenkov_rings}
+  \caption{A simple simulation of light on the wall of a tank, \SI{6}{\metre} away. The electron's ring is fuzzy, because its shower contains particles in many directions. Made with \toy{cherenkov\_rings.py}.}
+  \label{fig:ch14-rings}
+\end{figure}
+
+Particles below the Cherenkov threshold cannot be seen in water. A muon needs a momentum of \SI{120}{\MeV} to make light, a proton \SI{1.07}{\GeV}. Most protons from neutrino interactions are therefore invisible, and the neutrino energy must be calculated with a nuclear model. This model is a main source of systematic error.
+
+The outer layer of water, more than two metres thick, is optically separated and shows whether something entered from outside. Only events well away from the wall are used: 22\,500 of the 50\,000 tonnes~\cite{SuperK2005}.
+
+\paragraph{Liquid argon.}
+
+In a liquid-argon TPC, every track leaves a trail of electrons, which drift to planes of wires and give a picture with a precision of millimetres. MicroBooNE drifts over \SI{2.56}{\metre} and reads 8256 wires with a spacing of \SI{3}{\milli\metre}~\cite{MicroBooNE}. Protons of low energy are visible, and electrons can be told from photons at the start of the
+shower: a photon converts at a distance, and it begins with \emph{two} particles, so the first centimetres carry twice the ionisation.
+
+The argon has to be extremely pure, because an electron must drift past an enormous number of argon atoms without meeting oxygen.
+
+\begin{example}{the purity of liquid argon}
+The electron lifetime in argon is about \SI{300}{\milli\second} divided by the oxygen content in parts per \emph{trillion}~\cite{DUNEpurity}. In MicroBooNE, the drift over the full distance takes about \SI{2.3}{\milli\second}.
+
+At 100~ppt the lifetime is \SI{3}{\milli\second}, and $e^{-2.3/3}=\SI{46}{\percent}$ of the charge arrives from the far side. MicroBooNE reached 17~ppt, or \SI{18}{\milli\second}, and \SI{88}{\percent} arrives~\cite{MicroBooNEpurity}. In a small gas chamber, 100 parts per \emph{million} are enough (\cref{sec:ch22-gas}), so the requirement here is about a million times stricter.
+\end{example}
+
+The drift is also slow. MicroBooNE sits near the surface, and practically every picture also contains cosmic muons~\cite{MicroBooNE}. The scintillation light of argon comes at once, so the light detectors show which track belongs to the beam pulse.
+
+% =====================================================================
+\section{Dark-matter detectors}
+\label{sec:ch14-dm}
+
+A dark-matter particle might hit a xenon nucleus and give it a few \si{\keV}, perhaps a few times a year in a tonne, perhaps never. Nothing can be done to make the signal more frequent, so the whole design aims at reducing the background.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch14-xenon}}
+  \caption{A dual-phase xenon detector. The recoil gives a flash S1. Its electrons drift to the surface, are pulled into the gas, and make a second, larger flash S2.}
+  \label{fig:ch14-xenon}
+\end{figure}
+
+XENONnT has a target of \SI{5.9}{\tonne} of liquid xenon, seen by 494 photomultipliers~\cite{XENONnT}, and LZ has \SI{7}{\tonne}~\cite{LZresult}. Each event gives two signals (\cref{fig:ch14-xenon}). The delay between them gives the depth, and the pattern of S2 on the upper tubes gives the horizontal position. The background is then reduced step by step.
+
+\begin{enumerate}
+  \item \textbf{Go underground.} Rock stops the cosmic rays. LZ lies below the equivalent of \SI{4300}{\metre} of water~\cite{LZresult}.
+  \item \textbf{Shield and veto.} Hundreds of tonnes of water around the cryostat absorb gammas and neutrons. An active layer catches neutrons that hit the xenon and leave.
+  \item \textbf{Choose clean materials.} Every screw and cable is measured for radioactivity. Radon comes out of all surfaces, dissolves in the xenon and cannot be shielded, so it is distilled away continuously~\cite{XENONnT}.
+  \item \textbf{Let the xenon shield itself.} A gamma ray of \SI{1}{\MeV} travels only \SI{6}{\cm} on average (\cref{fig:ch14-bg}). It interacts near the wall, and often more than once, whereas a WIMP would hit only once and anywhere in the volume. The analysis therefore keeps single hits in the centre.
+  \item \textbf{Compare charge and light.} A nucleus makes a short dense track, where many electrons recombine. Its S2 is small compared with S1. This rejects more than \SI{99.7}{\percent} of the electrons and gammas, while half of the nuclear recoils are kept~\cite{XENONnT}.
+\end{enumerate}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/xenon_background}
+  \caption{Left: gamma rays that reach a given depth without a collision, with data from ref.~\cite{XCOM}. Right: the principle of discrimination. The bands are invented, but their distance agrees with the published rejection. Nuclear recoils below the black line are accepted. Made with \toy{xenon\_background.py}.}
+  \label{fig:ch14-bg}
+\end{figure}
+
+\begin{table}[ht]
+  \centering
+  \caption{The cut flow of the first LZ search, \SI{60}{\day} with \SI{5.5}{\tonne}~\cite{LZresult}. The last column names the property of the detector behind each cut.}
+  \label{tab:ch14-lz}
+  \small
+  \begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{7.6cm}@{}}
+    \toprule
+    After & Events & What makes it possible \\
+    \midrule
+    Trigger & \num{1.1e8} & sees a few electrons in the gas \\
+    Quiet times only & \num{6.0e7} & excludes periods after large signals and with poor conditions \\
+    Single scatter & \num{1.0e7} & position resolution of millimetres \\
+    Energy region & \num{1.8e5} & calibration with sources inside the xenon \\
+    No accidental pairs & \num{3.1e4} & pulse shapes, hit patterns \\
+    Central volume & 416 & self-shielding \\
+    Vetoes & 335 & active layers outside \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\Cref{tab:ch14-lz} is a cut flow like that of any other analysis. At its end, 335 events remain from 110~million. They agree with the expected background, mostly electron recoils, which lie in the upper band. This is about one event per tonne and day, in the energy region and after all selections. Much of this result was decided during construction, because radioactivity in a badly chosen cable cannot be fully cut away later.
+
+% =====================================================================
+\section{Common ground}
+\label{sec:ch14-lesson}
+
+The four designs use the same physics. The TPCs of MicroBooNE and XENONnT follow the same equation of drift, and the Cherenkov angle in LHCb and in Super-Kamiokande is given by the same formula. Quiet amplifiers, a trigger that can be trusted and careful calibration are needed everywhere.
+
+\begin{analysisbox}{joining a new experiment}
+When you change to another experiment, go through the six questions of \cref{sec:ch14-six} before you open the first ntuple. Then find out which measurements have no second, independent one to check them, which variables the trigger depends on, and which errors the experts worry about. For CMS it is often the jet energy, for LHCb the efficiency of particle identification, for a
+neutrino experiment the nuclear model, for dark matter an unexpected background. The people who run the detector can usually tell you.
+\end{analysisbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item The design follows from the physics question: where the interaction happens, what comes out, how often, and what imitates it.
+  \item In CMS and ATLAS, the choice of the magnet explains most of the other differences.
+  \item LHCb has large numbers of decays and long flight paths, while Belle~II has clean events and a known energy.
+  \item In a neutrino experiment the target is also the detector. Water allows more mass, and argon shows more detail.
+  \item In a dark-matter search, background drives the choice of site, shielding and materials.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:x-sagitta}{Two trackers}
+Both trackers have a radius of about \SI{1.1}{\metre}. (a) Use $p_\mathrm{T}$, $B$ and $L$ to compare the sagitta of a \SI{100}{\GeV} muon in \SI{3.8}{\tesla} and in \SI{2}{\tesla}. (b) ATLAS measures the same muon again in its toroids. Why is this useful even if it is not more precise at this momentum?
+\end{exercise}
+
+\begin{exercise}{ex:x-boost}{Why unequal beams}
+(a) Show that beams of 7.0 and \SI{4.0}{\GeV} have a centre-of-mass energy of about \SI{10.6}{\GeV}. Two $B$ mesons of \SI{5.28}{\GeV} need how much? (b) Find the boost $\beta\gamma=p/E_\mathrm{cm}$ of the system. (c) How far would a $B$ fly in a symmetric collider, where its momentum is about \SI{0.33}{\GeV}?
+\end{exercise}
+
+\begin{exercise}{ex:x-rate}{Event sizes}
+LHCb moves \SI{4}{\tera\byte} per second for 30~million crossings per second. CMS reads \SI{1.6}{\mega\byte} per event at \SI{110}{\kilo\hertz}. Compare event size and total flow. Why could CMS not simply do the same as LHCb?
+\end{exercise}
+
+\begin{exercise}{ex:x-threshold}{Seen by water}
+(a) Derive the threshold momentum for Cherenkov light, $p=m/\sqrt{n^2-1}$, and evaluate it for $e$, $\mu$, $\pi$, $K$ and $p$ in water, $n=1.33$. (b) A $\nu_\mu$ makes a muon of \SI{400}{\MeV}, a proton of \SI{500}{\MeV} and nothing else (momenta). What does each of the two detectors of \cref{fig:ch14-neutrino} see?
+\end{exercise}
+
+\begin{exercise}{ex:x-fiducial}{Counting the centre}
+A cylinder of liquid xenon has a height and a diameter of \SI{1.5}{\metre}. (a) What fraction of its mass remains if you remove the outer \SI{10}{\cm} on all sides? (b) By which factor are gammas of 1 and \SI{2}{\MeV} from the wall reduced at that depth? (c) Larger detectors are better for two reasons. Which?
+\end{exercise}
+
+\begin{exercise}{ex:x-design}{Your own detector}
+You want to measure the decay $K^+\to\pi^+\nu\bar\nu$, one in ten billion kaon decays, with a kaon beam of \SI{75}{\GeV}. The main backgrounds are $K^+\to\mu^+\nu$ and $K^+\to\pi^+\pi^0$. Answer the six questions, and sketch a detector. Then compare with the experiment NA62.
+\end{exercise}

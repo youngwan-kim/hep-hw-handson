@@ -1,0 +1,273 @@
+% !TEX root = ../main.tex
+\chapter{Bench instruments and automation}
+\label{ch:instruments}
+
+A detector bench has a few instruments besides the power supply and the oscilloscope: a multimeter, a meter for very small currents, a capacitance meter, a pulse generator, a counter. Each is made for one kind of measurement, and many wrong bench results come from using an instrument outside the conditions in which its datasheet numbers hold.
+
+This chapter first goes through these instruments, with the settings that matter most for each. It then shows how to drive them from a computer, because any measurement of more than a few points should be a script. Since scripts that set voltages can also damage sensors, they need as much care as setting the voltage by hand. This chapter assumes that you have read \cref{ch:power} on supplies and \cref{ch:pulses} on cables and the oscilloscope.
+
+\begin{stopbox}{scripts that drive high voltage}
+\begin{itemize}[leftmargin=1.2em]
+  \item A script does exactly what you wrote, including the typo that sets \SI{1000}{\volt} instead of \SI{100}{\volt}. Set the voltage and current limits \emph{in the instrument}, from its front panel or its own configuration, before any script runs.
+  \item Test every new script with the detector replaced by a resistor, or with the output off.
+  \item A script that crashes can leave the voltage on. Make it ramp down when it stops, for any reason, and check the instrument after each crash.
+  \item The interlock and the rules of \cref{ch:power} still apply. A computer is not a safety system.
+\end{itemize}
+\end{stopbox}
+
+% =====================================================================
+\section{The multimeter}
+\label{sec:ch19-dmm}
+
+\paragraph{Digits and accuracy.}
+
+A multimeter is described by its number of digits. A ``$4\tfrac12$-digit'' meter counts up to \num{19999}: four full digits and a leading one, the half digit. A $6\tfrac12$-digit meter counts to \num{1999999}. The number of digits only gives the \emph{resolution}, the smallest step that the display can show.
+
+The accuracy is usually worse. The datasheet gives it as two terms, a fraction of the reading plus a fraction of the range~\cite{KeithleyLow}. A typical bench meter quotes, for one year after calibration on its \SI{10}{\volt} range, $\pm(\SI{0.0035}{\percent}\text{ of reading}+\SI{0.0005}{\percent}\text{ of range})$. The second term is the same for every reading in the range, so a small voltage measured on a large range is inaccurate. Choose the smallest range that holds the value, and switch off autoranging in scans: each range change takes time, and on some meters it puts a short spike on the input.
+
+\paragraph{The meter loads the circuit.}
+
+On its voltage ranges, a meter has a high but finite input resistance, typically \SI{10}{\mega\ohm}. It forms a divider with the resistance of the source. This does not matter for a source of a few ohms, but it does for the monitoring output of a high-voltage divider, for a point inside a bias filter, or for the voltage on a floating sensor. A source of \SI{1}{\mega\ohm} read with \SI{10}{\mega\ohm} shows \SI{9}{\percent} too little. Many precise meters can switch their low ranges to more than \SI{10}{\giga\ohm}, which removes the problem for small voltages.
+
+\begin{benchbox}{is the meter part of the measurement?}
+Before you trust a voltage, find out what resistance the point you touch has to ground. If you do not know, measure the voltage twice, once directly and once with a known resistor of similar size in series with the probe. If the reading changes, the meter loads the circuit. The same question applies to the oscilloscope probe of \cref{sec:ch18-probe}. \rot
+\end{benchbox}
+
+\paragraph{Integration time.}
+
+A meter integrates the input for a set time before it gives a reading. Precise meters let you choose this time in units of the period of the mains, the \emph{number of power-line cycles} (NPLC). One cycle lasts \SI{20}{\milli\second} at \SI{50}{\hertz} and \SI{16.7}{\milli\second} at \SI{60}{\hertz}. An integration over a whole number of cycles averages the mains hum to zero, whatever its phase~\cite{KeithleyLow}. Fractions of a cycle are faster but pick up the hum. For slow quantities, such as a leakage current or a temperature, use one or more whole cycles. For fast ones, use a digitizer instead.
+
+% =====================================================================
+\section{Small currents and capacitance}
+\label{sec:ch19-smu}
+
+The leakage current of a silicon sensor is between picoamperes and microamperes. \Cref{sec:ch17-iv} explains how to read an IV curve and the basics of guarding; this section is about the instruments.
+
+A \emph{picoammeter} or \emph{electrometer} measures current down to femtoamperes. A \emph{source-measure unit} (SMU) combines a voltage source with such a meter. It sets a voltage and measures the current at the same time, or the reverse, with a programmable \emph{compliance}: a limit that the other quantity may not exceed. For a test structure or a single sensor up to about \SI{1}{\kilo\volt}, an SMU is the standard tool. Larger systems use the supplies of \cref{ch:power}, with a separate meter for the current.
+
+Measurements of small currents are limited by the following effects~\cite{KeithleyLow}.
+\begin{itemize}
+  \item \textbf{Leakage through insulators.} At \SI{100}{\volt}, an insulation resistance of \SI{e12}{\ohm} passes \SI{100}{\pico\ampere}. Cables, connectors, the sensor holder and dust all count. Guarding (\cref{fig:ch17-guard}) removes the voltage across the insulator, and with it the leakage. Triaxial cables carry the guard to the instrument.
+  \item \textbf{Moving cables.} Friction between the shield and the insulator of a bent cable generates charge, the \emph{triboelectric} effect, of the order of picoamperes. Fix the cables and do not touch them during a measurement. Low-noise cables have a conductive layer that reduces it.
+  \item \textbf{Settling.} After each voltage step, the capacitance of the sensor, cable and filter charges through the resistances in the circuit. The current decays with their product $RC$, and slow polarisation of insulators adds tails of seconds or minutes. Measure the settling once, as the current against time after one step, and choose the waiting time from it.
+  \item \textbf{Light and temperature.} A sensor in room light gives far more current than in the dark, and the dark current doubles every \SI{8}{\celsius} (\cref{sec:ch17-iv}). Close the box and log the temperature.
+\end{itemize}
+
+\begin{example}{how long to wait}
+A sensor is biased through a filter of \SI{10}{\mega\ohm} and \SI{10}{\nano\farad}, a time constant of \SI{0.1}{\second}. A step of \SI{5}{\volt} starts a charging current of $\SI{5}{\volt}/\SI{10}{\mega\ohm}=\SI{0.5}{\micro\ampere}$, far above the leakage of a good sensor. It falls below \SI{1}{\nano\ampere} after $\tau\ln500=6.2\,\tau$, about \SI{0.6}{\second}. Slow components of the sensor itself take longer, so a waiting time of several seconds per point is common. Read the current twice, a few seconds apart. If the two readings differ by more than the noise, you did not wait long enough.
+\end{example}
+
+% =====================================================================
+\paragraph{Capacitance.}
+
+\Cref{sec:ch05-why} showed that the capacitance of a sensor against its bias voltage gives the full-depletion voltage: $1/C^2$ rises linearly and becomes flat when the sensor is depleted. Measuring it needs an \emph{LCR meter}. It applies a small AC voltage, typically some tens of millivolts at 1 to \SI{10}{\kilo\hertz}, and measures the current that results, in amplitude and phase. From these it computes a capacitance and a resistance.
+
+\paragraph{Model and frequency.}
+
+The meter cannot know what is connected to it. It assumes a model, either a capacitance in series with a resistance or a capacitance in parallel with one, and reports the values of that model. A sensor with a leakage current behaves like a capacitor with a large parallel resistance, so the parallel model is the usual choice. Measure one sensor at two frequencies. If the capacitance depends strongly on frequency, the model or the connection is wrong, or the sensor is heavily irradiated, where the simple picture no longer applies.
+
+\paragraph{Bias and protection.}
+
+LCR meters cannot apply hundreds of volts themselves. The bias comes from a separate supply, through a \emph{decoupling box} that adds the DC voltage and keeps it away from the meter with capacitors. Check that the capacitors are rated for the full voltage, and ramp slowly, because a breakdown of the sensor can send the full bias into the meter.
+
+\paragraph{Open and short correction.}
+
+Cables, probe needles and the box add their own capacitance in parallel with the sensor. With a small test diode it is comparable to the sensor itself. LCR meters therefore have an \emph{open correction}: measure once with everything connected except the sensor, lift the needle, and the meter subtracts this value. A \emph{short correction} removes the series resistance of the leads in the same way.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/cv_curve}
+  \caption{A CV measurement of a diode of \SI{25}{\mm\squared} and \SI{300}{\micro\metre} with \SI{3}{\pico\farad} of stray capacitance. Left: the stray capacitance raises the measured curve. Right: without the open correction, $1/C^2$ is no longer a straight line, and two straight lines fitted to it give the wrong kink. Made with \toy{cv\_curve.py}.}
+  \label{fig:ch19-cv}
+\end{figure}
+
+\Cref{fig:ch19-cv} shows the error made without the open correction. The diode has \SI{8.8}{\pico\farad} when depleted, and the cables add \SI{3}{\pico\farad}. The kink moves from \SI{74}{\volt} to \SI{69}{\volt}, and the thickness calculated from the plateau, $\epsilon A/C$, comes out as \SI{224}{\micro\metre} instead of \SI{300}{\micro\metre}. With the correction, both are right. Repeat the open correction whenever you change the cables or the probe station.
+
+% =====================================================================
+\section{Pulse generators and counters}
+\label{sec:ch19-gen}
+
+A \emph{pulse generator} or \emph{function generator} produces a known signal at a known time. It takes the place of the particle when you test an amplifier, a shaper, a threshold or the timing.
+
+\paragraph{Charge injection.} A voltage step $\Delta V$ on a small capacitor $C_\mathrm{inj}$ in front of an amplifier injects the charge $Q=C_\mathrm{inj}\Delta V$, as on the chips of \cref{fig:ch21-inject}. On a discrete amplifier board, an external test input does the same. A step of \SI{10}{\milli\volt} on \SI{1}{\pico\farad} injects \SI{10}{\femto\coulomb}, or \num{62000} electrons. A minimum-ionising particle in \SI{300}{\micro\metre} of silicon gives about \num{23000}. Use a fast step with a slow decay, a \emph{tail pulse}, so that the amplifier sees only the step.
+
+\paragraph{Termination.} A generator assumes a load of \SI{50}{\ohm} and shows the amplitude it would give there. Into a high-impedance input, the reflection doubles the voltage (\cref{sec:ch18-cable}). Many generators have a setting for the load: set it to the real one, or terminate the input with \SI{50}{\ohm}. Check the amplitude with the oscilloscope at the point of injection, terminated in the same way.
+
+\paragraph{Small amplitudes.} A generator is noisy and imprecise near the bottom of its range. For a few millivolts, set a larger amplitude and add a fixed attenuator. One of \SI{20}{\decibel} divides the voltage by ten.
+
+\paragraph{Trigger output.} Each generator has a second output that marks the time of the pulse. Use it to trigger the oscilloscope or the DAQ. The time between it and the signal is fixed, so it is also a reference for timing tests.
+
+% =====================================================================
+\paragraph{Counting.}
+
+A \emph{counter}, or a \emph{scaler} in a NIM crate, counts logic pulses during a set gate time. It is the simplest way to measure a rate: the singles of a scintillator, the dark-count rate of a SiPM against threshold, a coincidence rate. Its statistical error is $\sqrt N$, so the gate time follows from the precision you need. A rate of \SI{100}{\hertz} known to \SI{1}{\percent} needs \num{10000} counts, or \SI{100}{\second}.
+
+The counter counts every pulse above its own input threshold, which is not the threshold of your discriminator, so feed it with logic signals and not with analogue pulses. At high rate it loses pulses that come within its dead time, as in \cref{ch:trigger}.
+
+% =====================================================================
+\section{Driving instruments from a computer}
+\label{sec:ch19-auto}
+
+An IV curve of 40 points with a waiting time of five seconds takes several minutes, and you want to repeat it for many sensors, at several temperatures. By hand you will skip points and make typing errors, while a script takes every point in the same way and records it.
+
+\paragraph{How instruments talk.}
+
+Laboratory instruments are connected by GPIB (IEEE 488), the oldest link and still common, by USB, by Ethernet, often under the name LXI, or by a serial line (RS-232). A library called VISA hides the differences, so that a program addresses each instrument by a resource name such as \textit{GPIB0::24::INSTR} or \textit{TCPIP::192.168.1.20::INSTR}. In Python, the package \textit{pyvisa} provides it~\cite{pyvisa}.
+
+Most instruments understand a common language of text commands, SCPI (Standard Commands for Programmable Instruments)~\cite{SCPI}. A few commands are the same on every instrument: \textit{*IDN?} asks for the name, \textit{*RST} resets the settings, \textit{*OPC?} waits until the last command is finished. Commands that end in a question mark return an answer. Everything else is specific to the instrument, so the manual is the reference. The following lines read the name of an SMU, set it up to source voltage with a current limit, and read one point. The commands are those of one common family of SMUs~\cite{Keithley2400}.
+
+\begin{code}
+import pyvisa
+rm = pyvisa.ResourceManager()
+smu = rm.open_resource("GPIB0::24::INSTR")
+print(smu.query("*IDN?"))           # which instrument is this?
+smu.write("*RST")
+smu.write(":SOUR:FUNC VOLT")        # source a voltage
+smu.write(":SENS:CURR:PROT 1E-6")   # compliance: at most 1 uA
+smu.write(":SOUR:VOLT 0")
+smu.write(":OUTP ON")
+volts, amps = [float(x) for x in smu.query(":READ?").split(",")[:2]]
+# read_current(smu) below does the last line and returns amps
+\end{code}
+
+\subsection{A scan that fails safely}
+
+The structure of a safe scan is the same for every instrument (\cref{fig:ch19-scan}). It moves in small steps, checks the current after each one, and ramps down at the end whatever happens.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.86\textwidth}{!}{\input{figures/tikz/ch19-scan}}
+  \caption{The loop of a voltage scan. Every way out, including an error or an interrupt, leads through the slow ramp down. The hard limit in the instrument protects the sensor if the script itself fails.}
+  \label{fig:ch19-scan}
+\end{figure}
+
+\begin{code}
+import time
+
+def ramp(smu, target, step=5.0, wait=1.0, soft_limit=None):
+    v = float(smu.query(":SOUR:VOLT?"))
+    while abs(target - v) > 1e-3:
+        v += max(-step, min(step, target - v))
+        smu.write(f":SOUR:VOLT {v:.3f}")
+        time.sleep(wait)
+        i = read_current(smu)
+        if soft_limit and abs(i) > soft_limit:
+            raise RuntimeError(f"{i:.3g} A at {v:.1f} V")
+
+try:
+    for v in voltages:
+        ramp(smu, v, soft_limit=0.8e-6)
+        time.sleep(settle)
+        log.write(f"{time.time():.1f},{v:.2f},{read_current(smu):.4e}\n")
+        log.flush()                  # the data survive a crash
+finally:
+    ramp(smu, 0.0)                   # runs after an error or Ctrl-C, too
+    smu.write(":OUTP OFF")
+\end{code}
+
+The most important part is the \textit{finally} block, which runs when the scan ends normally, when the code raises an error, and when you interrupt it with Ctrl-C. The soft limit in the script stops the scan cleanly at \SI{80}{\percent} of the hard limit, while the hard limit in the instrument, the compliance, holds even if the computer freezes.
+
+\subsection{Recording what you did}
+
+A scan file is of little use later if you do not know the settings (\cref{sec:ch25-repro}). Keep the following with it.
+\begin{itemize}
+  \item \textbf{A header} with the date, the sensor, the instrument names from \textit{*IDN?}, the limits, the waiting time, the temperature at the start, and the version of the script.
+  \item \textbf{One line per point}, written and flushed at once, with a time stamp, so that a scan that stops early keeps the points it has taken.
+  \item \textbf{Settings in a configuration file}, not in the code. The configuration files belong under version control with the scripts, so that a scan can be repeated exactly a year later.
+  \item \textbf{A note in the logbook} with the file name. Say why you took the scan and what you saw, which the script cannot record (\cref{sec:ch15-log}).
+\end{itemize}
+
+\begin{procedure}{automating a measurement for the first time}
+\begin{steps}
+  \item \textbf{Set the hard limits} on the instrument itself: voltage and current.
+  \item \textbf{Talk to it.} Send \textit{*IDN?} and read the answer.
+        \otherwise{check the address, the cable, and whether another program holds the connection.}
+  \item \textbf{Replace the detector by a resistor}, for example \SI{100}{\mega\ohm}, or leave the output off.
+  \item \textbf{Run the scan} and compare the logged values with Ohm's law and with the front panel.
+        \expectnote{$I=V/R$ at every point.}
+  \item \textbf{Test the way out:} interrupt the script in the middle, and set the soft limit below the expected current once.
+        \expectnote{a slow ramp to zero in both cases, and a file that ends cleanly.}
+  \item \textbf{Connect the detector} and run a short scan to a low voltage first.
+  \item \textbf{Stay with the first full scan.} Watch the current and be ready to stop it by hand.
+\end{steps}
+\end{procedure}
+
+\begin{benchbox}{one owner per instrument}
+Two programs that talk to the same instrument at the same time produce nonsense: one reads the answer to the other's question. This typically happens when a slow-control system polls the supply every second while your scan is running. Decide which program owns each instrument, and let the others ask it. \rot
+\end{benchbox}
+
+\begin{analysisbox}{the detector control system}
+The control system of a large experiment does the same as this script on a larger scale. It ramps thousands of channels in steps, checks currents against limits, logs everything with time stamps, and goes to a safe state when something fails. The values it writes become the conditions data of \cref{ch:operation}. When a run is marked bad because ``HV not at nominal'', the mark comes from a check like the soft limit above.
+\end{analysisbox}
+
+% =====================================================================
+\section{Checking the instruments}
+
+\begin{itemize}
+  \item \textbf{Warm up.} Precise meters reach their specification only after warming up, typically for an hour. Switch them on well before the measurement.
+  \item \textbf{Calibration.} The accuracy in the datasheet holds for a limited time after calibration, usually one year. Check the sticker. For a relative measurement this matters less than for an absolute one.
+  \item \textbf{Zero and offset.} Measure the offset with the input open, or with the detector disconnected, as part of every session.
+  \item \textbf{A known reference.} Keep a precise resistor and a known capacitor in a drawer, and measure them now and then. It takes a minute and finds broken cables, wrong ranges and failing instruments.
+\end{itemize}
+
+% =====================================================================
+\section{When something goes wrong}
+
+Check the instrument before you blame the device under test. \Cref{tab:ch19-trouble} lists common faults.
+
+\begin{table}[H]
+  \centering
+  \caption{Problems with bench instruments.}
+  \label{tab:ch19-trouble}
+  \begin{troubletable}
+    Voltage reads too low at a high-resistance point & The meter loads the circuit & Switch to high input impedance; repeat with a series resistor \\\addlinespace
+    Current jumps when someone walks by & Moving cables, or pickup on an unguarded input & Fix the cables; close the box; use triaxial cable \\\addlinespace
+    Current falls for minutes after each step & Charging and slow polarisation & Plot current against time; wait longer \\\addlinespace
+    Readings scatter at \SI{50}{\hertz} & Integration time is a fraction of a power-line cycle & Use one or more whole cycles \\\addlinespace
+    Capacitance too high, kink moved & No open correction & Repeat the correction with the same cables \\\addlinespace
+    Capacitance changes with frequency & Wrong model, poor contact & Compare the series and parallel model; check the needle \\\addlinespace
+    Injected charge twice the expected value & Generator set for \SI{50}{\ohm}, input is high impedance & Measure the amplitude at the input with the scope \\\addlinespace
+    Script reads nonsense & Two programs talk to the instrument & Find the other program; one owner per instrument \\\addlinespace
+    Voltage still on after a crash & No ramp down at exit & Add \textit{try}/\textit{finally}; check the panel after each crash \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item The number of digits says nothing about accuracy. Use the smallest range that holds the value.
+  \item A meter with \SI{10}{\mega\ohm} input changes the voltage it measures at high-resistance points.
+  \item For small currents, use guarding, fix the cables, close the box and wait. Measure the settling once.
+  \item A CV curve needs an open correction with the same cables, or both kink and thickness are wrong.
+  \item A generator shows the amplitude for \SI{50}{\ohm}. Check what really arrives.
+  \item Hard limits belong in the instrument. A script ramps down in a \textit{finally} block and flushes its data after each point.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:i-load}{Monitoring a divider}
+A high-voltage supply has a monitor output, a divider with an output resistance of \SI{5}{\mega\ohm}. (a) What fraction of the true voltage does a meter with \SI{10}{\mega\ohm} input show? (b) And with \SI{10}{\giga\ohm}? (c) How could you find the output resistance if the manual does not give it?
+\end{exercise}
+
+\begin{exercise}{ex:i-acc}{The right range}
+A meter has an accuracy of $\pm\SI{0.0035}{\percent}$ of the reading plus \SI{0.0005}{\percent} of the range on both its \SI{10}{\volt} and \SI{100}{\volt} ranges. Find the uncertainty of a reading of \SI{5}{\volt} on each range. Which term dominates on the larger range?
+\end{exercise}
+
+\begin{exercise}{ex:i-scan}{How long is a scan}
+An IV scan goes from 0 to \SI{400}{\volt} in steps of \SI{10}{\volt}. At each point the script waits \SI{5}{\second} and then takes ten readings at 10 NPLC, at \SI{50}{\hertz}. (a) How long does the scan take, ignoring the ramp itself? (b) What changes at \SI{60}{\hertz}? (c) Why is 10 NPLC chosen and not 9.5?
+\end{exercise}
+
+\begin{exercise}{ex:i-inj}{Injecting a MIP}
+An amplifier board has a test input with an injection capacitor of \SI{1}{\pico\farad}. (a) Which step amplitude injects the charge of a MIP in \SI{300}{\micro\metre} of silicon, \num{23000} electrons? (b) The generator cannot go below \SI{20}{\milli\volt}. Which attenuator do you need? (c) The test input is not terminated, and the generator is set for a \SI{50}{\ohm} load. Which charge is injected? (d) The capacitor has a tolerance of \SI{10}{\percent}. How would you calibrate it?
+\end{exercise}
+
+\begin{exercise}{ex:i-safe}{Review a script}
+A colleague's scan script sets each new voltage in a single jump, without steps, writes all data to the file at the end, and sets the compliance in the code to \SI{10}{\micro\ampere}. List three ways in which it can lose data or damage a sensor, and the change that fixes each.
+\end{exercise}
+
+\begin{exercise}{ex:i-cv}{Stray capacitance (toy)}
+Run \toy{cv\_curve.py} for a diode of \SI{100}{\mm\squared} with \SI{3}{\pico\farad} stray capacitance, and for the original diode of \SI{25}{\mm\squared} with only \SI{1}{\pico\farad}. In each case, how wrong are the kink and the thickness without the open correction? Which matters more, a large diode or short cables?
+\end{exercise}

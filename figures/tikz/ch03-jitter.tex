@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \begin{scope}
+    \draw[-{Stealth}] (0,0)--(5.2,0) node[note,below left]{time}; \draw[-{Stealth}] (0,0)--(0,3);
+    \fill[bkblue!15] (0.5,0.15)--(2.3,2.6)--(2.9,2.6)--(1.1,0.15)--cycle;
+    \draw[bkblue,line width=1.2pt] (0.2,0.15)--(0.8,0.15)--(2.6,2.6);
+    \draw[dashed] (0,1.4)--(4.8,1.4) node[note,above left]{threshold};
+    \draw[bkred,line width=1pt,{Stealth[length=4pt]}-{Stealth[length=4pt]}] (1.42,0.75)--(2.02,0.75) ; \node[note,anchor=west] at (2.1,0.75) {$\sigma_t=\sigma_n\big/\frac{\mathrm{d}S}{\mathrm{d}t}$};
+    \node[note] at (2.5,-0.75) {jitter: noise moves the crossing};
+  \end{scope}
+  \begin{scope}[xshift=6.6cm]
+    \draw[-{Stealth}] (0,0)--(5.2,0) node[note,below left]{time}; \draw[-{Stealth}] (0,0)--(0,3);
+    \draw[bkblue,line width=1.2pt] (0.4,0) ..controls (1.0,0.2) and (1.3,2.7)..(1.9,2.7)..controls (2.6,2.7) and (3.0,0.4)..(4.2,0.1);
+    \draw[bkorange,line width=1.2pt] (0.4,0) ..controls (1.0,0.1) and (1.3,1.35)..(1.9,1.35)..controls (2.6,1.35) and (3.0,0.2)..(4.2,0.05);
+    \draw[dashed] (0,0.9)--(4.8,0.9) node[note,above left]{threshold};
+    \draw[bkred,line width=0.8pt] (1.03,0.9)--(1.03,-0.12) (1.33,0.9)--(1.33,-0.12); \node[note,anchor=west] at (1.45,0.3) {$\Delta t$};
+    \node[note] at (2.5,-0.75) {time walk: small pulses cross later};
+  \end{scope}
+\end{tikzpicture}

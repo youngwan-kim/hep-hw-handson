@@ -1,0 +1,37 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# LaTeX build files
+*.aux
+*.log
+*.bbl
+*.bbl-SAVE-ERROR
+*.bcf
+*.bcf-SAVE-ERROR
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.lot
+*.out
+*.run.xml
+*.synctex.gz
+*.synctex(busy)
+*.toc
+
+# Built PDFs: the book, covers, plots and logo all come from `make`.
+# To commit a PDF that has no source here, add an exception: !path/to/file.pdf
+*.pdf
+figures/generated/
+
+# macOS and editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# Claude Code personal settings
+.claude/settings.local.json

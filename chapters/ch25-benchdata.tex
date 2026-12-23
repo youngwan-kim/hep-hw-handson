@@ -1,0 +1,347 @@
+% !TEX root = ../main.tex
+\chapter{From bench data to a result}
+\label{ch:benchdata}
+
+At the end of a day at the bench you have files: waveforms from a digitizer, histograms from a readout, a table of currents. To answer the question you started with (\cref{sec:ch15-datasheet}), you need a number with an error. This chapter shows how to get from the files to that number.
+
+You already know most of the tools, since fits, likelihoods, efficiencies and systematic uncertainties are the daily work of an analysis. With bench data, however, the samples are often small, so the statistical shortcuts that work with millions of events can fail. You must turn raw waveforms into numbers yourself, and each choice there affects the result. The temperature, cables and settings also change from day to day, and there is no calibration chain or conditions database unless you make one.
+
+The chapter starts with single waveforms, goes on to spectra and efficiencies, and ends with systematic errors and the way to keep the whole analysis reproducible. The toys behind the figures use the same simulated detectors as earlier chapters, so you can rerun every number.
+
+\begin{stopbox}{raw data are read-only}
+\begin{itemize}[leftmargin=1.2em]
+  \item Never edit, overwrite or ``clean'' a raw data file. Write every processed result to a new file.
+  \item Make a raw file read-only as soon as it is closed, and copy it to a second place the same day.
+  \item A setting changed in the analysis can be undone, but if a raw file is overwritten, the measurement has to be repeated, if the sensor still exists.
+\end{itemize}
+\end{stopbox}
+
+% =====================================================================
+\section{From waveform to numbers}
+\label{sec:ch25-wave}
+
+A digitizer or oscilloscope records each pulse as a list of samples, for example one every \SI{0.2}{\ns}. Most analyses reduce each waveform to a few numbers: the baseline, the noise, the height, the charge and the time. These \emph{features} are then used as a tree of events, just like an ntuple.
+
+\begin{benchbox}{look before you compute}
+Before writing any code, plot a hundred raw waveforms on top of each other. Many oscilloscopes do the same with their \emph{persistence} display. You will see the baseline, the noise, pulses that are clipped at the top of the range, pulses that arrive too early or too late for the window, double pulses, and ringing after the pulse. Decide how the code should treat each of these. \rot
+\end{benchbox}
+
+\paragraph{Baseline and noise.}
+
+The baseline is the level without signal. It is rarely zero, because amplifiers have offsets that drift with temperature. Estimate it for each waveform from the samples \emph{before} the pulse. Their mean is the baseline, and their standard deviation is a measure of the noise. In the toy of \cref{fig:ch25-wave}, forty samples give the baseline of a \SI{2}{\milli\volt} noise to within \SI{0.3}{\milli\volt}.
+
+Leave a gap between the end of the baseline window and the earliest possible pulse. If a pulse comes early, it lifts the baseline, and its height is then underestimated. Also check that the baseline is the same in all events. A baseline that is lower after large pulses shows that the amplifier has an undershoot, or that the next pulse came before the last one had decayed (pile-up, \cref{ch:trigger}).
+
+\paragraph{Height or charge.}
+
+The \emph{height} is the largest sample after subtracting the baseline. It is simple, but the largest of several noisy samples is biased upwards, by about one noise sigma when the top of the pulse is flat over several samples. For small pulses this matters.
+
+The \emph{charge} is the sum of the samples in a window, multiplied by the sample spacing. It uses more of the signal, but it also collects more noise. The noise of the samples adds in quadrature and grows with the window length $L$ as $\sqrt L$. The error of the baseline is the same for each sample in the window, so it adds linearly and grows as $L$. A window that is too long can therefore be as bad as one that cuts into the pulse.
+
+\begin{example}{choosing the integration window}
+In the toy, pulses of \SI{20}{\milli\volt} with a peaking time of \SI{2}{\ns} are integrated in windows that start \SI{0.5}{\ns} before the pulse. The relative spread of the charge is \SI{12}{\percent} for a window of \SI{2}{\ns}, \SI{3.9}{\percent} for \SI{5}{\ns}, \SI{5.8}{\percent} for \SI{10}{\ns} and \SI{10}{\percent} for \SI{20}{\ns}. The \SI{5}{\ns} window misses a fifth of the charge, since the pulse integral is \SI{3.70}{\ns} times the height and this window collects \SI{2.97}{\ns}. This does no harm, because the missing fraction is the same for every pulse of this shape and is absorbed in the calibration. Only the spread affects the resolution.
+
+With a longer window the baseline error dominates. Forty samples with \SI{2}{\milli\volt} noise give a baseline error of \SI{0.32}{\milli\volt}. Over \SI{20}{\ns} this becomes \SI{6.3}{\milli\volt\ns}, against a signal of \SI{74}{\milli\volt\ns}. A longer baseline window would help, if the data have one.
+\end{example}
+
+The best window depends on the pulse shape and the noise, so scan it. Plot the resolution of a known peak, for example a source line, against the window length, and choose the minimum. Note the choice in the logbook, with the reason.
+
+\subsection{Time}
+
+The usual ways to take a time from a sampled pulse correspond to the hardware methods of \cref{sec:ch03-time}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/waveform_timing}
+  \caption{Left: two pulses with the same start but different heights, sampled every \SI{0.2}{\ns} (points, every second sample shown) with \SI{2}{\milli\volt} noise. A fixed threshold (circles) is crossed later by the small pulse. Half of each height (squares) is crossed at the same time by both. Right: the measured time of \num{20000} simulated pulses against their height. Made with \toy{waveform\_timing.py}.}
+  \label{fig:ch25-wave}
+\end{figure}
+
+\paragraph{Leading edge.} The time is where the pulse first crosses a fixed threshold. Find the first sample above the threshold and interpolate linearly to the sample before it. Small pulses cross later, the time walk of \cref{sec:ch03-time}. In \cref{fig:ch25-wave} a threshold of \SI{10}{\milli\volt} is crossed \SI{0.74}{\ns} after the start by a \SI{20}{\milli\volt} pulse and \SI{0.17}{\ns} after it by a \SI{200}{\milli\volt} pulse.
+
+\paragraph{Constant fraction.} The time is where the pulse crosses a fixed \emph{fraction} of its own height, often \SI{50}{\percent} or less. If all pulses have the same shape, this time does not depend on the height. In hardware, a constant-fraction discriminator (CFD) does this with a delay and an inverted copy of the pulse~\cite{Spieler}. In software you find the height first and then the crossing.
+
+\paragraph{Walk correction.} The leading-edge time can be corrected afterwards. Plot the time against the height, fit a smooth curve through it, and subtract the curve. Any smooth function works, and a low polynomial in $1/\sqrt{A}$ is a common choice.
+
+In the toy the three methods give the following spread of times over all pulses:
+\begin{center}
+\small
+\begin{tabular}{@{}lc@{}}
+  \toprule
+  Method & Spread \\
+  \midrule
+  Leading edge, \SI{10}{\milli\volt} & \SI{170}{\pico\second} \\
+  Leading edge, walk corrected & \SI{50}{\pico\second} \\
+  Constant fraction, \SI{50}{\percent} & \SI{53}{\pico\second} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+After the correction only the jitter is left. It comes from the noise, and \cref{eq:ch03-jitter} predicts it: at a height of \SI{100}{\milli\volt} the slope at half height gives $\sigma_n/(\dd S/\dd t)=\SI{25}{\pico\second}$, and the toy finds \SI{23}{\pico\second}. At \SI{20}{\milli\volt}, both are four to five times worse. The total of \SI{50}{\pico\second} is dominated by the smallest pulses.
+
+The toy does slightly better than the formula because linear interpolation averages over two samples whose noise is independent. Real noise is limited in bandwidth, so neighbouring samples are correlated, and you should not count on this gain.
+
+\paragraph{Sampling rate.} The interpolation needs a few samples on the rising edge. With fewer, the interpolated time depends on where the samples happen to fall relative to the pulse, and that adds a pattern with the period of the sampling. Aim for at least three samples on the edge between \SI{10}{} and \SI{90}{\percent} of the height. \rot\ \Cref{ch:pulses} explains what bandwidth the front end needs to preserve the edge.
+
+\begin{procedure}{from raw waveforms to a table of features}
+\begin{steps}
+  \item \textbf{Plot a hundred waveforms} on top of each other, and some single ones.
+        \expectnote{a flat baseline, pulses at a fixed position, none clipped.}
+        \otherwise{change the digitizer range or the trigger delay first. Code cannot recover a clipped pulse.}
+  \item \textbf{Define the windows} from the plot: baseline window, signal window, and a gap between them.
+  \item \textbf{Compute baseline and noise} for each event, and plot both against the event number.
+        \expectnote{constant within the noise.}
+        \otherwise{a step or drift points to temperature, a changing rate or pile-up.}
+  \item \textbf{Compute height, charge and time,} and write them, with the run number and event number, to a new file.
+  \item \textbf{Check with a random trigger} or with events without a pulse.
+        \expectnote{height and charge centred on zero, width equal to the noise.}
+        \otherwise{the baseline is biased.}
+  \item \textbf{Scan the one free choice} that matters most, such as the window length or the CFD fraction, on a known signal. Keep the best and record why.
+  \item \textbf{Freeze the code} and note its version in the logbook before you process the real measurement.
+\end{steps}
+\end{procedure}
+
+% =====================================================================
+\section{Fitting spectra}
+\label{sec:ch25-fit}
+
+Most bench measurements end in a histogram with a peak: an X-ray line, the fingers of a SiPM, the signal of a minimum-ionising particle. The number you want is a parameter of a fit to it.
+
+\paragraph{Using a likelihood.}
+
+In an analysis with large samples, a least-squares fit to a histogram works well. At the bench, many bins have only a few entries, and least squares can then give biased results. Each bin contains a Poisson number $n_i$ around the model $\mu_i$. A $\chi^2$ needs an error for each bin. If you take $\sqrt{n_i}$ (Neyman's $\chi^2$), bins that fluctuated low get too much weight, and the fit is pulled down. If you take $\sqrt{\mu_i}$ (Pearson's $\chi^2$), the fit is pulled up. The binned Poisson likelihood,
+\begin{equation}
+  -\ln\mathcal{L}=\sum_i\left(\mu_i-n_i\ln\mu_i\right)+\text{const},
+  \label{eq:ch25-poisson}
+\end{equation}
+has neither problem, and its minimum can still be turned into a goodness of fit~\cite{BakerCousins,PDG2024}.
+
+\begin{example}{how large is the bias?}
+A Gaussian peak of 300 events is spread over 30 bins between $\pm3\sigma$, and its normalisation, mean and width are fitted, 3000 times. On average, Neyman's $\chi^2$ finds 277 events (\SI{-7.6}{\percent}), Pearson's $\chi^2$ finds 313 (\SI{+4.4}{\percent}), and the likelihood finds 300.2. The statistical error on the number is $\sqrt{300}=17$, so the bias of Neyman's $\chi^2$, 23 events, is larger than the error, and averaging many runs does not remove it.
+\end{example}
+
+Fit counts with a Poisson likelihood. Most fitting tools offer it as an option, often called a ``likelihood fit'' of a histogram. Least squares is suitable when each point has a known Gaussian error, as for a straight line through measured currents.
+
+\paragraph{An X-ray line.}
+
+The $^{55}$Fe spectrum of \cref{fig:ch24-fe} is fitted with two Gaussians and a smooth background. Fix as many parameters as physics allows. The escape peak is at $\SI{5.9}{\keV}-\SI{3.0}{\keV}$, so do not let its position float freely. Fit the main peak position and let the escape peak follow it. The ratio of the fitted positions should be 0.49. If the escape peak sits too high, the scale has an offset: a baseline error or a threshold that cuts the low edge. The width of the main peak, divided by its position, is the energy resolution, which tests the gas and the uniformity of the gain.
+
+\paragraph{SiPM fingers.} The spectrum of \cref{fig:ch06-spectrum} has one peak for each number of fired cells. Fit all of them together, with a model in which the $k$-th peak sits at $q_0+kG$ and has a width of $\sqrt{\sigma_0^2+k\sigma_1^2}$. Here $q_0$ is the pedestal, $G$ the gain, $\sigma_0$ the electronic noise and $\sigma_1$ the spread of the gain between cells. The height of each peak is free.
+
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/spectrum_fit}
+  \caption{Left: the charge spectrum of a SiPM under faint light flashes, fitted with one Gaussian per number of fired cells. Right: the charge of minimum-ionising particles in \SI{300}{\micro\metre} of silicon with \num{1500} electrons of noise, fitted with a Landau distribution convolved with a Gaussian above \num{12000} electrons. Both are binned Poisson likelihood fits. Made with \toy{spectrum\_fit.py}.}
+  \label{fig:ch25-fits}
+\end{figure}
+
+The left side of \cref{fig:ch25-fits} shows such a fit with 14 parameters. It finds the gain to within \num{0.01} of its true value of 40 counts per cell. The fit also allows some checks.
+\begin{itemize}
+  \item \textbf{Linearity.} Fit each peak alone and plot its position against $k$. The points must lie on a straight line. A curve means that the amplifier or the ADC is not linear, or that large pulses saturate (\cref{fig:ch06-saturation}).
+  \item \textbf{Light level and crosstalk.} The fraction of flashes in the zero peak gives the mean photon number $\mu=-\ln P_0$, as in \cref{ch:scint}. The fit gives $\mu=2.51$ for a true value of 2.5. The mean number of fired cells is 2.94. Dividing the mean charge by the gain would therefore overestimate the light by \SI{18}{\percent}. The ratio of the two gives the crosstalk: $1-2.51/2.94=0.15$.
+\end{itemize}
+The gain from the fit is the distance between the peaks, so it does not depend on the pedestal. The breakdown voltage follows from gains at several voltages, as in the bench guide of \cref{ch:guides}.
+
+\paragraph{The signal of a MIP.}
+
+The energy loss in a thin layer follows the Landau-like distribution of \cref{fig:ch02-landau}, and the detector adds Gaussian noise. The usual model is a Landau distribution convolved with a Gaussian, often called ``langaus''. Its parameters are the most probable value (MPV), the Landau width and the Gaussian width.
+
+\begin{itemize}
+  \item \textbf{Fit range.} Start the fit above the noise, where the spectrum has fallen to a small fraction of the peak, and run it far into the tail. Show the cut in the plot, as on the right of \cref{fig:ch25-fits}.
+  \item \textbf{Which number to quote.} Do not quote the mean: in the toy it is \num{42000} electrons, against a peak at \num{24000}, and it changes from run to run with the few largest $\delta$ rays. The MPV parameter of the fit is much more stable. A truncated mean, here of the lowest \SI{80}{\percent} of events, is a robust alternative without a fit.
+  \item \textbf{The fitted MPV is not the peak of the histogram.} The convolution with noise shifts the visible peak. In the toy the fit gives an MPV of \num{23740} electrons, the peak of the measured histogram is at \num{24090}, and the true most probable loss is \num{23280}. The last difference, \SI{2}{\percent}, arises because the energy loss in \SI{300}{\micro\metre} is not exactly a Landau distribution~\cite{Bichsel1988}.
+\end{itemize}
+Because of the last point, compare only MPVs from the \emph{same} model, fitted the same way. For an absolute charge calibration, use a line source instead.
+
+\paragraph{Checking the fit.}
+
+A fit always returns numbers, even when the model is wrong, so check it.
+\begin{enumerate}
+  \item \textbf{Look at the residuals}, data minus model divided by $\sqrt{\mu_i}$, bin by bin. They should scatter around zero without a pattern. A wave in the residuals means that the model has the wrong shape.
+  \item \textbf{Use the likelihood ratio} to the best possible model, $2\sum_i[\mu_i-n_i+n_i\ln(n_i/\mu_i)]$, as the goodness of fit. It behaves like a $\chi^2$ with the number of bins minus the number of parameters as degrees of freedom~\cite{BakerCousins}.
+  \item \textbf{Move the fit range and the binning} by a reasonable amount. If the result moves by more than its error, the model does not describe the data, and the movement is a systematic uncertainty.
+\end{enumerate}
+
+% =====================================================================
+\section{Errors of an efficiency}
+\label{sec:ch25-eff}
+
+\Cref{sec:ch24-eff} measured an efficiency as $k/n$ with the simple error $\sqrt{\varepsilon(1-\varepsilon)/n}$, and noted that it fails near \SI{100}{\percent}. At the bench, efficiencies are often this high, so the error needs a closer look.
+
+A \SI{68}{\percent} interval should contain the true value in \SI{68}{\percent} of repeated measurements. This fraction is called the \emph{coverage}. It can be computed exactly for a binomial measurement, since every possible outcome $k$ and its probability are known.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/efficiency_errors}
+  \caption{Left: how often the \SI{68}{\percent} interval contains the true efficiency, for $n=50$ trials. The simple formula fails near \SI{100}{\percent}. Right: 25 simulated measurements of a true efficiency of \SI{97}{\percent} (dotted) with 50 trials each. Made with \toy{efficiency\_errors.py}.}
+  \label{fig:ch25-eff}
+\end{figure}
+
+\Cref{fig:ch25-eff} compares three intervals for $n=50$.
+\begin{itemize}
+  \item The \textbf{simple formula} covers far too rarely above \SI{90}{\percent}. Five of the 25 simulated measurements on the right show 50 hits in 50 trials, with an error bar of zero. Averaged over true efficiencies between 0.90 and 0.999, its coverage is \SI{59}{\percent}, and it falls to a few per cent close to 1.
+  \item The \textbf{Wilson} interval~\cite{Wilson1927} is a small correction of the formula. It covers \SI{70}{\percent} on average in the same range, but sometimes much less.
+  \item The \textbf{Clopper--Pearson} interval~\cite{ClopperPearson} is built so that the coverage is never below the nominal value. It covers \SI{84}{\percent} on average: it is conservative, and its bars are wider. It is the default of ROOT's \textit{TEfficiency}~\cite{ROOTTEff}.
+\end{itemize}
+For 48 hits in 50 trials, the simple formula gives $0.960\pm0.028$, Clopper--Pearson the interval 0.910 to 0.986. For 50 in 50, Clopper--Pearson gives 0.964 to 1 at \SI{68}{\percent}, and the rule of three of \cref{sec:ch24-eff} gives the \SI{95}{\percent} lower limit $1-3/n=0.94$. A review of the choices is given in ref.~\cite{BrownCai}.
+
+\textbf{Use Clopper--Pearson for single numbers near 0 or 1, and say so.} For curves of many points, such as an efficiency against voltage or threshold, fit the function to the counts and not to points with error bars. In a binomial likelihood, each point contributes $k_i\ln\varepsilon(x_i)+(n_i-k_i)\ln[1-\varepsilon(x_i)]$. Points with 100 of 100 then get the correct weight.
+
+% =====================================================================
+\section{Systematic errors at the bench}
+\label{sec:ch25-syst}
+
+Statistical errors at the bench are often tiny. A gain from a fit to \num{100000} flashes is known to a part in a thousand. Other uncertainties are usually much larger, and you see them only if you repeat the measurement in a different way.
+
+\paragraph{Repeating the measurement.}
+
+What you learn depends on how you repeat it.
+\begin{enumerate}
+  \item \textbf{Repeat without touching anything.} The spread should agree with the statistical error. If it is larger, something drifts during the measurement.
+  \item \textbf{Repeat after taking the setup apart} and putting it back: reconnect cables, remove and replace the sensor, reposition the source. The extra spread is the uncertainty of the setup.
+  \item \textbf{Repeat on another day}, at another temperature, if possible by another person. The spread now includes everything you did not control.
+\end{enumerate}
+The spread of the third kind is the realistic error of a single measurement, and it is usually much larger than the first.
+
+\begin{example}{a gain that changes with the weather}
+A SiPM is measured on three days at the same voltage. The gains are 40.00, 39.45 and 40.30 counts per cell, each with a statistical error of 0.02. They differ by up to 40 times the statistical error.
+
+The logbook gives the temperatures: 21.0, 22.9 and \SI{20.2}{\celsius}. The breakdown voltage rises by \SI{21.5}{\milli\volt\per\celsius} (\cref{sec:ch17-op}), and the overvoltage is \SI{3}{\volt}, so a warming of \SI{1.9}{\celsius} lowers the gain by $1.9\times0.0215/3=\SI{1.4}{\percent}$. Corrected to \SI{21}{\celsius}, the three gains become 40.00, 39.99 and 40.07. The remaining spread of a few parts per thousand is a fair estimate of the error.
+
+Without the temperature in the logbook, you would have to quote an error of \SI{1}{\percent}. From a single day you would have quoted \SI{0.05}{\percent}, which is far too small.
+\end{example}
+
+\paragraph{Typical sources.}
+
+\Cref{tab:ch25-syst} lists the effects that appear in most bench measurements. For each one, either hold it fixed, record it and correct for it, or vary it on purpose and take the change as an uncertainty.
+
+\begin{table}[ht]
+  \centering
+  \caption{Common systematic effects at the bench.}
+  \label{tab:ch25-syst}
+  \small
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.5cm}@{}}
+    \toprule
+    Effect & Example & How to control it \\
+    \midrule
+    Temperature & Leakage doubles every \SI{8}{\celsius} (\cref{sec:ch17-iv}); SiPM and gas gain & Log it with every run; correct; or keep it stable \\\addlinespace
+    Settling & Current falls for minutes after a voltage step & Wait a fixed time; take the point twice \\\addlinespace
+    Scan direction & Different values going up and going down & Scan in both directions, or in mixed order (\cref{sec:ch15-datasheet}) \\\addlinespace
+    Geometry & Source position, angle, distance & A mechanical stop; measure it; move it on purpose once \\\addlinespace
+    Analysis choices & Window, threshold, fit range, binning & Scan each over a reasonable range \\\addlinespace
+    Calibration & Gain of the amplifier, scale of the ADC & A reference signal in every session \\\addlinespace
+    Selection & Events cut by the trigger or a quality cut & Count what was removed, and why \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{References and blinding.}
+
+\textbf{Measure a reference every day.} Keep one sensor, one channel or one source position that never changes, and measure it at the start of each session. If the reference moves, the setup changed, and the day's data must be corrected or repeated. This is the same reference point as at a test beam (\cref{sec:ch24-beam}).
+
+\textbf{Decide the analysis before you see the result.} With a small sample, it is easy to try windows and cuts until the number looks right, without meaning to. Fix the choices on a calibration run or on a part of the data, write them down, and then process the measurement. In an analysis this is called blinding, and at the bench a note in the logbook is enough.
+
+When the systematic list is done, add the independent contributions in quadrature and quote the statistical and systematic errors separately, as you would in a paper. A reader then sees which one to reduce.
+
+% =====================================================================
+\section{Keeping it reproducible}
+\label{sec:ch25-repro}
+
+If someone asks six months later how the number in your talk was made, you should be able to reproduce it from the raw files with one command. A few rules make this possible.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tcolorbox}[enhanced,sharp corners,width=0.93\textwidth,colback=white,colframe=bkmuted,boxrule=0.5pt,left=6pt,right=6pt,top=6pt,bottom=6pt,fontupper=\small]
+  \begin{tabular}{@{}rlrrrll@{}}
+    Run & Date, time & Bias [V] & $T$ [\si{\celsius}] & Events & Purpose & Quality \\
+    \midrule
+    112 & 2026-03-14 10:31 & 120 & 21.0 & \num{50000} & reference & good \\
+    113 & 2026-03-14 10:52 & 140 & 21.1 & \num{50000} & scan & good \\
+    114 & 2026-03-14 11:15 & 160 & 21.3 & \num{12400} & scan & bad: trip \\
+    115 & 2026-03-14 11:40 & 160 & 21.4 & \num{50000} & scan, repeat 114 & good \\
+  \end{tabular}
+  \end{tcolorbox}
+  \caption{A run table, kept as a plain text file next to the data. The analysis reads its settings from here, not from file names, and skips runs marked bad.}
+  \label{fig:ch25-runs}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Raw data stay raw} (see the Stop box at the start of this chapter). Every later step reads them and writes something new.
+  \item \textbf{A run table} (\cref{fig:ch25-runs}) holds the settings and the quality of each run. The analysis reads it. Settings hidden in file names are lost at the first renaming.
+  \item \textbf{Metadata in the file.} Write the voltage, temperature, configuration and software version into the header of each data file as well, in case the run table is lost.
+  \item \textbf{Scripts under version control.} Use git for the analysis code and the configuration files of the setup. Write the version, the commit hash, in the logbook and in every output file.
+  \item \textbf{One command from raw to plot.} Notebooks are good for exploring. The final numbers should come from a script that runs from the raw files to the figure without manual steps. A step done by hand is hard to repeat in exactly the same way.
+  \item \textbf{Label working plots.} Put the run numbers and the date of processing in a corner of each plot, or in its file name.
+\end{itemize}
+These are the same rules that a good analysis group follows.
+
+\begin{analysisbox}{timing in your ntuples}
+Precision timing layers now measure the time of tracks to some tens of picoseconds, to separate collisions in the same bunch crossing. As in this chapter, the reconstruction takes a time from each pulse, corrects it for the height, and calibrates it channel by channel. When you use a track time, its resolution depends on the pulse height, and thus on the energy deposited and on the radiation damage of the sensor. A single resolution number for the whole detector does not show this.
+\end{analysisbox}
+
+\begin{analysisbox}{efficiencies and scale factors}
+The efficiencies in your analysis are ratios of counts, like those at the bench. When a tag-and-probe bin has few events, for example at high $p_\mathrm{T}$, the simple binomial error underestimates the uncertainty of the scale factor. Check which interval your tool uses, and fit efficiency curves to the counts, not to the points.
+\end{analysisbox}
+
+% =====================================================================
+\section{When something goes wrong}
+
+\Cref{tab:ch25-trouble} lists symptoms that are caused by the analysis of the data.
+
+\begin{table}[H]
+  \centering
+  \caption{Problems in the analysis of bench data.}
+  \label{tab:ch25-trouble}
+  \begin{troubletable}
+    Pedestal not centred on zero & Baseline window contains part of a pulse, or the offset drifts & Plot the baseline against event number; move the window earlier \\\addlinespace
+    Pedestal too wide & Correlated noise; baseline window too short & Compare the pedestal width with the noise in each sample \\\addlinespace
+    Time resolution much worse than expected & Walk not corrected; too few samples on the edge & Plot time against height; count samples between 10 and \SI{90}{\percent} \\\addlinespace
+    Times show a pattern with the sample period & Interpolation with too few samples & Histogram the time modulo the sample spacing \\\addlinespace
+    Fitted number of events too low & $\chi^2$ fit with $\sqrt n$ errors & Repeat with a Poisson likelihood \\\addlinespace
+    Fit result changes with the range & Model has the wrong shape & Plot residuals; add a background term \\\addlinespace
+    Efficiency of \SI{100}{\percent} with zero error & Simple binomial formula & Use Clopper--Pearson \\\addlinespace
+    Repeated measurements disagree & An uncontrolled condition, often temperature & Correlate with the logbook; measure the reference \\\addlinespace
+    Old result cannot be reproduced & Code or settings changed since & Check out the version noted in the logbook \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Look at raw waveforms before you write code. Never change a raw file.
+  \item A long integration window adds noise and baseline error. Scan it.
+  \item Constant fraction or a walk correction removes the time walk. What remains is jitter.
+  \item Fit histograms with a Poisson likelihood. $\chi^2$ with $\sqrt n$ errors is biased for small counts.
+  \item Quote a Clopper--Pearson interval for efficiencies near \SI{100}{\percent}, and fit efficiency curves to counts.
+  \item To find the real error, repeat the measurement on another day. Log the temperature.
+  \item One command should lead from the raw files to the final plot.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:d-window}{Baseline or noise}
+A digitizer samples every \SI{1}{\ns} with a noise of \SI{1.5}{\milli\volt} per sample, independent between samples. The baseline is taken from 20 samples. (a) Find the error of the charge, in \si{\milli\volt\ns}, for integration windows of 10, 30 and \SI{100}{\ns}. (b) For which window does the baseline error equal the sample noise? (c) How long must the baseline window be for the \SI{100}{\ns} window to be limited by the sample noise alone, within \SI{10}{\percent}?
+\end{exercise}
+
+\begin{exercise}{ex:d-jitter}{A timing budget}
+An LGAD pulse rises from 10 to \SI{90}{\percent} in \SI{500}{\pico\second}, with a height of \SI{60}{\milli\volt} and a noise of \SI{2}{\milli\volt}. (a) Estimate the jitter with \cref{eq:ch03-jitter}. (b) The digitizer samples every \SI{200}{\pico\second}. How many samples lie on the edge, and is this enough? (c) Two identical sensors are measured against each other. Their time difference has a spread of \SI{50}{\pico\second}. What is the resolution of one of them?
+\end{exercise}
+
+\begin{exercise}{ex:d-chi2}{Three fits of one peak}
+A histogram of a peak has 40 bins and 120 events. A colleague fits it with a $\chi^2$ and $\sqrt{n_i}$ errors, giving empty bins an error of 1. (a) In which direction is the fitted number of events biased, and why? (b) Would more bins make it better or worse? (c) The colleague answers that ``the fit has a good $\chi^2$''. Why is that not an argument?
+\end{exercise}
+
+\begin{exercise}{ex:d-eff}{Ninety-nine out of a hundred}
+A detector sees 99 of 100 telescope tracks. (a) Give the simple error. (b) Explain why the Clopper--Pearson interval at \SI{68}{\percent} is not symmetric around 0.99. (c) The specification is \SI{98}{\percent}. Can you claim it is met? How many tracks would you need to show, at \SI{95}{\percent} confidence, that the efficiency is above \SI{98}{\percent} if all of them are seen?
+\end{exercise}
+
+\begin{exercise}{ex:d-syst}{Leakage on three days}
+The leakage current of a sensor at \SI{200}{\volt} is 412, 455 and \SI{398}{\nano\ampere} on three days, at 21.5, 22.8 and \SI{21.0}{\celsius}. (a) Correct all three to \SI{20}{\celsius}, using a doubling every \SI{8}{\celsius}. (b) What is left of the spread? (c) Name two further effects you would check if it were still large.
+\end{exercise}
+
+\begin{exercise}{ex:d-toy}{Choices in the toys}
+(a) Run \toy{waveform\_timing.py} with a noise of \SI{4}{\milli\volt} and the threshold left at \SI{10}{\milli\volt}. The leading-edge spread jumps to about \SI{3}{\ns}. Find the reason. Hint: where does the code begin to search for the crossing? Name two fixes that a real analysis would use. (b) In \toy{spectrum\_fit.py}, start the Landau fit at \num{18000} instead of \num{12000} electrons. How far does the MPV move? Is that a systematic uncertainty you would quote?
+\end{exercise}

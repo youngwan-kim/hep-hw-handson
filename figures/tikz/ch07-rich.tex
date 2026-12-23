@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \begin{scope}
+    \draw[line width=0.8pt,fill=bkblue!5] (0,-1.5) rectangle (5.4,3.0);
+    \draw[line width=2pt,black!60] (4.75,-1.2) arc (-18:18:4.0);
+    \draw[charged,-{Stealth}] (-0.6,0)--(6.0,0) node[note,below,xshift=5pt]{particle};
+    \foreach \x in {1.0,2.2,3.4} {\draw[bkorange,line width=0.7pt] (\x,0)--(4.94,{(4.94-\x)*0.15}); \draw[bkorange,line width=0.7pt,-{Stealth[length=4pt]}] (4.94,{(4.94-\x)*0.15})--(2.05,2.62);
+      \draw[bkblue,line width=0.7pt] (\x,0)--(4.94,{-(4.94-\x)*0.15}); \draw[bkblue,line width=0.7pt,-{Stealth[length=4pt]}] (4.94,{-(4.94-\x)*0.15})--(1.1,2.62);}
+    \fill[bkred!60] (0.5,2.62) rectangle (2.8,2.8); \node[note,above] at (1.65,3.0) {photon detectors};
+    \node[note] at (1.0,-0.9) {gas}; \node[note] at (4.1,-1.25) {mirror}; \node[note] at (2.7,-1.95) {gas ring-imaging counter};
+  \end{scope}
+  \begin{scope}[xshift=7.6cm]
+    \draw[line width=0.8pt,fill=bkblue!12] (0,0.5) rectangle (4.6,1.05); \node[note] at (2.3,-0.1) {quartz bar};
+    \draw[line width=0.8pt,fill=bkblue!4] (4.6,0.5)--(5.6,-0.2)--(5.6,1.75)--(4.6,1.05)--cycle; \fill[bkred!60] (5.6,-0.2) rectangle (5.78,1.75);
+    \draw[charged,-{Stealth}] (0.7,-0.9)--(1.0,2.4) node[note,right]{particle};
+    \draw[bkorange,line width=0.8pt,-{Stealth[length=4pt]}] (0.86,0.8)--(1.15,1.05)--(1.8,0.5)--(2.45,1.05)--(3.1,0.5)--(3.75,1.05)--(4.4,0.5)--(5.55,1.45);
+    \node[note,align=center] at (5.2,2.2) {photon\\detectors}; \node[note] at (2.7,-1.95) {light trapped in a bar (DIRC)};
+  \end{scope}
+\end{tikzpicture}

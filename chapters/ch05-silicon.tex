@@ -1,0 +1,228 @@
+% !TEX root = ../main.tex
+\chapter{Silicon detectors}
+\label{ch:silicon}
+
+Close to the collision point, tracks are dense and the decay lengths of heavy quarks are a fraction of a millimetre. Only silicon can measure there with a precision of
+about \SI{10}{\micro\metre}, at \SI{40}{\mega\hertz}, for years. Its density gives a large signal in a thin layer, and the chip
+industry knows how to print micrometre structures on it.
+
+A piece of plain silicon, however, is useless as a detector. This chapter first explains why, and how a diode solves the problem.
+
+% =====================================================================
+\section{The diode: depletion and leakage}
+\label{sec:ch05-why}
+
+At room temperature, heat frees about \num{e10} electrons per cubic centimetre in perfectly pure silicon~\cite{PDG2024}. That is few compared with \num{5e22} atoms, but a pad of
+\SI{1}{\cm\squared} and \SI{300}{\micro\metre} still contains \num{3e8} free electrons, and a MIP adds only \num{23000}. The signal is \num{10000} times smaller than
+the background. Real silicon is worse, because impurities add more free charge.
+
+A \emph{pn junction} removes this free charge.
+
+\paragraph{Doping and depletion.}
+
+Adding a little phosphorus to silicon gives spare electrons, making \emph{n-type} material. Boron gives missing electrons, or holes, which move like positive charges: \emph{p-type}. Where the two meet, electrons and holes
+wander across and cancel each other, which leaves a layer without free charge, the \emph{depletion region}. The doping atoms stay behind as fixed charge, and this creates an electric field.
+
+A \emph{reverse} voltage pulls the free charge further apart and widens the layer (\cref{fig:ch05-junction}). Inside it there is a field but no free charge, so
+any charge that appears there was made by a particle (or by heat), and the field sweeps it to the electrodes.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\input{figures/tikz/ch05-junction}}
+  \caption{A reverse-biased junction. The fixed doping atoms create a field that is strongest at the junction and falls linearly to zero at the edge of the depletion region.}
+  \label{fig:ch05-junction}
+\end{figure}
+
+\paragraph{How much voltage?}
+
+Let the lightly doped side contain $N$ doping atoms per unit volume, depleted to a width $w$. Gauss's law says the field grows by $eN/\epsilon$ per unit length, so it
+rises linearly from zero to $E_\mathrm{max}=eNw/\epsilon$ at the junction. The voltage is the area of this triangle:
+\begin{equation}
+  V = \tfrac12 E_\mathrm{max}\,w = \frac{eN}{2\epsilon}\,w^2
+  \quad\Longrightarrow\quad w=\sqrt{\frac{2\epsilon V}{eN}} .
+  \label{eq:ch05-width}
+\end{equation}
+(A built-in voltage of about \SI{0.5}{\volt} adds to $V$, and we neglect it.) The voltage that depletes the full thickness $d$ is the \emph{full-depletion voltage}
+\begin{equation}
+  V_\mathrm{fd} = \frac{eN d^2}{2\epsilon} .
+  \label{eq:ch05-vfd}
+\end{equation}
+It grows as the \emph{square} of the thickness and in proportion to the doping. Detectors therefore use unusually pure silicon. Purity is quoted as resistivity, because fewer dopants mean fewer carriers: typically 1--\SI{10}{\kilo\ohm\cm}.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/depletion}
+  \caption{Left: electric field in a \SI{300}{\micro\metre} sensor of \SI{4}{\kilo\ohm\cm} n-type silicon at 0.5, 1 and 2 times the full-depletion voltage. Right: the capacitance follows
+  $1/C^2\propto V$ until the sensor is fully depleted. The kink measures $V_\mathrm{fd}$. Made with \toy{depletion.py}.}
+  \label{fig:ch05-depletion}
+\end{figure}
+
+\begin{example}{depleting a typical sensor}
+For n-type silicon of \SI{4}{\kilo\ohm\cm}, $N=1/(e\mu\rho)=\SI{1.1e12}{\per\cm\cubed}$. A \SI{300}{\micro\metre} sensor depletes at
+\[
+  V_\mathrm{fd}=\frac{(\num{1.6e-19})(\num{1.1e12})(0.03)^2}{2\times\num{1.05e-12}} \approx \SI{74}{\volt} .
+\]
+At \SI{100}{\micro\metre} thickness it needs only \SI{8}{\volt}. Sensors are normally operated well above $V_\mathrm{fd}$. The extra voltage adds a constant field, so there is no slow
+region left, and charge is collected faster.
+\end{example}
+
+The depleted layer is an insulator between two conductors, so it is also a capacitor, with $C/A=\epsilon/w$. Once the sensor is fully depleted, the capacitance stops falling, at about
+\SI{35}{\pico\farad\per\cm\squared} for \SI{300}{\micro\metre}. Plotting $1/C^2$ against $V$ gives a straight line with a kink, and reading off that kink is the standard way to measure $V_\mathrm{fd}$ (\cref{fig:ch05-depletion}).
+
+% =====================================================================
+\paragraph{Leakage current.}
+
+Heat still creates electron--hole pairs inside the depleted volume. The field sweeps them out, and they form the \emph{leakage current}. It is proportional to the depleted volume, and it depends strongly on
+temperature, doubling about every \SI{8}{\celsius} (\cref{eq:ch17-temp}). It has to be watched for several reasons.
+\begin{itemize}
+  \item It adds shot noise (\cref{sec:ch03-fano}).
+  \item It heats the sensor. After heavy irradiation the heat can run away unless the cooling is good.
+  \item It reveals the health of the sensor, as \cref{sec:ch17-iv} explains.
+\end{itemize}
+Radiation knocks atoms out of their places in the crystal, and each defect makes it easier for heat to free charge. The current grows in proportion to the dose, to thousands of times its initial value, and this is the main reason why silicon trackers at the
+LHC run cold. \Cref{ch:operation} covers radiation damage in full.
+
+% =====================================================================
+\section{Strips}
+\label{sec:ch05-strips}
+
+A single large diode says that a particle passed, but not where. To obtain the position, one side is divided into many narrow diodes called \emph{strips}, typically with a \emph{pitch} (spacing) of 50--\SI{200}{\micro\metre} and several
+centimetres long (\cref{fig:ch05-strip}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.92\textwidth}{!}{\input{figures/tikz/ch05-strip}}
+  \caption{Cross-section of a strip sensor with n$^+$ strips on p-type silicon. Electrons drift up to the strips and holes down. The metal above each strip is separated by a thin insulator, so it passes
+  the fast signal and blocks the leakage current.}
+  \label{fig:ch05-strip}
+\end{figure}
+
+The type of silicon also matters. Modern sensors collect \emph{electrons} at the strips (n$^+$ strips in p-type bulk). Electrons move three times as easily as holes, so fewer are trapped by radiation defects,
+and the signal lasts longer in the life of the detector~\cite{PDG2024}.
+
+One layer of strips measures one coordinate. For the other coordinate, a second sensor is glued behind it at an angle. At \SI{90}{\degree} the precision is equal in both directions, but $n$ particles in the same sensor give $n^2$ crossing points, of which only $n$ are
+real. The false ones are \emph{ghost hits}. A small angle of a few degrees gives fewer ghosts but less precision along the strip, which trackers usually accept because the bending direction matters more.
+
+\paragraph{Better than the pitch.}
+
+A yes-or-no strip detector has a resolution of $p/\sqrt{12}$ (\cref{eq:ch03-sqrt12}). If the charge is \emph{shared} between two strips, its ratio tells where between them the particle passed. The position is then estimated as the centre of charge,
+\begin{equation}
+  x = \frac{\sum_i q_i x_i}{\sum_i q_i} .
+\end{equation}
+For this, the charge must spread over about one pitch. Diffusion gives only \SI{7}{\micro\metre}, far too little for a pitch of \SI{100}{\micro\metre}. \Cref{fig:ch05-resolution} shows that measuring the charge then brings almost nothing.
+Designers therefore tilt the sensors, or let the magnetic field spread the charge.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/resolution}
+  \caption{Position error against pitch, for a noise of 1000 and a threshold of 4000~electrons. Measuring the charge helps only if it is shared, here by tilting the sensor so that the track crosses one pitch. Energy-loss
+  fluctuations along the track are ignored, so real sensors are somewhat worse. Toy simulation, made with \toy{resolution.py}.}
+  \label{fig:ch05-resolution}
+\end{figure}
+
+\begin{example}{the CMS pixel detector and its magnet}
+In a magnetic field, drifting charge is pushed sideways. The angle between its path and the electric field is the \emph{Lorentz angle}. In the CMS pixel detector, at \SI{3.8}{\tesla}, it is about \SI{27}{\degree}. Across \SI{285}{\micro\metre} of
+silicon, the charge is spread over $285\tan\SI{27}{\degree}=\SI{145}{\micro\metre}$. The pixels are \SI{100}{\micro\metre} wide in that direction, so the charge always reaches at least two of them~\cite{CMSPixel}. The magnetic field thus
+improves the resolution. The Lorentz angle depends, however, on the bias voltage and on radiation damage. If it changes and is not corrected, every hit moves by a few
+micrometres, and the alignment appears to drift.
+\end{example}
+
+% =====================================================================
+\section{Pixels}
+\label{sec:ch05-pixels}
+
+Near the beam, too many particles cross each strip and ghosts multiply. Dividing the sensor in both directions gives \emph{pixels}, each of them an independent channel with a true two-dimensional position.
+
+Pixels are also quieter. The capacitance of a pixel is about \SI{0.2}{\pico\farad}, a hundred times less than that of a strip, and the noise falls from about 1000 to below 100~electrons (\cref{tab:ch03-noise}). A much smaller signal is then
+enough, so pixel sensors can be thin and can survive a large loss of charge after irradiation.
+
+They are harder to connect. Strips can be reached at their ends with thin wires, but a pixel in the middle of the sensor can only be reached from above.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch05-pixel}}
+  \caption{Two ways to read out pixels. In a hybrid detector, the sensor and chip are made separately and joined by a small metal bump for each pixel. In a monolithic detector they are one piece of silicon.}
+  \label{fig:ch05-pixel}
+\end{figure}
+
+\begin{description}[leftmargin=1.2em,style=sameline]
+  \item[Hybrid pixels] use two chips. Each pixel of the sensor is connected by its own solder bump to its own amplifier on a readout chip (\cref{fig:ch05-pixel}). Each half can be made by the best process for its
+        purpose, so hybrids are fast and radiation-hard, and they are used closest to the beam in ATLAS and CMS. They are also expensive, and the two layers plus cooling add material.
+  \item[Monolithic pixels] put the amplifier into the sensor itself, using commercial chip production. They can be very thin, with small pixels and low cost. Older versions collected their charge by slow diffusion, while newer ones are depleted, which makes
+        them faster and more resistant to radiation~\cite{PDG2024}.
+\end{description}
+Hybrids are preferred where rates and doses are extreme, and monolithic sensors where soft tracks and low material matter most, as in heavy-ion and lepton collisions.
+
+A third geometry, the \emph{3D sensor}, has its electrodes as columns drilled through the silicon. Charge then drifts sideways over \SI{50}{\micro\metre} instead of through the full thickness. Full depletion needs less voltage, and fewer carriers are trapped, so
+these sensors are the most radiation-hard.
+
+% =====================================================================
+\section{Adding time}
+\label{sec:ch05-lgad}
+
+At the High-Luminosity LHC, up to 200 collisions will happen in one crossing, spread over a few centimetres and a few hundred picoseconds. Many will overlap in space, but if each track also had a time, precise to about
+\SI{30}{\pico\second}, they could be separated again.
+
+By \cref{eq:ch03-jitter}, good timing needs a large and fast signal. A thin sensor is fast, but its signal is small. The \emph{low-gain avalanche diode}, or LGAD, solves this by adding a thin, highly doped layer just below the electrode (\cref{fig:ch05-lgad}). The field
+there reaches \SI{300}{\kilo\volt\per\cm}, and arriving electrons multiply 10 to 50 times~\cite{PDG2024}.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.86\textwidth}{!}{\input{figures/tikz/ch05-lgad}}
+  \caption{A low-gain avalanche diode. Electrons multiply in a thin layer near the top. The new holes drift down through the whole sensor and make most of the signal.}
+  \label{fig:ch05-lgad}
+\end{figure}
+
+The gain is kept low because at high gain the holes also start avalanches, and noise grows faster than the signal. With a moderate gain and a \SI{50}{\micro\metre} sensor, a precision of about \SI{30}{\pico\second} has been reached. The remaining limit, which no electronics can remove, is the uneven way the particle deposits its energy along
+the path, since it changes the pulse shape from one particle to the next.
+
+Radiation deactivates the boron in the gain layer, so the gain falls with dose, and the voltage must be raised to compensate.
+
+\begin{benchbox}{handling a sensor}
+Bare sensors scratch easily, and a scratch near the edge is a common cause of early breakdown. Never touch the surface, keep the humidity low, and use an earthed wrist strap, since static electricity can kill the readout chip. Before anything else, measure
+the IV curve and compare it with the one supplied by the manufacturer (\cref{sec:ch17-iv}). \Cref{ch:guides} walks through a complete silicon module.
+\end{benchbox}
+
+\begin{analysisbox}{where $b$ tagging gets its power}
+Tagging $b$ jets relies on tracks that miss the collision point by a few hundred micrometres or less, and so on a good innermost layer. If a pixel module dies, tracks through it start at the second layer and are extrapolated over
+a longer distance, so $b$ tagging gets worse in that patch of $\eta$ and $\phi$. Such changes are included in the simulation for each data-taking period, and the tagging efficiency is corrected with scale factors. Two years of data were
+therefore not taken with quite the same detector.
+\end{analysisbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Plain silicon contains far more free charge than a particle creates, and a reverse-biased junction removes it.
+  \item The full-depletion voltage grows as thickness squared times doping.
+  \item Leakage current doubles every \SI{8}{\celsius} and grows with radiation, so trackers run cold.
+  \item Measuring charge improves the position only if the charge is shared between channels.
+  \item Pixels give true 2D points and low noise. Hybrids stand higher rates and doses, while monolithic sensors are thinner and cheaper.
+  \item With a small internal gain, a thin sensor can time a particle to about \SI{30}{\pico\second}.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:si-vfd}{Thickness and voltage}
+A \SI{300}{\micro\metre} sensor depletes at \SI{74}{\volt}. (a) At which voltage does a \SI{150}{\micro\metre} sensor of the same material deplete? (b) Radiation raises the effective doping to
+\SI{2e13}{\per\cm\cubed}. What voltage does each now need? (c) If the supply can only deliver \SI{600}{\volt}, what thickness is depleted in the thicker sensor?
+\end{exercise}
+
+\begin{exercise}{ex:si-under}{Operating below full depletion}
+The junction of a sensor can be on the strip side or on the back side. In which case does it still work when only half depleted? What does this mean for a detector near the end of its life?
+\end{exercise}
+
+\begin{exercise}{ex:si-ghost}{Ghosts}
+A double layer of crossed strips covers \SI{10}{\cm}$\times$\SI{10}{\cm}. Five particles cross it. How many ghost hits appear if the strips cross at \SI{90}{\degree}? How many channels are needed with a pitch of
+\SI{100}{\micro\metre}, and how many for square pixels of the same size?
+\end{exercise}
+
+\begin{exercise}{ex:si-time}{Separating collisions}
+Two hundred collisions are spread as a Gaussian of \SI{180}{\pico\second} width in time. With a track-time precision of \SI{30}{\pico\second}, we keep only tracks within $\pm\SI{60}{\pico\second}$ of the collision of interest. Roughly what
+fraction of the pile-up tracks survives, at the centre of the distribution?
+\end{exercise}
+
+\begin{exercise}{ex:si-toy}{Charge sharing (toy)}
+In \toy{resolution.py}, the noise is 1000~electrons and the threshold 4000. Find the position error at \SI{50}{\micro\metre} pitch for tilted tracks when the noise is 100 and the threshold 1000. Then raise the threshold alone. Which matters more?
+\end{exercise}

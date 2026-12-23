@@ -1,0 +1,110 @@
+% !TEX root = ../main.tex
+\chapter{Glossary}
+\label{app:glossary}
+
+Short meanings of words used in several chapters, and where each is explained.
+
+\begin{multicols}{2}
+\raggedright\footnotesize
+\crefname{section}{Sec.}{Secs.}\crefname{subsection}{Sec.}{Secs.}\crefname{chapter}{Ch.}{Chs.}\crefname{equation}{Eq.}{Eqs.}%
+\begin{description}[leftmargin=1em,itemsep=0pt,parsep=0pt]
+  \item[Acceptance] The fraction of particles that fly into the sensitive part of a detector (\cref{ch:overview}).
+  \item[Accidental coincidence] Unrelated signals that overlap by chance (\cref{sec:ch24-telescope}).
+  \item[Activity] Number of decays per second in a source, in becquerel (\cref{sec:ch23-radio}).
+  \item[ADC] Analogue-to-digital converter. Turns a pulse height or charge into a number (\cref{sec:ch11-digit}).
+  \item[Aliasing] False low frequency that appears when a signal is sampled too slowly (\cref{sec:ch18-digi}).
+  \item[Annealing] Change of radiation damage with time and temperature, first for the better, later for the worse (\cref{ch:operation}).
+  \item[ASIC] Chip designed for one purpose, for example the front end of a detector (\cref{sec:ch11-asic}).
+  \item[Avalanche] Multiplication of electrons in a high field (\cref{sec:ch04-gain}).
+  \item[Bias voltage] Voltage that creates the field in a sensor (\cref{sec:ch05-why}).
+  \item[Bit error rate] Fraction of bits that arrive wrongly (\cref{sec:ch21-link}).
+  \item[Breakdown] Sudden rise of current above a certain voltage (\cref{sec:ch17-iv}).
+  \item[Bump bond] Tiny solder ball between a pixel and its chip (\cref{sec:ch05-pixels}).
+  \item[Characteristic impedance] Ratio of voltage and current of a pulse on a cable, usually \SI{50}{\ohm} (\cref{sec:ch18-cable}).
+  \item[Charge sharing] One particle gives signals in several neighbouring channels (\cref{sec:ch05-strips}).
+  \item[Cherenkov light] Light from a particle that is faster than light in the medium (\cref{ch:pid}).
+  \item[Cleanroom class] Rating of a room by the dust particles in its air (\cref{sec:ch16-clean}).
+  \item[Clopper--Pearson interval] Conservative error interval for an efficiency (\cref{sec:ch25-eff}).
+  \item[Coincidence] Signal given when several inputs are active together (\cref{sec:ch18-logic}).
+  \item[Common-mode noise] Noise that moves many channels together (\cref{sec:ch20-cm}).
+  \item[Compensation] Equal response of a calorimeter to electrons and hadrons (\cref{ch:calo}).
+  \item[Compliance] Limit that a source-measure unit will not exceed (\cref{sec:ch19-smu}).
+  \item[Compton edge] Largest energy that a photon can give to an electron in one scatter (\cref{sec:ch23-radio}).
+  \item[Conditions data] Calibrations and detector states valid for a period of time (\cref{ch:operation}).
+  \item[Constant fraction] Timing at a fixed fraction of the pulse height, which removes time walk (\cref{sec:ch25-wave}).
+  \item[Coverage] How often an error interval contains the true value (\cref{sec:ch25-eff}).
+  \item[Critical energy] Energy at which an electron loses as much by radiation as by ionisation (\cref{ch:matter}).
+  \item[CV curve] Capacitance of a sensor against voltage; its kink gives full depletion (\cref{sec:ch19-smu}).
+  \item[Dark current, dark counts] Signal of a photosensor without any light (\cref{sec:ch06-sipm}).
+  \item[Dead time] Time after an event in which a new one is missed (\cref{sec:ch12-dead}).
+  \item[Delta ray] Electron knocked out with enough energy to make a track of its own (\cref{ch:matter}).
+  \item[Depletion] Removal of free charge from a sensor by the bias (\cref{sec:ch05-why}).
+  \item[Dew point] Temperature below which water condenses from the air (\cref{sec:ch22-cooling}).
+  \item[Discriminator] Circuit that says whether a signal is above a threshold (\cref{sec:ch18-logic}).
+  \item[Drift velocity] Mean speed of charge in an electric field (\cref{ch:signals}).
+  \item[Effective number of bits] Bits of an ADC that remain useful after its noise and distortion (\cref{sec:ch18-digi}).
+  \item[Electromagnetic shower] Cascade of electrons, positrons and photons (\cref{ch:matter}).
+  \item[Electron lifetime] Mean time before a drifting electron is captured (\cref{ch:signals}).
+  \item[ENC] Equivalent noise charge: the input charge that would give a signal as large as the noise (\cref{eq:ch11-enc}).
+  \item[Event builder] Network that collects the pieces of one event (\cref{sec:ch12-daq}).
+  \item[Excess noise factor] Factor by which an avalanche increases the fluctuations (\cref{ch:scint}).
+  \item[Fano factor] Reduction of ionisation fluctuations below the Poisson value (\cref{ch:signals}).
+  \item[Fiducial volume] Inner part of a detector in which events are accepted (\cref{ch:experiments}).
+  \item[Fluence] Number of particles that have crossed a unit area (\cref{ch:operation}).
+  \item[Flux] Substance that removes oxide from metal during soldering (\cref{sec:ch16-solder}).
+  \item[FPGA] Chip whose logic can be reprogrammed (\cref{sec:ch11-asic}).
+  \item[Ground loop] Closed path through several earth connections that carries unwanted current (\cref{sec:ch20-ground}).
+  \item[Guard ring] Electrode that keeps surface current and high field away from the sensitive area (\cref{sec:ch17-iv}).
+  \item[Hermetic] Covering almost the full solid angle (\cref{sec:ch14-flavour}).
+  \item[Impact parameter] Closest distance of a track to the collision point (\cref{ch:tracking}).
+  \item[Interaction length] Mean distance between strong interactions of a hadron (\cref{ch:matter}).
+  \item[Interlock] Automatic switch-off that prevents damage (\cref{sec:ch22-interlock}).
+  \item[IV curve] Current of a sensor against voltage (\cref{sec:ch17-iv}).
+  \item[Jitter] Fluctuation in time caused by noise (\cref{sec:ch03-time}).
+  \item[Landau distribution] Distribution of energy loss in a thin layer, with a long upper tail (\cref{ch:matter}).
+  \item[Latency] Fixed time between a collision and the trigger decision (\cref{sec:ch12-levels}).
+  \item[Leakage current] Current of a biased sensor without any particle (\cref{sec:ch17-iv}).
+  \item[LGAD] Silicon sensor with a thin gain layer, for precise timing (\cref{sec:ch05-lgad}).
+  \item[Lorentz angle] Angle of the drift direction in a magnetic field (\cref{ch:silicon}).
+  \item[Luminosity section] Short period of data taking with constant conditions (\cref{ch:operation}).
+  \item[MIP] Minimum-ionising particle: the smallest energy loss a charged particle can have (\cref{ch:matter}).
+  \item[Molière radius] Width of an electromagnetic shower: \SI{90}{\percent} of the energy lies inside (\cref{ch:matter}).
+  \item[Noise occupancy] Fraction of channels or events with a hit from noise (\cref{sec:ch03-threshold}).
+  \item[Open correction] Measurement without the device, to subtract stray capacitance (\cref{sec:ch19-smu}).
+  \item[Outgassing] Release of gas from surfaces in a vacuum (\cref{sec:ch22-dark}).
+  \item[Overvoltage] Voltage of a SiPM above its breakdown (\cref{sec:ch17-op}).
+  \item[Particle flow] Reconstruction of each particle with the best combination of detectors (\cref{ch:calo}).
+  \item[Pedestal] Output of a channel when there is no signal (\cref{sec:ch21-threshold}).
+  \item[Pile-up] Several collisions in the same or in neighbouring bunch crossings (\cref{ch:operation}).
+  \item[Pipeline] Memory that holds the data until the trigger decides (\cref{sec:ch11-buffer}).
+  \item[Plateau] Range of voltage in which the efficiency hardly changes (\cref{sec:ch17-op}).
+  \item[Power-line cycle] One period of the mains; unit for the integration time of a meter (\cref{sec:ch19-dmm}).
+  \item[Prescale] Keeping only one in $N$ triggers of a kind (\cref{ch:trigger}).
+  \item[Quantum efficiency] Probability that a photon frees an electron (\cref{ch:scint}).
+  \item[Quench] Loss of superconductivity in a magnet (\cref{ch:muons}).
+  \item[Radiation length] Distance in which an electron loses all but $1/e$ of its energy by radiation (\cref{ch:matter}).
+  \item[Residual] Distance between a hit and the fitted track (\cref{sec:ch24-res}).
+  \item[S-curve] Fraction of hits against injected charge; gives threshold and noise (\cref{sec:ch21-threshold}).
+  \item[Sagitta] Height of the arc of a bent track (\cref{ch:tracking}).
+  \item[SCPI] Common text language for controlling instruments (\cref{sec:ch19-auto}).
+  \item[Segmented memory] Many short records stored one after another before readout (\cref{sec:ch18-digi}).
+  \item[Shaper] Filter that gives a pulse its final width (\cref{sec:ch11-shaping}).
+  \item[Single-event upset] Bit flipped by a particle (\cref{ch:electronics}).
+  \item[Slow control] Recording and control of voltages, temperatures and other slow quantities (\cref{sec:ch22-interlock}).
+  \item[Source-measure unit] Instrument that sets a voltage and measures the current, or the reverse (\cref{sec:ch19-smu}).
+  \item[Space charge] Charge in the drift volume that distorts the field (\cref{sec:ch04-tpc}).
+  \item[Stochastic term] Part of the energy resolution that falls with the square root of the energy (\cref{ch:calo}).
+  \item[Tag and probe] Measuring an efficiency with pairs, one selected strictly and one tested (\cref{sec:ch24-eff}).
+  \item[TCT] Transient current technique: studying a sensor with short laser pulses (\cref{sec:ch23-light}).
+  \item[Termination] Resistor that absorbs a pulse at the end of a cable (\cref{sec:ch18-cable}).
+  \item[Time walk] Dependence of the measured time on the height of the pulse (\cref{sec:ch03-time}).
+  \item[Trim] Small correction of the threshold of a single channel (\cref{sec:ch21-threshold}).
+  \item[Trip] Automatic switch-off of a supply after too much current (\cref{sec:ch17-limits}).
+  \item[Turn-on curve] Trigger efficiency against the true value of a quantity (\cref{sec:ch12-turnon}).
+  \item[Veto] Detector layer that rejects events with an unwanted particle (\cref{sec:ch14-dm}).
+  \item[Wavelength shifter] Material that absorbs light and emits it at a longer wavelength (\cref{sec:ch06-light}).
+  \item[Weak mode] Wrong alignment that track fits cannot notice (\cref{ch:tracking}).
+  \item[Weighting field] Imaginary field that tells how much signal a moving charge gives in an electrode (\cref{ch:signals}).
+  \item[Wire bond] Thin wire that connects a sensor to a chip (\cref{sec:ch16-bonds}).
+\end{description}
+\end{multicols}

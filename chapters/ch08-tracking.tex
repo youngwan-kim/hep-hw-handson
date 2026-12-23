@@ -1,0 +1,227 @@
+% !TEX root = ../main.tex
+\chapter{Tracking and vertexing}
+\label{ch:tracking}
+
+Parts I and II explained single sensors. From here on we look at systems, in which many sensors work together to answer a physics question, and we begin with the tracker because particles meet it first.
+
+A tracker measures the momentum of each charged particle from the bend of its track, and it finds where each particle was born. All it has to work with are a few points in space, each good to some ten micrometres. This chapter shows how
+those points become a momentum and a vertex, what limits the result, and why the shape of the tracker itself must be learnt from data.
+
+% =====================================================================
+\section{Measuring momentum from a bend}
+\label{sec:ch08-momentum}
+
+In a magnetic field $B$, the transverse momentum $p_\mathrm{T}$ of a particle with unit charge and the radius $R$ of its track are related by
+\begin{equation}
+  p_\mathrm{T}\,[\si{\GeV}] = 0.3\,B\,[\si{\tesla}]\,R\,[\si{\metre}] .
+  \label{eq:ch08-radius}
+\end{equation}
+Fast particles bend so little that we never see a circle, only a shallow arc (\cref{fig:ch08-sagitta}). Over a length $L$, the arc departs from a straight line by the \emph{sagitta}
+\begin{equation}
+  s = \frac{L^2}{8R} = \frac{0.3\,B L^2}{8\,p_\mathrm{T}} .
+  \label{eq:ch08-sagitta}
+\end{equation}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.82\textwidth}{!}{\input{figures/tikz/ch08-sagitta}}
+  \caption{A track crosses the layers of a tracker in a magnetic field that points out of the page. The sagitta $s$ is the distance between the arc and the straight line joining its ends. The bend is strongly exaggerated.}
+  \label{fig:ch08-sagitta}
+\end{figure}
+
+Since $s\propto1/p_\mathrm{T}$, what the tracker really measures is the \emph{curvature}, $1/p_\mathrm{T}$. This has consequences for the momentum.
+\begin{itemize}
+  \item A fixed error in position is a fixed error in $1/p_\mathrm{T}$. The \emph{relative} error of $p_\mathrm{T}$ therefore grows in proportion to $p_\mathrm{T}$.
+  \item The distribution of the measured $1/p_\mathrm{T}$ is close to a Gaussian, but that of $p_\mathrm{T}$ is not. It has a long tail to high values.
+  \item Straight enough tracks can bend the wrong way within the error, and the charge is then measured wrongly.
+\end{itemize}
+
+For $N\gtrsim10$ equally spaced points, each measured with an error $\sigma_x$, the fit gives~\cite{PDG2024}
+\begin{equation}
+  \left.\frac{\sigma(p_\mathrm{T})}{p_\mathrm{T}}\right|_\mathrm{hits}
+  = \frac{\sigma_x\,p_\mathrm{T}}{0.3\,B L^2}\sqrt{\frac{720}{N+4}} .
+  \label{eq:ch08-gluckstern}
+\end{equation}
+For a designer, doubling the radius gains a factor of four and doubling the field a factor of two. Doubling the number of layers gains only about $\sqrt2$, and the extra layers add material.
+
+Material sets the second limit. A track that scatters in the layers also bends, and the fit cannot tell this from the bend of the magnet. The scattering angle falls as $1/p$ (\cref{sec:scattering}), and so does the magnetic bend, so their ratio does \emph{not} depend on the momentum:
+\begin{equation}
+  \left.\frac{\sigma(p_\mathrm{T})}{p_\mathrm{T}}\right|_\mathrm{scat}
+  \approx \frac{\text{scattering angle}}{\text{bending angle}}
+  \approx \frac{\SI{13.6}{\MeV}}{0.3\,B L}\sqrt{\frac{x}{X_0}} ,
+  \label{eq:ch08-ms}
+\end{equation}
+where $0.3BL$ is the sideways momentum given by the magnet in \si{\GeV}. The two errors add in quadrature. Soft tracks are limited by material, and hard tracks by precision (\cref{fig:ch08-fit}).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/track_fit}
+  \caption{Expected precision of a simplified silicon tracker with 4~pixel and 10~strip layers, a radius of \SI{1.08}{\metre} and a field of \SI{3.8}{\tesla}. Left: momentum. Right: impact parameter, with all layers and without the first. Made with \toy{track\_fit.py}.}
+  \label{fig:ch08-fit}
+\end{figure}
+
+\begin{example}{estimating the resolution of a tracker}
+The tracker of \cref{fig:ch08-fit} has $L=\SI{1.08}{\metre}$, $B=\SI{3.8}{\tesla}$, about 14~layers of \SI{30}{\micro\metre} and a thickness of $0.31X_0$.
+
+\textbf{Precision.} At \SI{100}{\GeV}, \cref{eq:ch08-gluckstern} gives $\frac{\num{30e-6}\times100}{0.3\times3.8\times1.08^2}\sqrt{720/18}=\SI{1.4}{\percent}$. The full fit, with its finer pixel layers, gives \SI{1.2}{\percent}.
+
+\textbf{Material.} \Cref{eq:ch08-ms} gives $0.0136\sqrt{0.31}/(0.3\times3.8\times1.08)=\SI{0.6}{\percent}$ at every momentum. The full fit gives 0.5 to \SI{0.6}{\percent}.
+
+The two are equal near \SI{50}{\GeV}. Most tracks at the LHC are far softer, and for them the material matters more than the precision of the sensors. CMS quotes a resolution of about \SI{1}{\percent} at \SI{100}{\GeV} in the central region~\cite{CMSRun3}.
+\end{example}
+
+% =====================================================================
+\section{The cost of material}
+\label{sec:ch08-material}
+
+A sensor is thin, but it needs a readout chip, a support, cooling, and cables that carry large currents, and in most trackers these services weigh more than the silicon. In CMS the total reaches 1.8 radiation lengths in the worst direction, near $|\eta|=1.5$~\cite{CMSPF2017}. There, \SI{85}{\percent} of the photons
+convert or electrons radiate before they reach the calorimeter, and \SI{20}{\percent} of the hadrons have a nuclear interaction.
+
+Almost every measurement suffers from this material.
+\begin{itemize}
+  \item \textbf{Soft tracks} scatter, which spoils momentum and vertex.
+  \item \textbf{Electrons} radiate. Their track suddenly bends more, which calls for a special fit that allows for sudden losses, and the radiated photon lands elsewhere in the calorimeter.
+  \item \textbf{Photons} convert into two tracks.
+  \item \textbf{Hadrons} interact, and the track ends. CMS finds \SI{94}{\percent} of the charged particles above \SI{0.9}{\GeV} in the central region, and most of the missing ones were lost in this way. Isolated muons, which do not interact, are found with almost \SI{100}{\percent} efficiency~\cite{CMSTracking}.
+\end{itemize}
+
+Tracker designers therefore save material wherever they can. Moving to two-phase CO$_2$ cooling with thin pipes, and bringing in power at a higher voltage and lower current, allowed CMS to add a fourth pixel layer without adding material in the central region~\cite{CMSPixel}.
+
+% =====================================================================
+\section{Impact parameter and vertices}
+\label{sec:ch08-vertex}
+
+Particles containing a $b$~quark live about \SI{1.5}{\pico\second}. With the boost of a typical jet, they fly a few millimetres before they decay, and their decay products do not point back to the collision. The distance by which a track misses it is the \emph{impact parameter} $d_0$ (\cref{fig:ch08-impact}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.72\textwidth}{!}{\input{figures/tikz/ch08-impact}}
+  \caption{A $b$~hadron flies a few millimetres and decays. Its muon, extended backwards, misses the collision point by the impact parameter $d_0$. The size of $d_0$ is set by the lifetime, not by the momentum.}
+  \label{fig:ch08-impact}
+\end{figure}
+
+Conveniently, $d_0$ hardly depends on the momentum of the $b$~hadron, because if it flies further, its decay products are also thrown forward by the same factor. The result is always of the order of $c\tau\approx\SI{450}{\micro\metre}$. To use this, the tracker must measure $d_0$ to a few tens of micrometres.
+
+Consider two layers at radii $r_1$ and $r_2$. The track is a straight line through their two hits, extended back to the beam. An error at the first layer is enlarged by the lever arm $r_2/(r_2-r_1)$, so the first layer should be close and the second far. In addition, the particle scatters by an angle $\theta_0$ in the beam pipe and the first layer, at distance $r_1$. This
+moves it by $r_1\theta_0$ at the beam. Together,
+\begin{equation}
+  \sigma(d_0) \approx a \oplus \frac{b}{p_\mathrm{T}},\qquad
+  a\approx\sigma_x\,\frac{\sqrt{r_1^2+r_2^2}}{r_2-r_1},\qquad
+  b\approx r_1\times\SI{13.6}{\MeV}\sqrt{x/X_0} .
+  \label{eq:ch08-ip}
+\end{equation}
+Both terms call for a small $r_1$. In CMS the first layer sits \SI{29}{\mm} from the beam~\cite{CMSPixel}, where the measurement is best but the radiation damage is also worst (\cref{ch:operation}).
+
+\begin{example}{why the first layer matters so much}
+In the simplified tracker of \cref{fig:ch08-fit}, a \SI{10}{\GeV} track has $\sigma(d_0)=\SI{13}{\micro\metre}$. At \SI{1}{\GeV} it is \SI{47}{\micro\metre}, all from scattering. Without the first layer, the two values become 20 and \SI{104}{\micro\metre}. The track now starts at \SI{68}{\mm}, and it has scattered in two things before it is first seen: the beam pipe and the dead layer.
+\end{example}
+
+A \emph{vertex} is a point where several tracks meet. At the LHC, tens of collisions happen in each crossing, spread over about \SI{4}{\cm} along the beam (root mean square)~\cite{CMSJEC}, and each track has to be assigned to one of them. The primary vertex of the interesting collision is usually chosen as the one with the most energetic
+tracks, and the choice can be wrong. Secondary vertices, from $b$ and $c$ hadrons, are then searched for among the tracks with a large impact parameter.
+
+% =====================================================================
+\section{Finding tracks}
+\label{sec:ch08-finding}
+
+Until now we assumed that we know which hits belong to a track. In a real event there are tens of thousands of hits from a thousand particles, and nothing tells them apart. The usual method works in steps (\cref{fig:ch08-finding}).
+\begin{enumerate}
+  \item \textbf{Seed.} Combine hits in three or four inner pixel layers that could lie on one helix from the beam. Pixels are used because they give true points without ghosts.
+  \item \textbf{Follow.} Extend the seed to the next layer. The present errors and the expected scattering define a window. Try each hit inside it, update the track and go on, dropping candidates that miss too many layers.
+  \item \textbf{Fit.} Fit the final set of hits with the correct errors and energy loss.
+  \item \textbf{Select.} Keep tracks with enough hits and a good $\chi^2$.
+\end{enumerate}
+Following and fitting are usually done with a \emph{Kalman filter}. It needs only the current estimate of the track and its errors, and it improves both with each new hit. This makes it fast, and material is easily included: at each layer the errors are simply increased by the expected scattering.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.78\textwidth}{!}{\input{figures/tikz/ch08-finding}}
+  \caption{Track finding. Three inner hits form a seed. The track is extended layer by layer, and only hits inside a narrow window are tried. Grey dots are hits of other particles.}
+  \label{fig:ch08-finding}
+\end{figure}
+
+The number of wrong combinations grows much faster than the number of hits, and tracking therefore takes the largest share of computing time at high pile-up. To limit this, the search is done in several passes. The first looks for easy tracks, those with high momentum from the centre. Their hits are removed, and later passes look for tracks that are softer,
+displaced, or missing layers~\cite{CMSTracking}.
+
+Some wrong combinations survive. Such a \emph{fake track}, which does not correspond to any particle, can have any momentum, so fakes are most visible where real particles are rare, at very high $p_\mathrm{T}$.
+
+\begin{analysisbox}{displaced tracks}
+Standard tracking assumes a particle from close to the beam. If your signal decays \SI{20}{\cm} from it, there are no pixel hits and perhaps no track in your ntuple. The detector saw the particle, but the software did not search there. Check which displaced-track passes were run, and up to which radius. Also remember that tracking efficiency falls inside dense jets, because hits merge.
+\end{analysisbox}
+
+% =====================================================================
+\section{Alignment}
+\label{sec:ch08-align}
+
+A hit is precise to \SI{10}{\micro\metre}, about a seventh of the width of a hair. The position of the hit is known only relative to its sensor, however, and no one can build a structure of several metres, with thousands of sensors, to this precision. The structure also moves when the magnet is switched on and when it is cooled.
+
+The positions of the sensors are therefore measured with the tracks themselves. For each track, the distance between a hit and the fitted track is called a \emph{residual}. If a sensor is shifted, its residuals are shifted on average. One adjusts all sensor positions until the residuals of millions of tracks are as small as possible. CMS determines up to \num{200000} parameters at the same time, and sensors in
+the central region are placed to within a few micrometres~\cite{CMSAlign}.
+
+\paragraph{Weak modes.}
+
+Some distortions, however, can be absorbed by the tracks. If each layer is rotated by an angle that grows with its radius, every track still has smooth, perfect residuals, but its curvature is wrong. Such a distortion is a \emph{weak mode}~\cite{CMSAlign}, and minimising residuals will not find it, no matter how many tracks of the same kind are used.
+
+The most harmful weak mode adds a constant to the curvature,
+\begin{equation}
+  \frac{1}{p_\mathrm{T}}\;\to\;\frac{1}{p_\mathrm{T}}+q\,\delta ,
+  \label{eq:ch08-bias}
+\end{equation}
+with $q$ the charge. It makes positive particles seem softer and negative ones harder, which looks just like a physical charge asymmetry.
+
+Weak modes are fixed by adding tracks of other kinds. Cosmic muons cross the whole detector without passing the centre. Tracks taken with the magnet off must be straight. The two muons of a $Z$ decay must give the mass of the $Z$.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/sagitta_bias}
+  \caption{Simulated $Z\to\mu\mu$ events with random errors in the curvature and with a coherent bias that varies around the detector. Both widen the peak, and neither shifts its average. The mass plotted against the direction of the positive muon exposes the bias. Made with \toy{sagitta\_bias.py}.}
+  \label{fig:ch08-bias}
+\end{figure}
+
+As \cref{fig:ch08-bias} shows, an average can look perfect while the detector is distorted. Calibration checks must be made against the variables in which a fault would show, such as charge, $\eta$, $\phi$ and time.
+
+\begin{example}{how a bias grows with momentum}
+Suppose $\delta=\SI{0.4}{\per\TeV}$. For a muon from a $Z$ decay, with $p_\mathrm{T}=\SI{46}{\GeV}$, the change is only $\delta\,p_\mathrm{T}=\SI{1.8}{\percent}$, but for a muon of \SI{1}{\TeV} it is \SI{40}{\percent}. Corrections derived at the $Z$ mass must therefore be applied to the \emph{curvature}, since a constant factor on $p_\mathrm{T}$ would be wrong at any other momentum.
+\end{example}
+
+\begin{benchbox}{aligning a small telescope}
+If you build a small telescope (\cref{ch:setups}), you will meet all of this in miniature. Place the planes roughly, take data, and align them in software. Fix the first and last plane, shift the others until their residuals are centred, and repeat. A shift found with one set of tracks should be checked with another. The width of the residuals then contains the resolution of the sensor
+\emph{and} the uncertainty of the track, and both must be accounted for.
+\end{benchbox}
+
+\begin{analysisbox}{muon corrections and smearing}
+Analyses use corrections to muon momenta that depend on charge, $\eta$ and $\phi$. These remove what is left of the weak modes. Simulated muons are in addition \emph{smeared}, because a real tracker is never aligned as well as the simulated one. If you work with charge asymmetries, the $W$ mass or very high $p_\mathrm{T}$, the alignment uncertainty is one of the first to consider.
+\end{analysisbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item A tracker measures curvature, $1/p_\mathrm{T}$, so the relative error on $p_\mathrm{T}$ grows with $p_\mathrm{T}$.
+  \item At low momentum, scattering sets a constant floor. Radius helps more than field, and field more than extra layers.
+  \item The impact parameter depends on the first layer: its radius, its precision, and the material in front of it.
+  \item Track finding has to sort out many combinations of hits, and the software decides which tracks appear in your ntuple.
+  \item Alignment uses tracks to measure the detector. Weak modes leave residuals unchanged and must be found with other data.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:t-design}{Spending the budget}
+You may change one thing in the tracker of \cref{fig:ch08-fit}: double the field, or make all layers half as thick. Which would you choose for (a) $B\to K\pi\pi$ decays with tracks of \SI{2}{\GeV}, and (b) a search for a \SI{3}{\TeV} $Z'\to\mu\mu$? Estimate the gain in each case.
+\end{exercise}
+
+\begin{exercise}{ex:t-charge}{Wrong charge}
+At which $p_\mathrm{T}$ does the hit error of this tracker (\SI{11.7}{\percent} at \SI{1}{\TeV}) reach one third of the curvature itself? What fraction of muons then get the wrong charge? Why does a same-sign dilepton search usually have this problem with electrons much earlier?
+\end{exercise}
+
+\begin{exercise}{ex:t-ip}{Two layers}
+Use \cref{eq:ch08-ip} with $r_1=\SI{30}{\mm}$, $r_2=\SI{160}{\mm}$, $\sigma_x=\SI{10}{\micro\metre}$ and a scattering thickness of $0.018X_0$. Find $\sigma(d_0)$ at 1 and \SI{10}{\GeV}. Is a track with $d_0=\SI{100}{\micro\metre}$ significantly displaced in each case?
+\end{exercise}
+
+\begin{exercise}{ex:t-weak}{Invisible distortions}
+(a) Show that shifting the whole tracker by the same amount is a weak mode. Is it harmful? (b) The detector is stretched along the beam by one part in a thousand. Which measured quantity changes, and which physics sample would reveal it?
+\end{exercise}
+
+\begin{exercise}{ex:t-toy}{Remove a layer (toy)}
+In \toy{track\_fit.py}, remove the fourth pixel layer instead of the first. How do $\sigma(d_0)$ and $\sigma(p_\mathrm{T})$ change at \SI{10}{\GeV}? Then double the thickness of the beam pipe. Explain what you see.
+\end{exercise}

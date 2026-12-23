@@ -1,0 +1,171 @@
+% !TEX root = ../main.tex
+\chapter{Trigger and data acquisition}
+\label{ch:trigger}
+
+Proton bunches cross in CMS 40~million times per second, and an event takes about \SI{1.6}{\mega\byte}~\cite{CMSRun3}. Storing everything would mean more than 60~terabytes every second. This is impossible, and there would be little point in it, because most collisions are of a kind we have seen many times.
+
+The \emph{trigger} decides within microseconds which events are worth keeping, and all others are lost for ever. Unlike the other selections in your analysis, it cannot be repeated. This chapter explains how such a decision can be made in time, and what it does to your data.
+
+% =====================================================================
+\section{A decision in steps}
+\label{sec:ch12-levels}
+
+A good decision needs time, which is not available at 40~million events per second. The decision is therefore made in steps (\cref{fig:ch12-levels}). A first, very fast step looks at little information and removes most events. The next step has fewer events and therefore more time for each.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch12-levels}}
+  \caption{A two-level trigger, with the typical rates of CMS in Run~3~\cite{CMSRun3}. The thickness of the arrows suggests the amount of data.}
+  \label{fig:ch12-levels}
+\end{figure}
+
+\textbf{Level 1} is made of electronics. It sees only coarse data from the calorimeters and the muon chambers, such as sums over groups of cells. The tracker is missing, because its data are too many to read out for every crossing. Level~1 looks for simple objects: a local energy deposit, a muon track that points to the centre, a large total energy. It reduces \SI{40}{\mega\hertz} to about \SI{110}{\kilo\hertz}.
+
+\textbf{The high-level trigger} is software on a computer farm. It has the complete event, including the tracker, and runs a faster version of the normal reconstruction. It stops as soon as an event fails. Its output is a few kilohertz.
+
+\paragraph{Why the latency is fixed.}
+
+New data arrive every \SI{25}{\nano\second}, so the detector cannot stop and wait for the decision. Each chip holds its data in a \emph{pipeline}, a memory with one cell for each crossing (\cref{fig:ch12-pipe}). After a fixed time, the \emph{latency}, the trigger must have answered. If it accepts, the data of that crossing are read out. If not, they are overwritten.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.85\textwidth}{!}{\input{figures/tikz/ch12-pipeline}}
+  \caption{The pipeline. The trigger decision always arrives exactly one latency after the crossing, so no label is needed to find the right data.}
+  \label{fig:ch12-pipe}
+\end{figure}
+
+\begin{example}{the length of the pipeline}
+CMS allows about \SI{4}{\micro\second}~\cite{CMSRun3}. With one crossing every \SI{25}{\nano\second}, the pipeline is 160~cells long. Much of this time is spent on cables. A signal travels about \SI{20}{\cm} in a nanosecond, so \SI{100}{\metre} to the counting room and back takes \SI{1}{\micro\second}. Not much more than \SI{2}{\micro\second} is left for the calculation itself, so it is done by FPGAs, which have a fixed and predictable delay.
+
+A longer latency needs a longer memory on every chip in the detector, so its limit is fixed when the chips are designed, years before the data are taken.
+\end{example}
+
+If the delay of one detector part is set wrongly by one cell, it delivers data from the \emph{neighbouring} crossing. Everything seems to work, but its hits do not match those of the other parts. Finding the correct delays is called \emph{timing in}, and it is the first thing to do with a new system (\cref{ch:bringup}).
+
+% =====================================================================
+\section{Dead time}
+\label{sec:ch12-dead}
+
+Reading out an event takes time. If the next trigger comes in the meantime, it may be lost. Random events come in bunches, so this happens even when the \emph{average} rate is low.
+
+Let the true rate be $R$, and let the system be blind for a time $\tau$ after each recorded event. At the recorded rate $r$, it is blind for a fraction $r\tau$ of the time, so $r=R(1-r\tau)$, or
+\begin{equation}
+  r=\frac{R}{1+R\tau} .
+  \label{eq:ch12-dead}
+\end{equation}
+If each new hit \emph{extends} the blind time, as in a counter with long pulses, the result is $r=R\,e^{-R\tau}$ instead. In this case the recorded rate falls again when the true rate grows further, so a very high rate can look like a low one (\cref{fig:ch12-dead}, left).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/dead_time}
+  \caption{Left: recorded against true rate for the two kinds of dead time. Right: the fraction of events lost when a small buffer stands in front of a readout with a fixed readout time. Made with \toy{dead\_time.py}.}
+  \label{fig:ch12-dead}
+\end{figure}
+
+A small buffer removes most of this loss. It accepts triggers that come close together, and the readout works through them in the quiet moments that follow (\cref{fig:ch12-dead}, right). At half of the maximum rate, a system without a buffer loses \SI{33}{\percent} of the events, but with room for four events it loses less than \SI{1}{\percent}.
+
+Dead time does not bias an analysis if it is measured. The luminosity is counted only while the detector can accept events, and you use this \emph{recorded} luminosity. The dead time must then not be counted a second time in your efficiency.
+
+% =====================================================================
+\section{Turn-on curves}
+\label{sec:ch12-turnon}
+
+A trigger that says ``jet above \SI{40}{\GeV}'' uses its own estimate of the energy, which is coarser than yours, so a jet that you measure at \SI{40}{\GeV} may pass or fail. Plotted against the offline energy, the efficiency rises gradually in a \emph{turn-on curve} (\cref{fig:ch12-turnon}, left).
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/turn_on}
+  \caption{Left: turn-on curves for a threshold at \SI{40}{\GeV} and two online resolutions. Right: for a steeply falling spectrum, many of the accepted events are really below the threshold. Made with \toy{turn\_on.py}.}
+  \label{fig:ch12-turnon}
+\end{figure}
+
+Most spectra fall steeply. There are far more events just below the threshold than above it, and some of them fluctuate upwards. In the example of \cref{fig:ch12-turnon}, with a resolution of \SI{20}{\percent}, \SI{38}{\percent} of the accepted events are below the nominal threshold. They fill the bandwidth without being useful. With \SI{10}{\percent} resolution, the total rate is only \SI{6}{\percent} above that of a perfect trigger instead of \SI{25}{\percent}.
+Better resolution in the trigger thus allows a \emph{lower threshold} for the same rate, which is a main reason for upgrading trigger electronics.
+
+\begin{analysisbox}{stay on the plateau, or measure the slope}
+Choose the offline cut where the trigger is fully efficient, or measure the curve in data and correct for it. In \cref{fig:ch12-turnon} the efficiency reaches \SI{95}{\percent} only at \SI{60}{\GeV}, far above the nominal \SI{40}{\GeV}. Measure the efficiency with events collected by a \emph{different} trigger. A muon trigger is a good choice for studying jets. In a sample collected by the trigger in question, every event has passed it, and the efficiency always comes out as one.
+\end{analysisbox}
+
+% =====================================================================
+\section{The menu}
+\label{sec:ch12-menu}
+
+The full list of conditions is the \emph{trigger menu}. It contains hundreds of lines, and each line is a compromise between a physics group and the available rate. A few techniques are used everywhere.
+
+\begin{itemize}
+  \item \textbf{Combine objects.} Two muons of \SI{15}{\GeV} are far rarer than one. Requiring two objects allows lower thresholds.
+  \item \textbf{Prescale.} Keep only one event in $N$ that passes a given line. This gives samples of common events for calibration. The events must later be given the weight $N$.
+  \item \textbf{Isolation and displacement.} The software level can ask for a quiet surrounding, or for tracks that miss the collision point.
+  \item \textbf{Scouting.} Keep only the objects found by the trigger and drop the raw data. The events are then so small that CMS can record some \SI{30}{\kilo\hertz} of them~\cite{CMSRun3}, but they cannot be reconstructed again.
+  \item \textbf{Parking.} Store extra raw data now, and reconstruct them when computers are free.
+\end{itemize}
+
+\begin{example}{how large must the farm be?}
+The high-level trigger of CMS needs on average \SI{384}{\milli\second} for an event~\cite{CMSRun3}. At \SI{110}{\kilo\hertz}, the number of events being processed at any moment is
+\[
+  \num{110000}\times0.384\approx\num{42000} .
+\]
+The farm has to work on this many events at the same time. If reconstruction becomes \SI{10}{\percent} slower, for example because of more pile-up, then \SI{10}{\percent} more computers are needed, or thresholds must go up.
+\end{example}
+
+\paragraph{When the trigger looks at the wrong crossing.}
+
+The trigger must also find the right \emph{time}. In CMS, radiation slowly changed the pulse shape of the forward crystals, and some signals were assigned to the crossing before~\cite{CMSRun3}. That crossing was then accepted, and because the rules of the readout forbid another trigger directly afterwards, the crossing with the interesting event was lost. This \emph{prefiring} cannot be seen directly in the recorded data, since the lost events are not there. CMS found a loss of about \SI{0.1}{\percent} for a typical dataset, but about \SI{1}{\percent} for events with two energetic forward jets~\cite{CMSRun3}. Analyses
+of such events apply a weight for it.
+
+% =====================================================================
+\section{Data acquisition}
+\label{sec:ch12-daq}
+
+After a level-1 accept, hundreds of sources each hold a piece of the event. The \emph{event builder} collects the pieces that belong together and passes the complete event to one computer. At \SI{110}{\kilo\hertz} and \SI{1.6}{\mega\byte}, this means \SI{180}{\giga\byte} per second through a network.
+
+Each piece carries the number of its event and of its bunch crossing, and the system checks that they agree. If one source slips by a single event, all later events contain its data from the wrong collision, although nothing crashes. Checking these numbers all the time is therefore the most important quality test of a readout, also for a small system in a laboratory.
+
+When a buffer is nearly full, its board sends a \emph{busy} signal, and the trigger pauses until it clears. One slow board can hold up the entire experiment.
+
+\paragraph{Other experiments, other triggers.}
+
+The two-level system suits a collider with hard collisions, but other experiments use other solutions.
+\begin{itemize}
+  \item \textbf{All in software.} LHCb now reads out its full detector at every crossing and selects in software only. Its events are small, and its signals, soft hadrons from $b$ and $c$ decays, cannot be recognised by simple hardware.
+  \item \textbf{The beam as trigger.} In an accelerator neutrino experiment, the beam comes in short pulses at known times, and one simply records everything around each pulse.
+  \item \textbf{Self-triggering.} An underground detector that waits for dark matter or a supernova has no clock to follow. It triggers on its own signals, often on several photosensors that fire together. To catch a supernova, the data of the last minutes may be held in memory until an alarm comes.
+\end{itemize}
+
+\begin{benchbox}{a trigger from three modules}
+In the laboratory, a trigger can be built from two counters, two discriminators and a coincidence unit (\cref{ch:setups}). As in a large experiment, the delays must match, the busy signal must block new triggers, and the rate of accidental coincidences must be known. Always count both the triggers \emph{offered} and the triggers \emph{accepted}, because you need their ratio, the live fraction, to correct any rate that you measure.
+\end{benchbox}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item A trigger works in levels: fast and coarse first, slow and precise later.
+  \item Data wait in pipelines for a fixed latency, which is decided when the chips are designed.
+  \item Random events cause dead time even at low average rates, but a small buffer removes most of it.
+  \item Efficiency turns on gradually, and steep spectra fill the bandwidth with events from below the threshold.
+  \item Measure the trigger efficiency with events that did not need that trigger.
+\end{itemize}
+\end{keypoints}
+
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:r-dead}{A slow laboratory readout}
+Your readout needs \SI{2}{\milli\second} per event and has no buffer. (a) What rate is recorded if triggers come at \SI{100}{\hertz}, and at \SI{1}{\kilo\hertz}? (b) What is the maximum? (c) What changes if you run at a test beam that delivers all its particles in \SI{5}{\second} out of every \SI{30}{\second}?
+\end{exercise}
+
+\begin{exercise}{ex:r-lat}{Longer latency}
+A new trigger needs \SI{12.5}{\micro\second}. (a) How long must the pipeline be? (b) A pixel layer sees \SI{0.5}{\giga\hertz\per\cm\squared}, and a chip of \SI{1}{\cm\squared} stores only hits, not empty crossings. How many hits must it hold on average? By how much does this number fluctuate?
+\end{exercise}
+
+\begin{exercise}{ex:r-presc}{Prescales}
+A line ``jet above \SI{60}{\GeV}'' would fire at \SI{20}{\kilo\hertz}. (a) Which prescale is needed for \SI{10}{\hertz}? (b) An unprescaled line exists for jets above \SI{500}{\GeV}. How would you measure a jet spectrum from 80 to \SI{1000}{\GeV}? What does the statistical error do at the borders between lines?
+\end{exercise}
+
+\begin{exercise}{ex:r-ortho}{A circular measurement}
+A student measures the efficiency of a missing-energy trigger in events with two jets, taken from the dataset collected by that same trigger, and finds \SI{100}{\percent}. What went wrong? Suggest a better sample, and one condition that it must satisfy.
+\end{exercise}
+
+\begin{exercise}{ex:r-toy}{Resolution and rate (toy)}
+In \toy{turn\_on.py}, raise the threshold for the \SI{20}{\percent} resolution until the rate equals that of the \SI{10}{\percent} case at \SI{40}{\GeV}. By how much did the point of \SI{95}{\percent} efficiency move? Express the value of better resolution in \si{\GeV}.
+\end{exercise}

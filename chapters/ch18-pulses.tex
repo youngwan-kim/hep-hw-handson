@@ -1,0 +1,373 @@
+% !TEX root = ../main.tex
+\chapter{Cables, pulses and the oscilloscope}
+\label{ch:pulses}
+
+Many detectors give pulses of a few nanoseconds. Before they reach an ADC, they pass through cables, connectors and boxes, and each of these can change them. A pulse may come back as an echo, lose its
+sharp edge, or split in two, and such effects are easily mistaken for real signals.
+
+This chapter explains how a fast pulse travels, how to look at it without
+changing it, and how pulses become logic signals that can be counted.
+
+% =====================================================================
+\section{Pulses on a cable}
+\label{sec:ch18-cable}
+
+In everyday electricity, a wire simply connects two points. This works as long as the signal changes slowly compared with the time it needs to cross the wire. In a typical
+coaxial cable, signals travel at \SI{66}{\percent} of the speed of light~\cite{RG58}, or \SI{5}{\ns} per metre. A pulse with a \SI{2}{\ns} edge is
+therefore shorter than one metre of cable. It moves through the cable as a \emph{wave}, and at any moment the two ends do not know about each other.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch18-coax}}
+  \caption{A coaxial cable. The pulse is an electric and magnetic field between the conductors. The return current flows on the inside of the shield, directly opposite.}
+  \label{fig:ch18-coax}
+\end{figure}
+
+The wave has a voltage $V$ between the conductors and a current $I$ along them (\cref{fig:ch18-coax}). Their ratio, the \emph{characteristic impedance} $Z_0=V/I$, is fixed by the geometry and the insulator. Laboratory cables have
+$Z_0=\SI{50}{\ohm}$. You cannot find this value with a multimeter, which shows an open circuit between the conductors and almost zero along the wire. Only a \emph{moving pulse} sees the \SI{50}{\ohm}.
+
+\subsection{Echoes}
+
+The wave arrives at the end of the cable with $V/I=Z_0$. If the cable ends in a resistor $R$, Ohm's law demands $V/I=R$, and both can be true only if $R=Z_0$. Otherwise a part of the wave must turn back, so that the sum of both waves fits the
+resistor. The reflected fraction is
+\begin{equation}
+  \rho=\frac{R-Z_0}{R+Z_0}.
+  \label{eq:ch18-rho}
+\end{equation}
+An open end reflects everything upright, so the voltage at the end doubles, while a short reflects everything inverted (\cref{fig:ch18-reflect}). A
+resistor of \SI{50}{\ohm} reflects nothing, as if the cable went on for ever. Adding it is called \emph{terminating} the cable.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch18-reflect}}
+  \caption{A pulse at the end of a cable, before and after it arrives.}
+  \label{fig:ch18-reflect}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/reflections}
+  \caption{A photomultiplier pulse after \SI{5}{\metre} of cable. The anode is a current source and does not terminate its own end. Left: with the scope at \SI{1}{\mega\ohm}, the pulse is twice as high and runs back and forth every
+  \SI{50}{\ns}. Right: small mistakes give small echoes. Loss in the cable is ignored. Made with \toy{reflections.py}.}
+  \label{fig:ch18-refl}
+\end{figure}
+
+\Cref{fig:ch18-refl} shows the effect on a real pulse. With the scope input at \SI{50}{\ohm} you see one clean pulse, but at \SI{1}{\mega\ohm} you see a whole train. Each echo looks like a
+new particle, so a counter behind this cable would count one muon many times.
+
+\begin{example}{how far away is the fault?}
+The scope is set to \SI{50}{\ohm}, yet a second, smaller pulse follows the first after \SI{80}{\ns}. The scope end is correct, so the echo must run between a bad point and the open end at the detector. It covers this distance twice, at \SI{5}{\ns} per
+metre, so the bad point is \SI{8}{\metre} away from the \emph{detector}, perhaps a damaged connector. If the echo is inverted, the impedance there is too low, and water or a partial short is likely. If it is upright, there is a poor contact. Instruments called
+\emph{time-domain reflectometers} use the same principle.
+\end{example}
+
+\paragraph{Where to terminate.} Place the \SI{50}{\ohm} at the \emph{end} of the line, where the last device is, and use only one termination per cable. If you split a signal with a T-piece, each branch adds \SI{50}{\ohm} in parallel, which
+makes \SI{25}{\ohm}. The pulse shrinks to two thirds and there is an echo. To see a signal on the scope on its way to another module, let the cable pass a T-piece at a scope input of \SI{1}{\mega\ohm}, with the
+termination in the last module. To send it to two places, use an active \emph{fan-out}.
+
+\paragraph{Loss.}
+
+A long cable also weakens the pulse, and fast parts suffer most. High frequencies flow only in a thin skin of the copper, so they see more resistance. For common RG-58 cable the loss is about \SI{18}{\decibel} per
+\SI{100}{\metre} at \SI{100}{\mega\hertz}, and \SI{5}{\decibel} at \SI{10}{\mega\hertz}~\cite{RG58}. A loss of \SI{20}{\decibel} is a factor of ten in voltage.
+
+\begin{example}{a long way to the counting room}
+After \SI{10}{\metre}, the part of the pulse near \SI{100}{\mega\hertz} keeps $10^{-1.8/20}=\SI{81}{\percent}$ of its height. After \SI{50}{\metre} only \SI{36}{\percent} is left, while the slow part near \SI{10}{\mega\hertz} keeps
+\SI{75}{\percent}. The edge becomes round, and since timing depends on the slope (\cref{sec:ch03-time}), the time resolution suffers. For this reason modern experiments digitise at the detector and send light.
+\end{example}
+
+\paragraph{Connectors.} \Cref{tab:ch18-conn} lists the common types. The most frequent cause of a strange signal is a bad cable or connector. Wiggle it and watch the scope. If the signal changes, throw the cable away so that nobody uses it again.
+
+
+\begin{table}[ht]
+  \centering
+  \caption{Connectors that you will meet. Ratings depend on the maker and model.}
+  \label{tab:ch18-conn}
+  \small
+  \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+    \toprule
+    Type & Used for & Watch out for \\
+    \midrule
+    BNC & signals, \SI{50}{\ohm}, up to some GHz & comes also in \SI{75}{\ohm}, which looks almost the same \\
+    LEMO 00 & signals on NIM modules, compact & pull on the sleeve, never on the cable \\
+    SMA & fast signals, GHz & tighten gently; a torque wrench is better \\
+    SHV & high voltage & does not mate with BNC, on purpose (\cref{ch:power}) \\
+    Ribbon, D-sub & many slow channels & pin~1; both ends may count in a different order \\
+    Optical & data & never look into a fibre; a speck of dust blocks the light \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{The oscilloscope}
+\label{sec:ch18-scope}
+
+An oscilloscope draws voltage against time. It looks complicated, but for detector pulses only a few settings matter. Set them in this order.
+
+\begin{description}
+  \item[Input impedance.] \SI{50}{\ohm} for a signal on a cable, \SI{1}{\mega\ohm} for a probe. The wrong choice is a very common error. Check the maximum voltage first, because a \SI{50}{\ohm} input is destroyed by a few volts DC, let alone by a bias voltage.
+  \item[Coupling.] DC shows the true signal, including any offset. AC removes the constant part, which helps to see small noise on a high level, but it also shifts the baseline when the rate is high, since
+        the average must be zero. Begin with DC.
+  \item[Vertical scale.] Make the pulse fill most of the screen. The ADC in a scope often has only 8~bits for the complete screen, so a small trace is also a coarse one.
+  \item[Time scale.] Make the pulse a few divisions wide.
+  \item[Trigger.] The scope waits until the signal crosses a \emph{level} in a given \emph{direction}, and then draws the trace around this moment (\cref{fig:ch18-trigger}).
+\end{description}
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.78\textwidth}{!}{\input{figures/tikz/ch18-trigger}}
+  \caption{Triggering on a negative pulse. The level must lie between the noise and the peak. A digital scope also shows what happened before the trigger.}
+  \label{fig:ch18-trigger}
+\end{figure}
+
+In \emph{auto} mode the scope draws something even if no trigger comes. In \emph{normal} mode it waits. Use auto to find the baseline, then normal to see only real pulses. \emph{Single} takes one picture and stops. If the level is too high, the screen stays empty although the detector is working, and if it is too low, the scope triggers on noise. Start high, lower the level slowly and watch.
+
+\subsection{Bandwidth and sampling rate}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/scope_bandwidth}
+  \caption{A pulse with a rise time below \SI{1}{\ns}. Left: a scope with too little bandwidth makes it lower, later and longer. Right: too few samples miss the peak, and the line drawn between them is misleading.
+  Made with \toy{scope\_bandwidth.py}.}
+  \label{fig:ch18-bw}
+\end{figure}
+
+A scope of bandwidth $f$ cannot show a rise time shorter than~\cite{TekXYZ}
+\begin{equation}
+  t_\mathrm{r}\approx\frac{0.35}{f},
+  \label{eq:ch18-bw}
+\end{equation}
+which is \SI{3.5}{\ns} for \SI{100}{\mega\hertz} and \SI{0.7}{\ns} for \SI{500}{\mega\hertz}. The rise times of source, cable and scope add in quadrature. \Cref{fig:ch18-bw} shows what happens to a fast pulse. The area, which is the charge, survives better
+than the height.
+
+A digital scope also has a \emph{sampling rate}. It should be at least 2.5 times the highest frequency in the signal, and 10 times if the points are simply joined by lines~\cite{TekXYZ}. Check the rate shown on the screen, because it may be shared among the channels in use, and it drops
+at slow time scales, where the memory is too small.
+
+Most scopes have a button that limits the bandwidth to \SI{20}{\mega\hertz}. It makes traces look cleaner, but it also removes most of a fast pulse, about three quarters of the height in this example. Check that it is off.
+
+\begin{procedure}{seeing a pulse for the first time}
+\begin{steps}
+  \item \textbf{Check the scope alone.} Connect its own test signal, usually a square wave of \SI{1}{\kilo\hertz}.
+        \expectnote{a square wave with the height printed next to the connector.}
+  \item \textbf{Know what you expect:} polarity, height, width. A photomultiplier with 100 photoelectrons and a gain of \num{e6} gives \SI{16}{\pico\coulomb}. Spread over \SI{10}{\ns} this is
+        \SI{1.6}{\milli\ampere}, or \SI{-80}{\milli\volt} into \SI{50}{\ohm}.
+  \item \textbf{Make sure no high voltage can reach the input}, for example through a wrong cable or a missing blocking capacitor.
+  \item \textbf{Connect the signal} with the detector off. Set \SI{50}{\ohm}, DC, \SI{20}{\milli\volt} and \SI{20}{\ns} per division, auto trigger.
+        \expectnote{a flat line at zero, a few millivolts thick or less.}
+        \otherwise{a regular pattern is pickup (\cref{ch:noise}). An offset may come from the amplifier.}
+  \item \textbf{Turn on the detector} as described in \cref{ch:power}.
+  \item \textbf{Switch to normal trigger}, falling slope for negative pulses, with the level at about a quarter of the expected height.
+        \expectnote{occasional pulses of varying height.}
+        \otherwise{lower the level slowly until noise triggers. If only noise appears, check the bias, then the cable.}
+  \item \textbf{Test that they are real.} Bring a source closer, or close the light shutter. The rate must change.
+  \item \textbf{Save} one screen picture and one data file, and write the settings in the logbook.
+\end{steps}
+\end{procedure}
+
+\begin{example}{measuring the gain from dark counts}
+Dark counts can be useful. With the trigger just above the noise, a silicon photomultiplier shows traces at one, two and three times the same height. Each step is one more fired cell (\cref{sec:ch06-sipm}), so the distance between the steps gives you the gain without any
+source.
+\end{example}
+
+\subsection{Probes}
+\label{sec:ch18-probe}
+
+To look at a point on a circuit board, you need a probe. A plain cable would load the circuit with its capacitance, about \SI{100}{\pico\farad}. The common \emph{10$\times$ probe} (\cref{fig:ch18-probe}) contains a resistor of \SI{9}{\mega\ohm} which, with the
+\SI{1}{\mega\ohm} of the scope, divides the signal by ten. In return its load is only about \SI{10}{\pico\farad}~\cite{TekProbes}.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.8\textwidth}{!}{\input{figures/tikz/ch18-probe}}
+  \caption{A 10$\times$ probe. The resistors divide slow signals by ten, and the capacitors must do the same for fast ones, so $C_1$ has to be adjusted to the scope.}
+  \label{fig:ch18-probe}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Compensate it.} Fast signals are divided by the capacitors and slow ones by the resistors, and both ratios must agree. Connect the test signal of the scope and turn the small screw until the square wave is square.
+  \item \textbf{Use a short ground lead.} The long clip wire has inductance. Together with the probe capacitance it rings after every fast edge~\cite{TekProbes}, which can be mistaken for ringing in the circuit. Use the short spring around the tip.
+  \item \textbf{The ground clip is connected to earth}, through the mains plug of the scope. If you clip it to a point at another voltage, you make a short circuit, which can destroy the board. To see the difference between two live points, use a differential probe.
+  \item \textbf{Remember the factor.} Check that the scope knows about the 10$\times$.
+  \item \textbf{Do not probe the input of a charge amplifier.} Adding \SI{10}{\pico\farad} there changes the noise and the gain (\cref{sec:ch11-noise}). Look at the output.
+\end{itemize}
+
+% =====================================================================
+\section{Digitizers and sampling}
+\label{sec:ch18-digi}
+
+For data taking you often use a \emph{digitizer}, a board or box that samples a few channels at high rate and sends the waveforms to a computer, where they are analysed as in \cref{ch:benchdata}. It works like a digital oscilloscope without the screen, and both have the same limits.
+
+\paragraph{Bits and range.}
+
+An ADC with $n$ bits divides its full range into $2^n$ steps. The step adds a rounding error with a spread of one step divided by $\sqrt{12}$ (\cref{sec:ch11-digit}). An oscilloscope with 8~bits and \SI{20}{\milli\volt} per division over eight divisions has steps of \SI{0.63}{\milli\volt} and a rounding error of \SI{0.18}{\milli\volt}, well below the noise of most amplifiers. At \SI{200}{\milli\volt} per division it is ten times larger, and a pulse of a few millivolts is lost in the steps. This is the reason for the rule in \cref{sec:ch18-scope} to make the pulse fill the screen, or the input range of the digitizer.
+
+Not all the bits on the datasheet are useful. Noise and distortion inside the ADC reduce them to the \emph{effective number of bits} (ENOB), computed from the measured signal-to-noise-and-distortion ratio as $(\mathrm{SINAD}-1.76\,\mathrm{dB})/6.02\,\mathrm{dB}$~\cite{ADIenob}. An ENOB one or two bits below the nominal value is common, and it falls at high frequencies \rot. When you compare digitizers, use the ENOB at the frequencies of your pulse.
+
+Most digitizers also have an adjustable offset. Use it to place the baseline near one end of the range: for negative pulses near the top, for positive ones near the bottom. This doubles the usable range compared with a baseline in the middle.
+
+\paragraph{Sampling and aliasing.} A digitizer that samples at a rate $f_\mathrm{s}$ can only represent frequencies below $f_\mathrm{s}/2$. Higher frequencies do not disappear but fold back and appear as false low frequencies, called \emph{aliases} (\cref{fig:ch18-sampling}, left). A pickup at \SI{70}{\mega\hertz} sampled at \SI{100}{MS/s} looks like a signal at \SI{30}{\mega\hertz}, and no analysis can tell the difference afterwards. It can only be prevented by a low-pass filter \emph{before} the ADC, which most digitizers have. When you search for noise, change the sampling rate: a true frequency stays where it is, while an alias moves.
+
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/adc_sampling}
+  \caption{Left: a sine of \SI{70}{\mega\hertz} sampled at \SI{100}{MS/s}. The samples are equally well described by a sine of \SI{30}{\mega\hertz}, and that is what the data will show. Right: the error of the time at half height, found by linear interpolation between noiseless samples, against the number of samples on a rising edge of \SI{1}{\ns}. Made with \toy{adc\_sampling.py}.}
+  \label{fig:ch18-sampling}
+\end{figure}
+
+\paragraph{Samples on the edge.}
+
+For timing, it matters how many samples fall on the rising edge. With linear interpolation between them, the time at half height has an error that depends on where the samples happen to fall. \Cref{fig:ch18-sampling}, right, shows it for a rise time of \SI{1}{\ns} without noise. With three samples on the edge between 10 and \SI{90}{\percent}, the error is \SI{3}{\pico\second}. With two it is \SI{9}{\pico\second}, with one \SI{65}{\pico\second}, and with one sample every \SI{2}{\ns}, \SI{300}{\pico\second}. The error scales with the rise time. The rule of three samples in \cref{sec:ch25-wave} comes from here.
+
+Fast timing therefore needs several gigasamples per second. Many digitizers for detector work reach this with \emph{switched-capacitor} chips: the signal is stored in a ring of about a thousand small capacitors at several gigasamples per second, and digitised slowly after a trigger~\cite{RittDRS}. The window is short, a few hundred nanoseconds, but the timing can reach a few picoseconds.
+
+\paragraph{Triggers, memory and rate.}
+
+Besides the edge trigger of \cref{fig:ch18-trigger}, most instruments offer other conditions: a pulse that is wider or narrower than a set time, a signal that leaves a window, or an external trigger from a coincidence unit. An external trigger is best for data taking, because it decides independently of the channel you want to measure.
+
+The rate at which a scope or digitizer can record is often the real limit. After each trigger the waveform has to be stored and sent to the computer, and during this time it is blind. The following settings help.
+\begin{itemize}
+  \item \textbf{Segmented memory} (also called fast frame): the memory is divided into many short records, each filled by one trigger with its time stamp, and all are read out together later. The dead time between triggers falls from milliseconds to microseconds.
+  \item \textbf{Shorter records and fewer channels.} A record of \num{1000} samples on two channels transfers ten times faster than \num{10000} samples on four. Record what the analysis needs, including some baseline before the pulse, and leave out the rest.
+\end{itemize}
+Measure the recorded rate against the trigger rate. If they differ, you have dead time, and with it a bias against events that come in bursts.
+
+\begin{procedure}{measuring the rise time and jitter of a readout}
+\begin{steps}
+  \item \textbf{Split a fast generator pulse} with a resistive splitter, and feed it into two channels with cables of equal length. Terminate both in \SI{50}{\ohm}.
+  \item \textbf{Measure the rise time} of each channel with the 10--\SI{90}{\percent} measurement of the scope or in your analysis.
+        \expectnote{the generator rise time and the scope rise time of \cref{eq:ch18-bw}, added in quadrature.}
+  \item \textbf{Measure the time difference} between the two channels at half height, for some thousand pulses.
+        \expectnote{a constant mean and a narrow spread.}
+  \item \textbf{Divide the spread by $\sqrt2$} to get the jitter of one channel, if both are alike.
+        \otherwise{a spread that changes with the sampling rate or the amplitude points to interpolation or to too few bits.}
+  \item \textbf{Reduce the amplitude} to that of your real pulses and repeat. The jitter grows as the slope falls (\cref{eq:ch03-jitter}).
+  \item \textbf{Write down} the result. No detector with a better resolution than this can be measured with the setup.
+\end{steps}
+\end{procedure}
+
+% =====================================================================
+\section{Logic signals}
+\label{sec:ch18-logic}
+
+A logic signal carries only a yes or a no, which makes it much less sensitive to noise than an analogue pulse. Several standards exist side by side (\cref{fig:ch18-levels}).
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch18-levels}}
+  \caption{Three logic standards. NIM is negative and needs \SI{50}{\ohm}. TTL is positive. LVDS uses the difference between two wires.}
+  \label{fig:ch18-levels}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{NIM} is the standard of fast modular electronics. ``True'' is \SI{-0.8}{\volt} and ``false'' is \SI{0}{\volt}. The standard defines currents into \SI{50}{\ohm}~\cite{LeCroyNIM}, so a NIM signal without
+        termination has the wrong height.
+  \item \textbf{TTL} and similar standards are positive, with true at a few volts. Pulse generators, stages and most commercial devices use it. Check the input first, since some modern ones accept only \SI{3.3}{\volt}, \SI{2.5}{\volt} or less and are destroyed by a \SI{5}{\volt} signal.
+  \item \textbf{LVDS} sends a current of \SI{3.5}{\milli\ampere} through \SI{100}{\ohm} between two wires, for a swing of \SI{350}{\milli\volt}~\cite{TILVDS}. Noise that hits both wires
+        equally cancels in the difference. It is the usual choice between chips and FPGAs.
+\end{itemize}
+The standards do not fit together directly. A NIM output connected to a TTL input does nothing, and the reverse can damage the module. Use a \emph{level translator}.
+
+\paragraph{Discriminator, delay, coincidence.}
+
+A simple trigger can be built from three kinds of module (\cref{fig:ch18-coinc}). A \textbf{discriminator} turns a pulse above threshold into a logic pulse of fixed width. A
+\textbf{delay}, often just a length of cable, corrects differences in time. A \textbf{coincidence} gives a signal while all its inputs are true.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch18-coinc}}
+  \caption{A coincidence of two counters. The output exists only while both logic pulses overlap, so it starts with the \emph{later} one.}
+  \label{fig:ch18-coinc}
+\end{figure}
+
+The width of the logic pulses is a compromise. If they are too short, small differences in time destroy the overlap and real events are lost, but if they are too long, unrelated pulses overlap by chance (\cref{ch:setups}). Typical values are 20 to \SI{50}{\ns} for
+scintillators \rot.
+
+The output time of a simple discriminator depends on the pulse height, which is time walk (\cref{sec:ch03-time}). A \emph{constant-fraction} discriminator corrects this. A model called \emph{updating} extends its output if a second pulse arrives, which produces the
+extending dead time of \cref{sec:ch12-dead}. Many modules also have a minimum threshold of some \SI{30}{\milli\volt}, so your smallest useful pulse must be higher.
+
+\begin{benchbox}{setting a threshold with the scope}
+Connect the analogue pulse to one channel, through a T-piece at \SI{1}{\mega\ohm} on its way to the discriminator. Connect the logic output to a second channel at \SI{50}{\ohm}. Trigger on the \emph{logic} signal. The screen now shows only the pulses that passed, and from the lowest of them you can read off
+the threshold and see how far it is from the noise.
+\end{benchbox}
+
+\begin{analysisbox}{the cable in your efficiency}
+Delays between detector parts are calibrated to a fraction of a nanosecond, cable by cable. If one cable is replaced by a longer one, all hits behind it move by \SI{5}{\ns} per metre, and the trigger may assign them to the wrong crossing. You then see an inefficiency in
+one region from one date on (\cref{ch:trigger}). Such shifts are corrected by the ``updated timing constants'' that a collaboration announces from time to time.
+\end{analysisbox}
+
+% =====================================================================
+\section{When something goes wrong}
+
+\Cref{tab:ch18-trouble} sorts the common surprises by what the screen shows.
+
+\begin{table}[H]
+  \centering
+  \caption{Strange things on the oscilloscope.}
+  \label{tab:ch18-trouble}
+  \begin{troubletable}
+    Empty screen & Level too high, normal mode, wrong channel as trigger source & Switch to auto; look for the baseline \\\addlinespace
+    Pulse twice as high as expected, with echoes & Input at \SI{1}{\mega\ohm} & Switch to \SI{50}{\ohm}; echoes must vanish \\\addlinespace
+    Echo at a fixed delay & Bad connector or a forgotten branch & Its distance from the open end is the delay $\div$ \SI{10}{\ns\per\metre} \\\addlinespace
+    Pulse height \SI{67}{\percent} & Two terminations & Count the \SI{50}{\ohm} inputs on the line \\\addlinespace
+    Edge always \SI{3.5}{\ns} or slower & Bandwidth of the scope, or its limiter & Compare with $0.35/f$; check the menu \\\addlinespace
+    Ringing after each edge & Long ground lead of the probe & Use the short spring; the ringing changes \\\addlinespace
+    Baseline moves with the rate & AC coupling & Switch to DC \\\addlinespace
+    Trace jumps left and right & Trigger on a noisy or slow edge & Trigger on the logic signal; adjust the level \\\addlinespace
+    Signal at a frequency that moves with the sampling rate & Aliasing & Change the rate; add a low-pass filter before the ADC \\\addlinespace
+    Small pulses look like staircases & Range too large for the bits & Reduce the range; move the baseline with the offset \\\addlinespace
+    Fewer events recorded than triggered & Dead time of the transfer & Segmented memory; shorter records \\\addlinespace
+    Signal comes and goes & Broken cable or loose connector & Wiggle it; replace it \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Signals travel at \SI{5}{\ns\per\metre}. A cable longer than the pulse edge must be terminated.
+  \item Terminate once, at the end, with \SI{50}{\ohm}. Open ends echo upright, shorts echo inverted.
+  \item On the scope, set the impedance, coupling, scales and trigger, in this order.
+  \item A scope cannot show edges faster than $0.35/f$.
+  \item A digitizer folds frequencies above half its sampling rate back as aliases. For timing, put at least three samples on the edge.
+  \item A 10$\times$ probe needs compensation and a short ground lead. Its clip is at earth.
+  \item Check the logic standard before you connect two devices.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:s-echo}{Reading echoes}
+After a main pulse of \SI{-100}{\milli\volt}, the scope (at \SI{50}{\ohm}) shows a pulse of \SI{+20}{\milli\volt} after \SI{60}{\ns}, and then almost nothing. The source end is open. (a) Where is the problem? (b) What is the impedance there? Assume that the cable has no loss, and that the
+main pulse is first reflected at the faulty point and comes back by the open source.
+\end{exercise}
+
+\begin{exercise}{ex:s-split}{One signal, two users}
+A colleague connects your counter to a discriminator (\SI{50}{\ohm}) and to the scope (\SI{50}{\ohm}) with a T-piece, and finds the threshold ``wrong by a third''. Explain. Give two correct ways to do it.
+\end{exercise}
+
+\begin{exercise}{ex:s-rise}{The true rise time}
+A scope of \SI{350}{\mega\hertz} shows a rise time of \SI{1.8}{\ns}. What is the rise time of the pulse itself? Would a scope of \SI{100}{\mega\hertz} have been good enough to find out?
+\end{exercise}
+
+\begin{exercise}{ex:s-probe}{Loading a circuit}
+A node has a resistance of \SI{10}{\kilo\ohm} to its source. Find the 10--\SI{90}{\percent} rise time, $2.2RC$, caused by (a) a 10$\times$ probe of \SI{11}{\pico\farad}, (b) a 1$\times$ probe of \SI{100}{\pico\farad}. The true signal rises in \SI{0.3}{\micro\second}. Which measurement can you trust?
+\end{exercise}
+
+\begin{exercise}{ex:s-time}{Coincidence width}
+Two counters are connected with cables of 3 and \SI{8}{\metre}. The counters themselves have a jitter of \SI{1}{\ns} each. (a) Which delay must be added, and where? (b) The coincidence unit needs \SI{3}{\ns} of overlap. How wide must the logic pulses be, if the
+difference in time may vary by $\pm4$ standard deviations after the correction? (c) And without the correction?
+\end{exercise}
+
+\begin{exercise}{ex:s-len}{Short and unterminated (toy)}
+In \toy{reflections.py}, keep the scope at \SI{1}{\mega\ohm} and shorten the cable from 5 to 1 and \SI{0.4}{\metre}. You might hope that a short cable needs no termination. What do you see instead of a clean pulse? Where does the charge go, and what would
+the real signal do after some microseconds?
+\end{exercise}
+
+\begin{exercise}{ex:s-alias}{A ghost at 20 MHz}
+A digitizer at \SI{250}{MS/s} shows a noise line at \SI{20}{\mega\hertz}. (a) Which true frequencies between 0 and \SI{1}{\giga\hertz} could produce it? (b) You change the rate to \SI{200}{MS/s} and the line moves to \SI{30}{\mega\hertz}. What is the true frequency?
+\end{exercise}
+
+\begin{exercise}{ex:s-samp}{Enough samples (toy)}
+A SiPM pulse rises in \SI{3}{\ns}. (a) Using \cref{fig:ch18-sampling}, which sampling rate gives an interpolation error below \SI{10}{\pico\second}? Remember that the error scales with the rise time. (b) Check your answer with \toy{adc\_sampling.py}. (c) Why is this error usually smaller than the jitter from noise?
+\end{exercise}
+

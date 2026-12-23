@@ -1,0 +1,12 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{cover-style}
+% The pulse on an oscilloscope grid of 21 mm squares, sampled every 7 mm
+\begin{document}
+\begin{tikzpicture}[declare function={p(\t)=(\t>0)*105*(\t/21)*exp(1-\t/21);}]
+\coverpage\covertitle
+\foreach \i in {2,...,8} \draw[thin rule] (0,21*\i) -- (210,21*\i);
+\foreach \i in {1,...,9} \draw[thin rule] (21*\i,42) -- (21*\i,168);
+\draw[wire,line width=2pt] (-2,63) -- (42,63) -- plot[domain=0:170,samples=250] ({42+\x},{63+p(\x)});
+\foreach \i in {0,...,29} \fill[accent] ({3.5+7*\i},{63+p(3.5+7*\i-42)}) circle (1.7);
+\end{tikzpicture}
+\end{document}

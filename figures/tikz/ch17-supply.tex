@@ -1,0 +1,18 @@
+\begin{tikzpicture}[x=1cm,y=1cm,blk/.style={draw=bkink,fill=white,line width=0.7pt,minimum height=1.05cm,minimum width=1.95cm,align=center,font=\footnotesize}]
+  \node[blk] (osc) at (0,0) {oscillator\\(tens of kHz)};
+  \node[blk] (tr) at (2.75,0) {step-up\\transformer};
+  \node[blk] (cw) at (5.5,0) {voltage\\multiplier};
+  \node[blk] (fil) at (8.25,0) {output\\filter};
+  \node[blk,fill=bkblue!10] (ctl) at (0,-2.4) {control\\loop};
+  \node[blk] (div) at (8.25,-2.4) {resistive\\divider};
+  \node[blk] (im) at (5.5,-2.4) {current\\monitor};
+  \draw[-{Stealth}] (-2.1,0) node[note,left]{\SI{12}{\volt}}--(osc);
+  \draw[-{Stealth}] (osc)--(tr); \draw[-{Stealth}] (tr)--(cw); \draw[-{Stealth}] (cw)--(fil);
+  \draw[-{Stealth},bkred,line width=1pt] (fil)--(10.6,0) node[note,right,text=bkink]{HV out};
+  \draw[-{Stealth}] (fil)--(div);
+  \draw[-{Stealth}] (cw)--(im);
+  \draw[-{Stealth}] (im)--(ctl) node[note,pos=0.62,above]{$I_\mathrm{mon}$};
+  \draw[-{Stealth}] (div.south)--++(0,-0.45)-|(ctl.south) node[note,pos=0.25,below]{$V_\mathrm{mon}$};
+  \draw[-{Stealth}] (ctl)--(osc) node[note,midway,right]{drive};
+  \draw[-{Stealth}] (-2.1,-2.4) node[note,left,align=right]{$V_\mathrm{set}$, $I_\mathrm{set}$\\trip, ramp}--(ctl);
+\end{tikzpicture}

@@ -1,0 +1,10 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]}]
+  \draw[line width=5pt,black!25] (0,0) rectangle (7.4,3.6); \draw (0,0) rectangle (7.4,3.6);
+  \fill[bkblue!35] (1.6,0.9) rectangle (5.6,1.35); \node at (3.6,1.12) {cold plate}; \fill[bkorange!70] (2.6,1.35) rectangle (4.6,1.55); \node[above] at (3.6,1.55) {module};
+  \draw[->,bkblue,thick] (-1.3,1.0)--(1.6,1.0); \draw[->,bkblue,thick] (1.6,1.25)--(-1.3,1.25); \node[left] at (-1.3,1.12) {coolant};
+  \draw[->,thick] (-1.3,2.9)--(0.9,2.9); \node[left] at (-1.3,2.9) {dry gas}; \draw[->,thick] (6.5,0.45)--(8.4,0.45) node[right] {small exit, slight overpressure};
+  \fill[bkred] (2.2,1.45) circle (2pt); \draw[bkred] (2.2,1.45)--(1.5,2.1) node[left] {$T$};
+  \fill[bkred] (5.9,2.7) circle (2pt); \node[bkred,left] at (5.9,2.75) {dew point};
+  \draw[thick] (5.6,1.12)--(6.4,1.12)--(6.4,1.8)--(8.4,1.8); \node[right] at (8.4,1.8) {cables, sealed at the wall};
+  \draw (7.1,3.6)--(7.9,3.3) node[right] {lid switch to the interlock};
+\end{tikzpicture}

@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \begin{scope}
+    \fill[black!70] (0,3.5) rectangle (5.4,3.6); \node[note,above] at (2.7,3.6) {GEM};
+    \fill[bkblue!5] (0,0.15) rectangle (5.4,3.5);
+    \foreach \x in {0,1.2,2.4,3.6,4.8} {\fill[bkorange!45] (\x,1.85) rectangle (\x+0.6,2.15); \fill[black!80] (\x,2.15) rectangle (\x+0.6,2.2) (\x,1.80) rectangle (\x+0.6,1.85);}
+    \foreach \x in {0.1,0.9,...,5.0} \fill[bkorange!90!black] (\x,0.05) rectangle (\x+0.5,0.15);
+    \draw[charged,-{Stealth}] (1.0,4.2)--(2.6,-0.35);
+    \fill[bkred] (1.65,2.75) circle (1.8pt); \draw[electron,-{Stealth},line width=0.8pt] (1.65,2.7)--(2.05,2.2);
+    \fill[bkred!40] (2.07,2.15)--(2.13,2.15)--(2.38,1.8)--(2.5,0.2)--(1.7,0.2)--(1.82,1.8)--cycle;
+    \node[note,anchor=west] at (3.1,2.9) {drift}; \node[note,anchor=west] at (3.1,1.0) {transfer};
+    \node[note,anchor=west,align=left] at (5.5,2.0) {foil with\\holes}; \node[note,anchor=west] at (5.5,0.1) {pads};
+  \end{scope}
+  \begin{scope}[xshift=7.8cm]
+    \fill[black!70] (0,3.5) rectangle (5.4,3.6); \node[note,above] at (2.7,3.6) {Micromegas};
+    \fill[bkblue!5] (0,0.15) rectangle (5.4,3.5);
+    \draw[black!80,line width=1.4pt,dash pattern=on 4pt off 3pt] (0,0.75)--(5.4,0.75);
+    \foreach \x in {0.1,0.9,...,5.0} \fill[bkorange!90!black] (\x,0.05) rectangle (\x+0.5,0.15);
+    \draw[charged,-{Stealth}] (1.0,4.2)--(2.6,-0.35);
+    \fill[bkred] (1.65,2.4) circle (1.8pt); \draw[electron,-{Stealth},line width=0.8pt] (1.65,2.3)--(1.65,0.85);
+    \fill[bkred!45] (1.63,0.75)--(1.67,0.75)--(1.85,0.15)--(1.45,0.15)--cycle;
+    \node[note,anchor=west] at (2.75,2.2) {drift, a few mm}; \node[note,anchor=west,align=left] at (5.5,0.75) {mesh}; \node[note,anchor=west] at (3.0,0.44) {gap, \SI{0.1}{\mm}};
+  \end{scope}
+\end{tikzpicture}

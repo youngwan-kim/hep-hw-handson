@@ -1,0 +1,310 @@
+% !TEX root = ../main.tex
+\chapter{Services and slow control}
+\label{ch:services}
+
+Besides voltage, a detector needs the right gas, a stable temperature, dry air and darkness, for months, also at night and at weekends. These \emph{services} are rarely described in papers, although experiments lose much time because of them.
+
+This chapter covers the common services and the systems that watch them.
+
+% =====================================================================
+\section{Gas}
+\label{sec:ch22-gas}
+
+\Cref{fig:ch22-gas} shows a simple gas system. The gas comes from cylinders, and reducers bring the pressure down. Flow controllers set the ratio of the components. The mixture passes through the chamber and leaves through a \emph{bubbler}, a small vessel in which the
+gas must rise through some oil. It shows that gas flows, and it keeps air from coming back. A column of \SI{1}{\cm} of oil corresponds to about \SI{1}{\milli\bar}.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{\textwidth}{!}{\input{figures/tikz/ch22-gas}}
+  \caption{A gas system for one chamber. If the exit is blocked, the pressure is released through the safety bubbler, and the chamber survives.}
+  \label{fig:ch22-gas}
+\end{figure}
+
+\begin{stopbox}{protect the chamber from overpressure}
+A chamber of one square metre feels a force of \SI{100}{\newton} for every millibar of overpressure, as if ten kilograms were lying on it. A few tens of millibars can break it, and a cylinder holds two hundred \emph{bar}. Always have a safety bubbler between the two, and set the flow \emph{before} you connect the chamber. Use flammable gas only in
+a system approved for it (\cref{sec:ch15-hazards}).
+\end{stopbox}
+
+\paragraph{Purging.}
+
+After a chamber has been open, it is full of air. Oxygen captures the drifting electrons (\cref{ch:gas}), so it must go. Fresh gas mixes with the air inside, and each \emph{volume change} leaves a factor $1/e$:
+\begin{equation}
+  c(t)=c_0\,e^{-t Q/V}+c_\mathrm{leak},
+  \label{eq:ch22-purge}
+\end{equation}
+with the flow $Q$ and the volume $V$ of the chamber. After 5~volumes, \SI{0.14}{\percent} of oxygen is left, and after 10~volumes \SI{10}{ppm} (\cref{fig:ch22-purge}). These numbers assume good mixing, and dead corners take longer.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/gas_purge}
+  \caption{Left: oxygen in a chamber while it is flushed. A leak sets a lower limit, however long you flush. Right: a leak test. The time constant $\tau$ of the pressure measures the tightness. Made with \toy{gas\_purge.py}.}
+  \label{fig:ch22-purge}
+\end{figure}
+
+\begin{example}{how long do I have to wait?}
+A chamber of \SI{6}{\litre} is flushed with \SI{3}{\litre\per\hour}. One volume change takes two hours, and 100~ppm need 7.6 changes, or 15~hours, so you flush overnight. With \SI{10}{\litre\per\hour} it takes under 5~hours, then you reduce the flow again to save gas.
+
+In argon with \SI{30}{\percent} CO$_2$ the full waiting time is necessary. Oxygen captures electrons about 20~times faster in argon with CO$_2$ than in argon with methane~\cite{PDG2024}. The loss also grows with the drift length.
+\end{example}
+
+\paragraph{Leaks.}
+
+Even with overpressure inside, air enters through a leak by diffusion, and also through plastic tubes, which let water and oxygen pass. Use metal tubes for long distances.
+
+\begin{procedure}{testing a chamber for leaks}
+\begin{steps}
+  \item \textbf{Learn the maximum pressure} of the chamber. Set the safety bubbler below it.
+  \item \textbf{Test the test system} with a closed tube in place of the chamber.
+        \expectnote{no pressure drop in ten minutes.}
+  \item \textbf{Connect the chamber} and raise the pressure slowly.
+        \otherwise{stop if the chamber bulges visibly.}
+  \item \textbf{Close the inlet and the outlet}, and record the pressure every minute for an hour, together with room temperature and air pressure.
+        \expectnote{a slow exponential fall. The first minutes may be faster, because the walls give way.}
+  \item \textbf{Correct for temperature.} A change of \SI{1}{\celsius} changes the absolute pressure by \SI{3.4}{\milli\bar}, and this can imitate or hide a leak.
+  \item \textbf{Search}, if the test fails, with a soap solution or an argon sniffer. Begin with connectors, then screws, then glue joints.
+\end{steps}
+\end{procedure}
+
+As an example, the GEM chambers of CMS were inflated to \SI{25}{\milli\bar}, and a time constant above \SI{3.04}{\hour} was required. This corresponds to a leak below \SI{1}{\percent} of the gas flow. Two good chambers reached 22 and 33~hours~\cite{GE11QC}.
+
+% =====================================================================
+\section{Cooling and condensation}
+\label{sec:ch22-cooling}
+
+Electronics produces heat, and silicon wants to be cold (\cref{ch:silicon}). In the laboratory one uses a \emph{chiller}, which pumps a cold liquid through a plate, or a Peltier element, which pumps heat by current. Between module and plate there must be good thermal contact, since a thin layer of air insulates well.
+
+A Peltier element only moves the heat to its other side and adds its own. If the cooling of the hot side stops, the cold side quickly gets hot as well, so the interlock must watch the \emph{hot} side.
+
+\subsection{Dew point}
+
+Warm air holds more water than cold air. When it is cooled, it reaches a temperature at which the water condenses, the \emph{dew point}, and any surface colder than this gets wet. Water on a biased sensor makes surface currents and corrosion, and it can destroy the module in seconds.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics{figures/generated/dewpoint}
+  \caption{Dew point of the air at \SI{20}{\celsius} against its relative humidity. A cold object must lie above the curve. Values from the formula and constants of ref.~\cite{NPLdew}. Made with \toy{dewpoint.py}.}
+  \label{fig:ch22-dew}
+\end{figure}
+
+\Cref{fig:ch22-dew} gives the numbers. In a normal room at \SI{20}{\celsius} and \SI{45}{\percent} the dew point is \SI{8}{\celsius}. Cold water from a chiller at \SI{5}{\celsius} already makes the tubes drip. To run a module at \SI{-20}{\celsius}, the humidity must be below \SI{4}{\percent}, and you want a good margin. \Cref{fig:ch22-box} shows how this is done.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.85\textwidth}{!}{\input{figures/tikz/ch22-box}}
+  \caption{A cold box. The dry gas keeps a slight overpressure, so that no room air enters. The temperature that counts is that of the \emph{coldest} surface, usually the inlet of the cooling.}
+  \label{fig:ch22-box}
+\end{figure}
+
+\begin{procedure}{cooling down and warming up}
+\begin{steps}
+  \item \textbf{Close the box and flush} with dry air or nitrogen. With nitrogen, check the ventilation of the room (\cref{sec:ch15-hazards}).
+  \item \textbf{Wait for the dew point.}
+        \expectnote{at least \SI{10}{\celsius} below the planned temperature \rot.}
+        \otherwise{look for a leak in the box, first at the cable holes.}
+  \item \textbf{Switch on the module's LV} if its manual says so, then cool slowly. Follow the limit on the rate given for the module.
+  \item \textbf{Ramp the HV} when the temperature is stable.
+        \expectnote{a current about half as large for every \SI{7}{\celsius} (\cref{eq:ch17-temp}).}
+  \item \textbf{To finish}, ramp down the HV, switch off, and warm up with the box \emph{closed} and the gas flowing.
+  \item \textbf{Open only when everything is above the dew point of the room}, best at room temperature.
+        \otherwise{the cold module will be covered with water within seconds. Many modules are lost at this step.}
+\end{steps}
+\end{procedure}
+
+The same applies to large experiments. When the volumes around the CMS pixel detector were open, the dew point in the cavern was about \SI{13}{\celsius}, and the coolant had to stay at \SI{15}{\celsius} or above~\cite{CMSPixel}.
+
+\subsection{Measuring temperature}
+\label{sec:ch22-temp}
+
+Two kinds of temperature sensor are common at the bench.
+
+\begin{itemize}
+  \item A \textbf{platinum resistance thermometer}, the PT100, has a resistance of \SI{100}{\ohm} at \SI{0}{\celsius}, which grows by about \SI{0.385}{\ohm} per kelvin~\cite{IEC60751}. It is stable, interchangeable and nearly linear. Because the change per degree is small, the resistance of the leads matters: two leads of \SI{0.4}{\ohm} each add \SI{0.8}{\ohm}, which reads as \SI{2}{\celsius} too warm. Measure it with four wires, two for the current and two for the voltage, and the leads drop out. The same method is used for any small resistance.
+  \item A \textbf{thermistor} (NTC) has a resistance that falls steeply with temperature, typically several per cent per kelvin. It is cheap, small and sensitive, but non-linear and less interchangeable. Use the curve or the constants of its datasheet, and calibrate it against a reference if absolute values matter. Front-end modules often carry one.
+\end{itemize}
+
+Any resistance thermometer is heated by its own measuring current. A PT100 with \SI{1}{\milli\ampere} dissipates \SI{0.1}{\milli\watt}. In still air, where heat escapes poorly, this can raise it by some hundredths of a kelvin; with ten times the current the heat is a hundred times larger, and the error reaches some kelvin \rot. Use the current the reader is made for, and mount the sensor with good thermal contact.
+
+The most common error is a sensor in the wrong place. A thermometer glued to the cooling plate shows the temperature of the plate, while the silicon on the module can be several degrees warmer, and in a gas flow it shows the temperature of the gas. Put it as close as possible to the point of interest, give it good contact with thermal paste or glue, and measure once how large the remaining difference is.
+
+\paragraph{Measuring humidity.}
+
+Most humidity sensors are small capacitors whose dielectric takes up water. They report the \emph{relative} humidity, at their own temperature, with an accuracy of a few per cent \rot.
+\begin{itemize}
+  \item \textbf{Relative humidity depends on where the sensor sits.} The same air reads higher on a cold sensor than on a warm one. Convert to the dew point, which does not depend on the temperature of the sensor, before you compare places.
+  \item \textbf{At low humidity they are poor.} A cold box at \SI{-20}{\celsius} needs a few per cent at room temperature (\cref{fig:ch22-dew}), close to the limit of a cheap sensor. For cold operation, use a sensor made for low dew points, and check it against a second one.
+\end{itemize}
+
+\paragraph{Chillers.}
+
+A chiller keeps a liquid at a set temperature and pumps it through the cooling plate. Below about \SI{0}{\celsius} the liquid is a mixture of water and glycol, or a special coolant. The following habits prevent most problems.
+\begin{itemize}
+  \item \textbf{Measure the temperature at the module.} Between it and the chiller, tubes, contacts and the heat load add an offset of several degrees.
+  \item \textbf{Insulate cold tubes} inside and outside the box. A tube that drips onto a power supply can cause a short circuit.
+  \item \textbf{Know what happens when it stops.} After a power cut the cooling stops, but a module that is still powered keeps heating. The interlock must switch off the module power when the cooling fails (\cref{sec:ch22-interlock}). When the chiller restarts, the box may also be wet.
+  \item \textbf{Check the liquid level and the flow.} A slow leak lowers the level for weeks before the chiller stops. A flow sensor in the return line catches a kinked tube.
+\end{itemize}
+
+% =====================================================================
+\section{Darkness and vacuum}
+\label{sec:ch22-dark}
+
+Photomultipliers and SiPMs see single photons, and silicon sensors give a photocurrent, so even a very small leak of room light can hide the signal.
+
+Light enters at connectors, cable holes, screw holes and corners. Black tape alone peels off after some weeks, so use an overlap, a labyrinth or a black gasket. The little lights on electronic boards must be covered as well.
+
+\begin{benchbox}{the lamp test}
+Do this with the lowest bias that gives a signal. Read the dark current or the count rate. Switch the room light off and on. If the number changes, there is a leak. Find it with a torch, moving along all edges while a colleague reads the number aloud. Photomultipliers need one or two hours in the dark after they have seen
+room light before the rate is stable~\cite{HamamatsuPMT}.
+\end{benchbox}
+
+% =====================================================================
+\paragraph{Vacuum.}
+
+You need vacuum for cryostats, where it insulates, and for alpha sources, beam pipes and deposition.
+
+Pumps are used in stages. A roughing pump goes down to about \SI{e-2}{\milli\bar}, and a turbo pump continues from there. A turbo pump must not be exposed to atmospheric pressure while it is spinning.
+
+At low pressure, most of the remaining gas comes from the walls, as \emph{outgassing}, or from leaks. Leak rates are given in \si{\milli\bar\litre\per\second}. In equilibrium
+\begin{equation}
+  p=\frac{Q_\mathrm{gas}}{S},
+\end{equation}
+where $Q_\mathrm{gas}$ is the gas load and $S$ the pumping speed. To find out which it is, close the valve to the pump and watch the pressure. With a real leak it rises steadily, while with outgassing it rises more and more slowly. A mass spectrometer tells the two apart for certain, since a leak shows nitrogen and oxygen
+and dirt shows water and hydrocarbons~\cite{SeidelVac}.
+
+Fingerprints, plastic and trapped air under screws are typical sources. Wear gloves, and use screws with a hole for venting.
+
+% =====================================================================
+\section{Interlocks, monitoring and alarms}
+\label{sec:ch22-interlock}
+
+An interlock is an automatic action that prevents damage when nobody is watching. To design one, list the conditions that \emph{must be true before the bias may be on}. \Cref{fig:ch22-interlock} shows the usual ones.
+
+\begin{figure}[ht]
+  \centering
+  \resizebox{0.95\textwidth}{!}{\input{figures/tikz/ch22-interlock}}
+  \caption{An interlock as a chain of contacts. The supply is enabled only while all of them are closed.}
+  \label{fig:ch22-interlock}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Fail-safe.} A missing signal means ``stop''. A broken wire, a dead sensor and a power cut must all switch off the detector.
+  \item \textbf{In hardware.} The chain must work when the computer has crashed. Software may warn earlier, as a second line.
+  \item \textbf{Latching.} After a trip the system stays off until a person has looked. Otherwise it may switch on and off all night.
+  \item \textbf{Tested.} After every change, pull the sensor plug without a detector connected and see whether the supply switches off.
+  \item \textbf{No bypass.} If it trips too often, repair the reason. A bridge of wire that was meant for one day is easily forgotten.
+\end{itemize}
+
+Order matters as well. A cold module needs its cooling while the electronics is on, so when the cooling fails, switch off LV \emph{and} HV, with the HV ramped down first if there is time.
+
+% =====================================================================
+\paragraph{Monitoring and alarms.}
+
+\emph{Slow control} records quantities that change within seconds or hours: voltages, currents, temperatures, humidity, gas flow, pressure. A small computer, a few sensors and a database are enough to begin.
+
+\begin{itemize}
+  \item \textbf{Record more than you think you need.} Air pressure and room temperature cost nothing, and they explain many strange effects.
+  \item \textbf{Use one clock}, the same as for the data, in universal time, so that the change to summer time does not matter.
+  \item \textbf{Record also when nothing changes.} Otherwise you cannot tell a constant value from a program that has stopped. A \emph{heartbeat}, a counter that rises every minute, does this.
+  \item \textbf{Two levels.} A warning asks somebody to look, and an alarm asks for action now. Every alarm needs a line of text: what to do, and whom to call.
+  \item \textbf{Few alarms.} If one rings every night without reason, people stop listening, also to the real one.
+  \item \textbf{Alarm on trends.} A current that doubles in a day is a problem, even though it is far below the limit.
+\end{itemize}
+
+\subsection{Building a logger}
+
+A few practical choices make a logger much more useful.
+\begin{itemize}
+  \item \textbf{One program per instrument,} which owns its connection (\cref{sec:ch19-auto}) and writes to a common store. A time-series database with a dashboard is the usual combination today; a plain text file with one line per reading also works for a small bench.
+  \item \textbf{Units and names in the data.} In a year nobody will know what ``T3'' was, so write ``module plate temperature, \si{\celsius}''.
+  \item \textbf{A sampling interval for each quantity.} Temperatures every ten seconds, currents every second during a ramp, pressure every minute. Slower sampling can miss the event you want to understand.
+  \item \textbf{Test every alarm} by provoking it once: unplug a sensor, or warm one with your hand.
+\end{itemize}
+
+\begin{procedure}{setting up monitoring for a new setup}
+\begin{steps}
+  \item \textbf{List the quantities} that can damage the setup or spoil the data, and for each the limit and the action.
+  \item \textbf{Place the sensors} where the quantities matter, and note their positions with a photograph.
+  \item \textbf{Check each reading} against a second instrument: a handheld thermometer, the front panel of the supply.
+        \expectnote{agreement within the stated accuracy.}
+  \item \textbf{Set warnings and alarms}, with a text for each that says what to do.
+  \item \textbf{Provoke each alarm once} and check that the message arrives where it should.
+        \otherwise{fix it before the first night.}
+  \item \textbf{Check the heartbeat}: stop the logger and see that the absence is noticed.
+  \item \textbf{Let it run for a day} before the real measurement, and look at all curves together.
+        \expectnote{smooth curves that follow the room, and no gaps.}
+\end{steps}
+\end{procedure}
+
+\begin{analysisbox}{slow control in your data}
+The gain of a gas detector follows air pressure, the light yield of crystals follows temperature, and both are corrected with slow-control values (\cref{ch:operation}). The luminosity sections that are excluded from your data set are often those in which a voltage was off or ramping. If you see a slow wave in a mass peak or an
+efficiency, plot it against time next to air pressure and temperature.
+\end{analysisbox}
+
+% =====================================================================
+\section{When something goes wrong}
+
+Most faults of the services develop slowly, so start with a plot against time. \Cref{tab:ch22-trouble} lists the common ones.
+
+\begin{table}[H]
+  \centering
+  \caption{Services: symptoms and causes.}
+  \label{tab:ch22-trouble}
+  \begin{troubletable}
+    Gas gain falls over hours & Air pressure rises, or oxygen enters & Compare with the barometer; measure O$_2$ at the exit \\\addlinespace
+    Exit bubbler is still & Leak before it, empty cylinder, blocked tube & Close the exit: does the safety bubbler start? \\\addlinespace
+    O$_2$ does not fall below a certain value & Leak or plastic tubes & Double the flow: a leak value falls to half \\\addlinespace
+    Dark current rises when it gets cold & Condensation & Stop, ramp down, warm up closed; improve the drying \\\addlinespace
+    Module warmer than the plate & Poor contact & Compare the temperature with power on and off \\\addlinespace
+    Dark rate differs by day and night & Light leak or temperature & Lamp test; plot against temperature \\\addlinespace
+    Pressure stays too high & Outgassing or leak & Close the valve; look at the shape of the rise \\\addlinespace
+    Temperature reads a few degrees too warm & Two-wire PT100, or sensor in the wrong place & Four wires; compare with a second sensor \\\addlinespace
+    Humidity readings disagree between sensors & Different sensor temperatures & Convert both to dew point \\\addlinespace
+    Module temperature drifts up over days & Coolant level falls, or flow is reduced & Check the level and the return flow \\\addlinespace
+    Interlock trips without cause & Loose sensor cable, limit too tight & Read the log; do not bridge it \\
+  \end{troubletable}
+\end{table}
+
+\begin{keypoints}
+\begin{itemize}[leftmargin=1.2em]
+  \item Flush five to ten volumes, and know your leak rate. Protect every chamber with a safety bubbler.
+  \item Nothing may be colder than the dew point. Open a cold box only after it has warmed up.
+  \item Measure temperature with four wires and where it matters. Compare humidities as dew points.
+  \item Build interlocks in hardware, so that they fail to the safe side and latch, and test them.
+  \item Record services with the same clock as the data, and keep alarms rare.
+\end{itemize}
+\end{keypoints}
+
+% =====================================================================
+\section*{Exercises}
+\markright{Exercises}
+\addcontentsline{toc}{section}{Exercises}
+
+\begin{exercise}{ex:v-purge}{Flushing a chamber}
+A chamber of \SI{20}{\litre} is flushed with \SI{5}{\litre\per\hour}. (a) How long until oxygen falls from \SI{21}{\percent} to 100~ppm? (b) The reading stops at 400~ppm. How much air enters per hour? (c) What does the reading become if you double the flow?
+\end{exercise}
+
+\begin{exercise}{ex:v-leak}{Reading a leak test}
+A chamber of \SI{3}{\litre} is at \SI{25}{\milli\bar} above atmosphere. The time constant is \SI{3.04}{\hour}. (a) How much gas escapes per hour at the beginning, in litres at atmospheric pressure? (b) Compare with \SI{1}{\percent} of a flow of \SI{2.5}{\litre\per\hour}. (c) During another test the room warms by \SI{2}{\celsius} in an hour. How
+does this change the result?
+\end{exercise}
+
+\begin{exercise}{ex:v-dew}{Is it dry enough}
+Use \cref{fig:ch22-dew}. (a) A module is to run at \SI{-30}{\celsius} in a box at \SI{20}{\celsius}. Which humidity is the limit? (b) Your hygrometer has an error of $\pm\SI{2}{\percent}$ in relative humidity. Is it good enough? What would you use instead?
+\end{exercise}
+
+\begin{exercise}{ex:v-lock}{Design an interlock}
+A module with a power of \SI{10}{\watt} sits on a Peltier element, whose hot side is cooled by water. List the failures that you can think of. For each, give the sensor that notices it and the action. Which ones does a single temperature sensor on the module miss?
+\end{exercise}
+
+\begin{exercise}{ex:v-alarm}{Three alarms}
+Sort into warning, alarm, or only a record, and give your reason: (a) the gas cylinder is at \SI{10}{\percent}; (b) the room is \SI{1}{\celsius} warmer than yesterday; (c) the chiller has stopped.
+\end{exercise}
+
+\begin{exercise}{ex:v-pt}{Wires and current}
+A PT100 is read with two wires, each of \SI{0.4}{\ohm}, and a current of \SI{5}{\milli\ampere}. It sits in still air with a thermal resistance to the air of \SI{400}{\kelvin\per\watt}. (a) How large is the error from the leads? (b) And from self-heating? (c) Which change fixes each?
+\end{exercise}
+
+\begin{exercise}{ex:v-rh}{Same air, two readings}
+Room air at \SI{20}{\celsius} and \SI{40}{\percent} relative humidity flows over a humidity sensor that sits on a plate at \SI{10}{\celsius}. The saturation pressure of water is \SI{23.4}{\hecto\pascal} at \SI{20}{\celsius} and \SI{12.3}{\hecto\pascal} at \SI{10}{\celsius}. (a) What relative humidity does the sensor report? (b) What is the dew point, and why is it the better number to compare?
+\end{exercise}
+

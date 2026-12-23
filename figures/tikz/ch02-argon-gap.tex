@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \begin{scope}
+    \draw[material,fill=bkblue!4] (0,-1.2) rectangle (6.2,1.5);
+    \fill[bkink] (0.9,0) circle (2.2pt);
+    \draw[hadron] (0.9,0)--(1.8,1.0); \draw[hadron] (0.9,0)--(1.7,-0.75);
+    \draw[electron,line width=1.3pt] (0.9,0)--(3.2,0);
+    \foreach \a/\l in {14/1.3,6/2.1,-3/2.4,-12/1.5} \draw[electron,line width=0.8pt] (3.2,0)--++(\a:\l);
+    \node[note,anchor=south] at (2.5,0.05) {one MIP};
+    \node[note,anchor=north] at (3.1,-1.25) {electron from $\nu_e$: no gap};
+  \end{scope}
+  \begin{scope}[xshift=7cm]
+    \draw[material,fill=bkblue!4] (0,-1.2) rectangle (6.2,1.5);
+    \fill[bkink] (0.9,0) circle (2.2pt);
+    \draw[hadron] (0.9,0)--(1.8,1.0); \draw[hadron] (0.9,0)--(1.7,-0.75);
+    \draw[neutral] (0.9,0)--(2.6,0) node[note,midway,above]{gap};
+    \draw[electron,line width=1.3pt] (2.6,0.03)--(3.8,0.06); \draw[electron,line width=1.3pt] (2.6,-0.03)--(3.8,-0.06);
+    \foreach \a/\l in {14/1.1,6/1.8,-3/2.0,-12/1.3} \draw[electron,line width=0.8pt] (3.8,0)--++(\a:\l);
+    \node[note,anchor=south] at (3.35,0.1) {two MIPs};
+    \node[note,anchor=north] at (3.1,-1.25) {photon from $\pi^0$: gap, then a pair};
+  \end{scope}
+\end{tikzpicture}

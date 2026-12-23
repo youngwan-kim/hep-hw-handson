@@ -1,0 +1,8 @@
+\begin{tikzpicture}[font=\footnotesize,>={Stealth[length=4pt]}]
+  \foreach \x in {0,1.6,6.4,8} \draw[black!60,line width=1.2pt] (\x,-1.1)--(\x,1.1);
+  \draw[bkorange,line width=2pt] (4,-1.1)--(4,1.1); \node[above] at (4,1.1) {test detector};
+  \foreach \x/\y in {0/-0.42,1.6/-0.12,6.4/0.28,8/0.6} \fill[bkblue] (\x,\y) circle (2.4pt);
+  \draw[bkblue,thick] (-0.5,-0.45)--(8.5,0.61); \draw[bkblue!40,densely dashed] (-0.5,-0.2)--(8.5,0.38) (-0.5,-0.68)--(8.5,0.86);
+  \fill[bkred] (4,0.72) circle (2.6pt); \draw[<->,bkred] (4.22,0.1)--(4.22,0.72); \node[bkred,right] at (4.25,0.62) {residual};
+  \node[bkblue,right] at (8.5,0.66) {track, with an error of its own};
+\end{tikzpicture}

@@ -1,0 +1,11 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[black!45,line width=2pt] (-4.6,0)--(4.6,0);
+  \draw[-{Stealth},line width=0.6pt] (4.6,0)--(5.1,0) node[note,right]{$z$ (beam)};
+  \fill[bkink] (0,0) circle (2.2pt);
+  \foreach \e/\t in {0/90,0.88/45,1.5/25.2,2.5/9.4} {\draw[black!55,line width=0.5pt] (0,0)--(\t:{min(2.5/max(sin(\t),0.01),4.4/max(cos(\t),0.01))}) node[note,anchor=south west,inner sep=1.5pt]{$\eta=\e$};}
+  \draw[muon,-{Stealth}] (0,0)--(140:3.1) node[note,above]{$\vec p$};
+  \draw[bkblue,dashed] (140:3.1)--({3.1*cos(140)},0);
+  \draw[bkblue,-{Stealth},line width=0.9pt] (0,0)--(0,{3.1*sin(140)}) node[note,left,text=bkink]{$p_\mathrm{T}$};
+  \draw[black!55,dashed] (140:3.1)--(0,{3.1*sin(140)});
+  \draw[line width=0.5pt] (0.75,0) arc (0:45:0.75); \node[note] at (22:1.0) {$\theta$};
+\end{tikzpicture}

@@ -1,0 +1,12 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \fill[bkink] (0,2.6) rectangle (5,2.75); \fill[bkink] (0,-0.15) rectangle (5,0);
+  \foreach \x in {0.6,1.2,...,4.5} \draw[black!30,-{Stealth[length=4pt]},line width=0.5pt] (\x,2.55)--(\x,0.08);
+  \fill[bkred] (2.1,1.0) circle (4pt); \draw[bkred,-{Stealth},line width=1.1pt] (2.1,1.1)--(2.1,1.9) node[note,right=3pt,fill=white,inner sep=1.5pt,text=bkink]{electron};
+  \fill[bkblue] (3.3,1.0) circle (4pt); \draw[bkblue,-{Stealth},line width=1.1pt] (3.3,0.9)--(3.3,0.3) node[note,above right=1pt and 3pt,fill=white,inner sep=1.5pt,text=bkink]{hole or ion};
+  \draw[dim] (-0.35,0)--(-0.35,2.6) node[note,midway,left]{$d$};
+  \draw[line width=0.7pt] (2.5,2.75)--(2.5,3.3)--(6.4,3.3); \draw[line width=0.7pt,fill=white] (6.4,2.85)--(6.4,3.75)--(7.3,3.3)--cycle;
+  \draw[-{Stealth},line width=0.7pt] (7.3,3.3)--(8.1,3.3);
+  \draw[line width=0.7pt] (2.5,-0.15)--(2.5,-0.5)--(5.9,-0.5) node[note,right]{bias voltage $V$};
+  \draw[bkorange,-{Stealth},line width=1.1pt] (4.6,3.55)--(5.8,3.55) node[note,midway,above,text=bkink]{$i(t)$};
+  \node[note,anchor=west,align=left] at (5.6,1.4) {The current flows while the\\charges \emph{move}, not when they\\reach the plates.};
+\end{tikzpicture}
